@@ -1,91 +1,551 @@
-//! Rune Native App: a minimal Rune starter.
+//! Todiist Native: the Rune desktop app.
 //!
 //! `cargo run` opens the window. `cargo run -- --snap app.png` renders it headlessly,
-//! and `cargo run -- --tree` dumps the element tree.
+//! `cargo run -- --tree tree.json` dumps the element/accessibility tree, and `--scene NAME`
+//! selects one of the named states below.
 
-use rune::tok::{self, motion, type_};
-use rune::{AppSpec, Cx, El, col, el, row, text};
+use jiff::Span;
+use jiff::civil::Date;
+use rune::{AppSpec, KeyEvent, Tx};
 
-struct State {
-    dark: bool,
-}
+use rune_native_app::app::{self, AppState, Clock, Msg, Route, update};
+use rune_native_app::domain::{Appearance, Habit, Todo};
+use rune_native_app::store::Store;
+use rune_native_app::{date, ui};
 
-impl Default for State {
-    fn default() -> Self {
-        Self { dark: true }
+/// Opens the real database, falling back to memory with a visible banner if it cannot.
+fn init() -> AppState {
+    let today = date::today_local();
+    match Store::open_default() {
+        Ok(store) => app::init(store, today, Clock::System),
+        Err(err) => {
+            let store = Store::open_in_memory().expect("an in-memory SQLite database");
+            let mut state = app::init(store, today, Clock::System);
+            state.error = Some(format!("Could not open the data file: {err}"));
+            state
+        }
     }
 }
 
-fn view(s: &State, _: &mut Cx<State>) -> El {
-    let t = tok::theme(s.dark);
-    let title = text("Rune Native App").font(type_::TITLE).color(t.text);
-    let subtitle = text("Native, GPU-rendered Rust UI.")
-        .font(type_::BODY)
-        .color(t.text_secondary);
-    let label = text("Dark mode").font(type_::LABEL).color(t.text_secondary);
-    let knob = el()
-        .key("knob")
-        .size(18.0, 18.0)
-        .radius(9.0)
-        .fill(t.knob)
-        .absolute(if s.dark { 18.0 } else { 2.0 }, 2.0);
-    let switch = el()
-        .key("theme-switch")
-        .role("switch")
-        .label("Dark mode")
-        .checked(s.dark)
-        .focusable(true)
-        .size(38.0, 22.0)
-        .radius(11.0)
-        .fill(if s.dark {
-            tok::accent(0, s.dark)
-        } else {
-            t.control_off
-        })
-        .motion(motion::SNAPPY)
-        .on_press(|s: &mut State| s.dark = !s.dark)
-        .child(knob);
+/// Refreshes "today" at local midnight and re-arms the next wake.
+fn poll(s: &mut AppState, _clock: f64, tx: &mut Tx) -> bool {
+    let now = s.now_ms();
+    let mut changed = false;
 
-    col()
-        .w_full()
-        .h_full()
-        .center()
-        .gap(12.0)
-        .fill(t.bg)
-        .child(title)
-        .child(subtitle)
-        .child(row().gap(10.0).center_y().child(label).child(switch))
+    if s.next_midnight_ms.is_some_and(|next| now >= next) {
+        changed = s.refresh_today();
+        s.next_midnight_ms = None;
+    }
+
+    if s.next_midnight_ms.is_none()
+        && let Some(delay) = s.arm_midnight()
+    {
+        tx.wake_after(delay);
+    }
+
+    changed
 }
+
+/// Cmd+, opens Settings (the modal handles Escape); Cmd+1/2/3 switch views.
+fn on_key(s: &mut AppState, event: &KeyEvent, _tx: &mut Tx) -> bool {
+    if event.is_command(',') {
+        update(s, Msg::OpenSettings);
+        return true;
+    }
+    if event.is_command('1') {
+        update(s, Msg::Navigate(Route::Habits));
+        return true;
+    }
+    if event.is_command('2') {
+        update(s, Msg::Navigate(Route::Todos));
+        return true;
+    }
+    if event.is_command('3') {
+        update(s, Msg::Navigate(Route::Done));
+        return true;
+    }
+    false
+}
+
+// ---------------------------------------------------------------------------
+// Snapshot scenes
+// ---------------------------------------------------------------------------
+
+fn snapshot_today() -> Date {
+    "2026-11-06"
+        .parse()
+        .expect("the fixed snapshot date is valid")
+}
+
+fn days_before(today: Date, days: i64) -> Date {
+    today
+        .checked_sub(Span::new().days(days))
+        .expect("a date within jiff's range")
+}
+
+fn completions(today: Date, max_offset: i64, rule: impl Fn(i64) -> bool) -> Vec<Date> {
+    (0..=max_offset)
+        .filter(|offset| rule(*offset))
+        .map(|offset| days_before(today, offset))
+        .collect()
+}
+
+fn noon_ms(date: Date) -> i64 {
+    date.to_zoned(jiff::tz::TimeZone::system())
+        .expect("a valid local date")
+        .timestamp()
+        .as_millisecond()
+        + 12 * 60 * 60 * 1_000
+}
+
+fn populate(s: &mut AppState) {
+    let today = snapshot_today();
+    s.today = today;
+    s.route = Route::Habits;
+    s.settings_open = false;
+    s.settings.appearance = Appearance::System;
+    s.habits = vec![
+        Habit::with_completions(
+            "habit-read",
+            "Read 20 pages",
+            1_700_000_000_000,
+            completions(today, 104, |offset| offset == 0 || (offset * 5 + 1) % 7 < 4),
+        ),
+        Habit::with_completions(
+            "habit-walk",
+            "Morning walk",
+            1_700_000_001_000,
+            completions(today, 78, |offset| (offset * 3 + 2) % 5 < 3),
+        ),
+        Habit::with_completions(
+            "habit-meditate",
+            "Meditate",
+            1_700_000_002_000,
+            completions(today, 54, |offset| (offset * 2 + 1) % 6 < 3),
+        ),
+    ];
+    s.todos = vec![
+        Todo::new("todo-passport", "Renew passport", 3_000),
+        Todo::new("todo-goals", "Draft Q4 goals", 2_000),
+        Todo::new("todo-cleaning", "Pick up dry cleaning", 1_000),
+        Todo::completed(
+            "todo-dentist",
+            "Book dentist appointment",
+            900,
+            noon_ms(days_before(today, 2)),
+        ),
+        Todo::completed(
+            "todo-tax",
+            "Send tax receipts to Priya",
+            800,
+            noon_ms(days_before(today, 7)),
+        ),
+    ];
+}
+
+fn scene_populated(s: &mut AppState) {
+    populate(s);
+}
+
+fn scene_empty(s: &mut AppState) {
+    s.today = snapshot_today();
+    s.route = Route::Habits;
+    s.settings_open = false;
+    s.settings.appearance = Appearance::System;
+    s.habits.clear();
+    s.todos.clear();
+}
+
+fn scene_todos(s: &mut AppState) {
+    populate(s);
+    s.route = Route::Todos;
+}
+
+fn scene_done(s: &mut AppState) {
+    populate(s);
+    s.route = Route::Done;
+}
+
+fn scene_settings(s: &mut AppState) {
+    populate(s);
+    s.settings_open = true;
+}
+
+fn scene_empty_todos(s: &mut AppState) {
+    populate(s);
+    s.route = Route::Todos;
+    s.todos.clear();
+}
+
+fn scene_empty_done(s: &mut AppState) {
+    populate(s);
+    s.route = Route::Done;
+    s.todos.clear();
+}
+
+fn scene_light(s: &mut AppState) {
+    populate(s);
+    s.settings.appearance = Appearance::Light;
+}
+
+fn scene_dark(s: &mut AppState) {
+    populate(s);
+    s.settings.appearance = Appearance::Dark;
+}
+
+type Scene = (&'static str, fn(&mut AppState));
+
+const SCENES: &[Scene] = &[
+    ("populated", scene_populated),
+    ("empty", scene_empty),
+    ("todos", scene_todos),
+    ("done", scene_done),
+    ("settings", scene_settings),
+    ("empty-todos", scene_empty_todos),
+    ("empty-done", scene_empty_done),
+    ("light", scene_light),
+    ("dark", scene_dark),
+];
 
 fn main() {
     rune::run(AppSpec {
-        scenes: &[("light", |s: &mut State| s.dark = false)],
-        ..AppSpec::new("Rune Native App", (420.0, 280.0), State::default, view)
+        title: "Todiist",
+        size: (960.0, 680.0),
+        min_size: Some((760.0, 560.0)),
+        scenes: SCENES,
+        poll: Some(poll),
+        on_key: Some(on_key),
+        ..AppSpec::new("Todiist", (960.0, 680.0), init, ui::view)
     });
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use rune::{Env, Runtime};
+    use rune::{Env, Key, KeyEvent, Mods, Runtime};
+    use serde_json::Value;
 
-    #[test]
-    fn the_switch_flips_the_theme() {
-        let env = Env {
-            system_dark: true,
-            scale: 2.0,
-        };
-        let mut rt = Runtime::new(State::default(), view, (420.0, 280.0), env);
+    use rune_native_app::theme;
+
+    fn date(key: &str) -> Date {
+        key.parse().expect("a valid date key")
+    }
+
+    fn base() -> AppState {
+        app::init(
+            Store::open_in_memory().unwrap(),
+            date("2026-07-26"),
+            Clock::Fixed(1_000),
+        )
+    }
+
+    fn state_with_habit(completions: &[&str]) -> AppState {
+        let mut store = Store::open_in_memory().unwrap();
+        store
+            .create_habit(&Habit::with_completions(
+                "habit-1",
+                "Read",
+                10,
+                completions.iter().map(|key| date(key)),
+            ))
+            .unwrap();
+        app::init(store, date("2026-07-26"), Clock::Fixed(1_000))
+    }
+
+    fn state_with_todo() -> AppState {
+        let mut store = Store::open_in_memory().unwrap();
+        store
+            .create_todo(&Todo::new("todo-1", "Ship it", 10))
+            .unwrap();
+        app::init(store, date("2026-07-26"), Clock::Fixed(1_000))
+    }
+
+    fn runtime(state: AppState) -> Runtime<AppState> {
+        let mut rt = Runtime::new(state, ui::view, (960.0, 680.0), Env::new(false, 1.0));
+        rt.poll = Some(poll);
+        rt.on_key = Some(on_key);
         rt.frame(0.0);
-        assert!(rt.state.dark);
+        rt.settle_all();
+        rt.frame(0.0);
+        rt
+    }
 
-        let (x, y) = rt.find("theme-switch").unwrap();
-        rt.pointer_down(x, y);
-        rt.pointer_up(x, y);
-        for _ in 0..6 {
+    fn settle(rt: &mut Runtime<AppState>) {
+        for _ in 0..40 {
             rt.frame(1.0 / 60.0);
         }
+    }
 
-        assert!(!rt.state.dark);
+    fn click(rt: &mut Runtime<AppState>, key: &str) {
+        let (x, y) = rt.find(key).unwrap_or_else(|| panic!("no element {key:?}"));
+        rt.pointer_move(x, y);
+        rt.pointer_down(x, y);
+        rt.pointer_up(x, y);
+        rt.frame(0.0);
+    }
+
+    fn type_into(rt: &mut Runtime<AppState>, key: &str, text: &str) {
+        click(rt, key);
+        for ch in text.chars() {
+            rt.key(KeyEvent {
+                key: Key::Text(ch.to_string()),
+                mods: Mods::default(),
+            });
+            rt.frame(0.0);
+        }
+    }
+
+    fn walk<'a>(v: &'a Value, f: &mut impl FnMut(&'a Value)) {
+        f(v);
+        for child in v["children"].as_array().into_iter().flatten() {
+            walk(child, f);
+        }
+    }
+
+    fn find_key<'a>(v: &'a Value, key: &str) -> Option<&'a Value> {
+        if v["key"] == key {
+            return Some(v);
+        }
+        v["children"]
+            .as_array()?
+            .iter()
+            .find_map(|child| find_key(child, key))
+    }
+
+    fn find_role_name<'a>(v: &'a Value, role: &str, name: &str) -> Option<&'a Value> {
+        if v["role"] == role && v["name"] == name {
+            return Some(v);
+        }
+        v["children"]
+            .as_array()?
+            .iter()
+            .find_map(|child| find_role_name(child, role, name))
+    }
+
+    fn find_text<'a>(v: &'a Value, text: &str) -> Option<&'a Value> {
+        if v["name"] == text {
+            return Some(v);
+        }
+        v["children"]
+            .as_array()?
+            .iter()
+            .find_map(|child| find_text(child, text))
+    }
+
+    fn states(v: &Value) -> Vec<&str> {
+        v["states"].as_array().map_or(Vec::new(), |states| {
+            states.iter().filter_map(Value::as_str).collect()
+        })
+    }
+
+    fn root_fill(rt: &Runtime<AppState>) -> rune::Color {
+        rt.elements()
+            .into_iter()
+            .find(|element| element.key.as_deref() == Some("app-root"))
+            .expect("the app root")
+            .fill
+    }
+
+    #[test]
+    fn navigation_switches_views_and_keeps_live_counts() {
+        let mut rt = runtime(state_with_habit(&[]));
+
+        let tree = rt.accessibility_json();
+        assert!(find_role_name(&tree, "heading", "Habits").is_some());
+        assert!(find_role_name(&tree, "list-item", "Habits").is_some());
+        assert!(find_role_name(&tree, "list-item", "Todos").is_some());
+        assert!(find_role_name(&tree, "list-item", "Done").is_some());
+
+        click(&mut rt, "nav-todos");
+        assert_eq!(rt.state.route, Route::Todos);
+        click(&mut rt, "nav-done");
+        assert_eq!(rt.state.route, Route::Done);
+        click(&mut rt, "nav-habits");
+        assert_eq!(rt.state.route, Route::Habits);
+    }
+
+    #[test]
+    fn adding_a_habit_and_a_todo_updates_the_lists() {
+        let mut rt = runtime(base());
+
+        type_into(&mut rt, "new-habit/value/input", "Drink water");
+        click(&mut rt, "add-habit");
+        assert_eq!(rt.state.habits.len(), 1);
+        assert_eq!(rt.state.habits[0].title, "Drink water");
+        assert!(rt.state.habit_input.text.is_empty());
+
+        click(&mut rt, "nav-todos");
+        settle(&mut rt);
+        type_into(&mut rt, "new-todo/value/input", "Ship it");
+        click(&mut rt, "add-todo");
+        assert_eq!(rt.state.todos.len(), 1);
+        assert_eq!(rt.state.todos[0].title, "Ship it");
+        assert!(rt.state.todo_input.text.is_empty());
+    }
+
+    #[test]
+    fn clicking_today_toggles_the_day_and_delete_removes_the_habit() {
+        let mut rt = runtime(state_with_habit(&[]));
+        assert!(
+            find_role_name(&rt.accessibility_json(), "button", "Delete Read").is_some(),
+            "the delete action names the habit"
+        );
+
+        let today_cell = "habit-habit-1/graph-wrap/graph-row/graph-grid/day-2026-07-26";
+        click(&mut rt, today_cell);
+        assert!(rt.state.habits[0].is_completed(date("2026-07-26")));
+        assert!(
+            find_role_name(
+                &rt.accessibility_json(),
+                "check-box",
+                "2026-07-26, completed"
+            )
+            .is_some()
+        );
+
+        click(&mut rt, today_cell);
+        assert!(!rt.state.habits[0].is_completed(date("2026-07-26")));
+
+        // Future cells are inert and cannot take focus.
+        let future = rt
+            .elements()
+            .into_iter()
+            .find(|element| {
+                element.key.as_deref() == Some("day-2026-07-27")
+                    && element.path.contains("habit-habit-1")
+            })
+            .expect("the future cell");
+        assert!(future.inert);
+        assert!(!future.focusable);
+        assert!(
+            find_role_name(
+                &rt.accessibility_json(),
+                "check-box",
+                "2026-07-27, not completed"
+            )
+            .is_none(),
+            "future days are not exposed as toggles"
+        );
+
+        let (x, y) = rt.find("habit-habit-1").expect("the habit card");
+        rt.pointer_move(x, y);
+        rt.frame(0.0);
+        click(&mut rt, "delete-habit-habit-1");
+        assert!(rt.state.habits.is_empty());
+    }
+
+    #[test]
+    fn completing_a_todo_moves_it_to_done() {
+        let mut rt = runtime(state_with_todo());
+
+        click(&mut rt, "nav-todos");
+        settle(&mut rt);
+        click(&mut rt, "complete-todo-todo-1");
+        assert!(rt.state.todos[0].is_complete());
+
+        click(&mut rt, "nav-done");
+        settle(&mut rt);
+        let tree = rt.accessibility_json();
+        assert!(find_key(&tree, "done-todo-1").is_some());
+        assert!(find_text(&tree, "Ship it").is_some());
+    }
+
+    #[test]
+    fn settings_applies_appearance_live_and_escape_restores_focus() {
+        let mut rt = runtime(base());
+
+        click(&mut rt, "nav-settings");
+        settle(&mut rt);
+        assert!(rt.state.settings_open);
+
+        let tree = rt.accessibility_json();
+        let dialog = find_key(&tree, "settings-dialog").expect("the dialog");
+        assert_eq!(dialog["role"], "dialog");
+        assert_eq!(dialog["name"], "Settings");
+        assert!(states(dialog).contains(&"modal"));
+        assert!(
+            find_key(&tree, "nav-habits").is_none(),
+            "the background leaves the accessibility tree"
+        );
+
+        click(&mut rt, "appearance-picker/segment1");
+        settle(&mut rt);
+        assert_eq!(rt.state.settings.appearance, Appearance::Light);
+        assert_eq!(root_fill(&rt), theme::tokens(false).bg);
+
+        click(&mut rt, "appearance-picker/segment2");
+        settle(&mut rt);
+        assert_eq!(rt.state.settings.appearance, Appearance::Dark);
+        assert_eq!(root_fill(&rt), theme::tokens(true).bg);
+
+        rt.key(KeyEvent {
+            key: Key::Escape,
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+        assert!(!rt.state.settings_open);
+        assert!(
+            rt.elements()
+                .iter()
+                .any(|element| element.focused && element.key.as_deref() == Some("nav-settings")),
+            "focus returns to the opener"
+        );
+    }
+
+    #[test]
+    fn command_comma_opens_settings() {
+        let mut rt = runtime(base());
+
+        rt.key(KeyEvent {
+            key: Key::Command(','),
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+
+        assert!(rt.state.settings_open);
+    }
+
+    #[test]
+    fn accessibility_tree_has_the_composer_and_exact_empty_copy() {
+        let rt = runtime(base());
+        let tree = rt.accessibility_json();
+
+        assert!(find_key(&tree, "new-habit").is_some());
+        let field = find_role_name(&tree, "text-input", "New habit").expect("the habit composer");
+        assert_eq!(field["placeholder"], "e.g. Drink 2L of water");
+        assert!(find_key(&tree, "habits-empty").is_some());
+        assert!(find_text(&tree, "No habits yet. Add your first one above.").is_some());
+
+        let mut placeholder = false;
+        walk(&tree, &mut |node| {
+            if node["placeholder"] == "e.g. Drink 2L of water" {
+                placeholder = true;
+            }
+        });
+        assert!(placeholder, "the habit placeholder is exposed");
+    }
+
+    #[test]
+    fn a_store_error_shows_the_banner() {
+        let mut state = base();
+        state.error = Some("the disk is full".into());
+
+        let rt = runtime(state);
+        let tree = rt.accessibility_json();
+
+        assert!(find_key(&tree, "error-banner").is_some());
+        assert!(find_text(&tree, "the disk is full").is_some());
+    }
+
+    #[test]
+    fn empty_states_use_the_ticket_copy() {
+        let mut rt = runtime(base());
+        click(&mut rt, "nav-todos");
+        settle(&mut rt);
+        assert!(find_text(&rt.accessibility_json(), "No open todos. Add one above.").is_some());
+
+        click(&mut rt, "nav-done");
+        settle(&mut rt);
+        assert!(find_text(&rt.accessibility_json(), "Nothing completed yet.").is_some());
     }
 }

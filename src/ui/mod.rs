@@ -1,0 +1,203 @@
+//! The Todiist window: shell, views, and the Settings dialog.
+//!
+//! Every interactive handler dispatches an [`app::Msg`](crate::app::Msg); the view never
+//! mutates tracker data directly. Components come from rune-kit where one exists, and the
+//! contribution graph is built from core Rune elements.
+
+pub mod done;
+pub mod habits;
+pub mod settings;
+pub mod shell;
+pub mod todos;
+
+use jiff::civil::Date;
+use rune::{Cx, El, ScrollSpec, TextStyle, col, el, row, text};
+use rune_kit::{Button, ButtonVariant, ControlSize, Kit, shell::SplitView, shell::Toolbar};
+
+use crate::app::{AppState, Route};
+use crate::theme;
+
+/// Builds the whole window for one frame.
+pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
+    let dark = theme::is_dark(s.settings.appearance, cx.system_dark());
+    let k = theme::kit(dark);
+    let t = theme::tokens(dark);
+
+    let content = match s.route {
+        Route::Habits => habits::view(s, &k),
+        Route::Todos => todos::view(s, &k),
+        Route::Done => done::view(s, &k),
+    };
+
+    let content = match &s.error {
+        Some(error) => col()
+            .key("main-with-error")
+            .w_full()
+            .h_full()
+            .min_h(0.0)
+            .gap(10.0)
+            .padding(16.0)
+            .child(error_banner(&k, error))
+            .child(content.grow(1.0).min_h(0.0)),
+        None => content,
+    };
+
+    let toolbar = Toolbar::new().title(route_title(s.route)).trailing(
+        Button::new("Settings")
+            .variant(ButtonVariant::GhostMuted)
+            .control_size(ControlSize::Small)
+            .on_press(|s: &mut AppState| crate::app::update(s, crate::app::Msg::OpenSettings))
+            .build(&k)
+            .key("toolbar-settings"),
+    );
+
+    let shell = SplitView::new(content)
+        .sidebar(
+            &s.sidebar,
+            |s: &mut AppState| &mut s.sidebar,
+            shell::sidebar(s, &k),
+        )
+        .toolbar(toolbar)
+        .titlebar_inset(cx.titlebar_inset())
+        .frame_inset(8.0)
+        .sidebar_padding(14.0, 8.0)
+        .hide_sidebar_toggle()
+        .build(&k);
+
+    let mut layer = Vec::new();
+    settings::dialog(s, &k, &mut layer);
+
+    rune_kit::root(shell, layer)
+        .key("app-root")
+        .fill(t.bg)
+        .on_window_focus(on_window_focus)
+}
+
+fn on_window_focus(s: &mut AppState, focused: bool, tx: &mut rune::Tx) {
+    if !focused {
+        return;
+    }
+
+    // A focus change is a cheap, reliable chance to pick up a date that rolled over while the
+    // timer was asleep (or while the machine was suspended).
+    s.refresh_today();
+    s.next_midnight_ms = None;
+    if let Some(delay) = s.arm_midnight() {
+        tx.wake_after(delay);
+    }
+}
+
+fn route_title(route: Route) -> &'static str {
+    match route {
+        Route::Habits => "Habits",
+        Route::Todos => "Todos",
+        Route::Done => "Done",
+    }
+}
+
+/// A page title and its one-line summary.
+pub(crate) fn page_header(k: &Kit, title: &str, subtitle: String) -> El {
+    col()
+        .key("page-header")
+        .w_full()
+        .gap(3.0)
+        .child(
+            text(title.to_owned())
+                .key("page-title")
+                .role("heading")
+                .font(TextStyle::new(22.0, 600.0).lh(28.0).tracking(-0.2))
+                .color(k.c.text_base),
+        )
+        .child(text(subtitle).font(k.ty.ui).color(k.c.text_muted))
+}
+
+/// A vertical scrolling list with the kit's scroll bar.
+pub(crate) fn scroll_list(k: &Kit, key: &str, gap: f32, children: Vec<El>) -> El {
+    let content = col()
+        .key(format!("{key}-content"))
+        .w_full()
+        .gap(gap)
+        .pb(8.0)
+        .children(children);
+    let viewport = col()
+        .key(key)
+        .w_full()
+        .grow(1.0)
+        .min_h(0.0)
+        .scroll(ScrollSpec {
+            stick_bottom: false,
+        })
+        .scroll_edge_fade(12.0)
+        .child(content);
+    k.scroll_bar(viewport)
+}
+
+/// The dashed empty state shared by all three views. `message` is the exact ticket copy.
+pub(crate) fn empty_state(k: &Kit, key: &str, mark: &str, message: &str) -> El {
+    col()
+        .key(key)
+        .w_full()
+        .padding(30.0)
+        .gap(8.0)
+        .center()
+        .fill(k.c.layer_01)
+        .radius(k.radius.lg)
+        .border(1.0, k.c.border_strong)
+        .border_dash(5.0, 4.0)
+        .child(
+            el().key("empty-mark")
+                .size(36.0, 36.0)
+                .radius(18.0)
+                .fill(k.c.layer_02)
+                .center()
+                .child(
+                    text(mark.to_owned())
+                        .font(TextStyle::new(17.0, 500.0).lh(18.0))
+                        .color(k.c.text_faint),
+                )
+                .a11y_hidden(),
+        )
+        .child(
+            text(message.to_owned())
+                .key("empty-message")
+                .font(k.ty.ui_medium)
+                .color(k.c.text_muted)
+                .max_w(380.0)
+                .wrap(),
+        )
+}
+
+/// A visible, dismiss-free banner for a failed read or write.
+fn error_banner(k: &Kit, message: &str) -> El {
+    row()
+        .key("error-banner")
+        .w_full()
+        .gap(10.0)
+        .center_y()
+        .padding(10.0)
+        .fill(k.c.danger.bg)
+        .radius(k.radius.md)
+        .border(1.0, k.c.danger.border)
+        .child(
+            text("Tracker data error")
+                .font(k.ty.ui_medium)
+                .color(k.c.danger.fg),
+        )
+        .child(
+            text(message.to_owned())
+                .font(k.ty.small)
+                .color(k.c.danger.fg)
+                .wrap()
+                .grow(1.0),
+        )
+}
+
+/// A full civil date such as `November 6, 2026`.
+pub(crate) fn full_date(date: Date) -> String {
+    date.strftime("%B %-d, %Y").to_string()
+}
+
+/// A compact date such as `Nov 6`.
+pub(crate) fn short_date(date: Date) -> String {
+    date.strftime("%b %-d").to_string()
+}

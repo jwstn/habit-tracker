@@ -1,0 +1,1866 @@
+{
+  "accessibility": {
+    "bounds": [
+      0.0,
+      0.0,
+      960.0,
+      680.0
+    ],
+    "children": [
+      {
+        "bounds": [
+          0.0,
+          0.0,
+          960.0,
+          680.0
+        ],
+        "children": [
+          {
+            "bounds": [
+              0.0,
+              0.0,
+              960.0,
+              680.0
+            ],
+            "children": [
+              {
+                "bounds": [
+                  0.0,
+                  0.0,
+                  960.0,
+                  680.0
+                ],
+                "children": [
+                  {
+                    "bounds": [
+                      0.0,
+                      0.0,
+                      216.0,
+                      680.0
+                    ],
+                    "children": [
+                      {
+                        "bounds": [
+                          0.0,
+                          0.0,
+                          216.0,
+                          680.0
+                        ],
+                        "children": [
+                          {
+                            "bounds": [
+                              14.0,
+                              0.0,
+                              194.0,
+                              48.0
+                            ],
+                            "key": "sidebar-titlebar",
+                            "role": "group"
+                          },
+                          {
+                            "bounds": [
+                              14.0,
+                              48.0,
+                              194.0,
+                              632.0
+                            ],
+                            "children": [
+                              {
+                                "bounds": [
+                                  14.0,
+                                  48.0,
+                                  194.0,
+                                  632.0
+                                ],
+                                "children": [
+                                  {
+                                    "bounds": [
+                                      14.0,
+                                      48.0,
+                                      194.0,
+                                      46.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "bounds": [
+                                          22.0,
+                                          52.0,
+                                          178.0,
+                                          30.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "bounds": [
+                                              57.0,
+                                              52.0,
+                                              76.0,
+                                              30.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "bounds": [
+                                                  57.0,
+                                                  52.0,
+                                                  76.0,
+                                                  18.0
+                                                ],
+                                                "name": "Todiist",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "bounds": [
+                                                  57.0,
+                                                  70.0,
+                                                  76.0,
+                                                  12.0
+                                                ],
+                                                "name": "Habits & todos",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "brand-words",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "brand",
+                                        "role": "group"
+                                      }
+                                    ],
+                                    "key": "sidebar-header",
+                                    "role": "group"
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-up",
+                                      "scroll-down",
+                                      "set-scroll-offset"
+                                    ],
+                                    "bounds": [
+                                      14.0,
+                                      94.0,
+                                      194.0,
+                                      526.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          14.0,
+                                          94.0,
+                                          194.0,
+                                          92.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "click",
+                                              "focus",
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              22.0,
+                                              94.0,
+                                              178.0,
+                                              28.0
+                                            ],
+                                            "description": "3",
+                                            "key": "nav-habits",
+                                            "name": "Habits",
+                                            "role": "list-item",
+                                            "states": [
+                                              "unselected"
+                                            ]
+                                          },
+                                          {
+                                            "actions": [
+                                              "click",
+                                              "focus",
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              22.0,
+                                              122.0,
+                                              178.0,
+                                              28.0
+                                            ],
+                                            "description": "0",
+                                            "key": "nav-todos",
+                                            "name": "Todos",
+                                            "role": "list-item",
+                                            "states": [
+                                              "unselected"
+                                            ]
+                                          },
+                                          {
+                                            "actions": [
+                                              "click",
+                                              "focus",
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              22.0,
+                                              150.0,
+                                              178.0,
+                                              28.0
+                                            ],
+                                            "description": "0",
+                                            "key": "nav-done",
+                                            "name": "Done",
+                                            "role": "list-item",
+                                            "states": [
+                                              "selected"
+                                            ]
+                                          }
+                                        ],
+                                        "key": "sidebar-list",
+                                        "name": "Sections",
+                                        "role": "list"
+                                      }
+                                    ],
+                                    "key": "sidebar-scroll",
+                                    "role": "scroll-view",
+                                    "scroll": [
+                                      0.0,
+                                      0.0,
+                                      0.0
+                                    ],
+                                    "states": [
+                                      "clips"
+                                    ]
+                                  },
+                                  {
+                                    "bounds": [
+                                      14.0,
+                                      620.0,
+                                      194.0,
+                                      60.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "bounds": [
+                                          22.0,
+                                          628.0,
+                                          178.0,
+                                          44.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "click",
+                                              "focus"
+                                            ],
+                                            "bounds": [
+                                              22.0,
+                                              628.0,
+                                              178.0,
+                                              28.0
+                                            ],
+                                            "description": "⌘,",
+                                            "key": "nav-settings",
+                                            "name": "Settings",
+                                            "role": "list-item"
+                                          },
+                                          {
+                                            "bounds": [
+                                              22.0,
+                                              660.0,
+                                              178.0,
+                                              12.0
+                                            ],
+                                            "name": "Local-first",
+                                            "role": "label"
+                                          }
+                                        ],
+                                        "key": "sidebar-footer",
+                                        "role": "group"
+                                      }
+                                    ],
+                                    "key": "sidebar-footer",
+                                    "role": "group"
+                                  }
+                                ],
+                                "key": "sidebar",
+                                "role": "group"
+                              }
+                            ],
+                            "key": "pane-body",
+                            "role": "group"
+                          }
+                        ],
+                        "key": "pane-content",
+                        "role": "group"
+                      },
+                      {
+                        "actions": [
+                          "increment",
+                          "decrement",
+                          "set-value"
+                        ],
+                        "bounds": [
+                          210.0,
+                          0.0,
+                          6.0,
+                          680.0
+                        ],
+                        "key": "sidebar-grip",
+                        "name": "Resize sidebar",
+                        "range": [
+                          216.0,
+                          184.0,
+                          300.0,
+                          8.0
+                        ],
+                        "role": "splitter"
+                      }
+                    ],
+                    "key": "sidebar-pane",
+                    "name": "Sidebar",
+                    "role": "region"
+                  },
+                  {
+                    "bounds": [
+                      216.0,
+                      0.0,
+                      744.0,
+                      680.0
+                    ],
+                    "children": [
+                      {
+                        "bounds": [
+                          216.0,
+                          0.0,
+                          744.0,
+                          48.0
+                        ],
+                        "children": [
+                          {
+                            "bounds": [
+                              216.0,
+                              0.0,
+                              744.0,
+                              48.0
+                            ],
+                            "children": [
+                              {
+                                "bounds": [
+                                  571.5,
+                                  14.0,
+                                  33.0,
+                                  20.0
+                                ],
+                                "key": "title",
+                                "name": "Done",
+                                "role": "label"
+                              }
+                            ],
+                            "key": "center",
+                            "role": "group"
+                          },
+                          {
+                            "bounds": [
+                              228.0,
+                              24.0,
+                              0.0,
+                              0.0
+                            ],
+                            "key": "leading",
+                            "role": "group"
+                          },
+                          {
+                            "bounds": [
+                              885.5,
+                              14.0,
+                              62.5,
+                              20.0
+                            ],
+                            "children": [
+                              {
+                                "actions": [
+                                  "click",
+                                  "focus"
+                                ],
+                                "bounds": [
+                                  885.5,
+                                  14.0,
+                                  62.5,
+                                  20.0
+                                ],
+                                "key": "toolbar-settings",
+                                "name": "Settings",
+                                "role": "button"
+                              }
+                            ],
+                            "key": "trailing",
+                            "role": "group"
+                          }
+                        ],
+                        "key": "toolbar",
+                        "name": "Done",
+                        "role": "toolbar"
+                      },
+                      {
+                        "bounds": [
+                          216.0,
+                          48.0,
+                          744.0,
+                          632.0
+                        ],
+                        "children": [
+                          {
+                            "bounds": [
+                              216.0,
+                              48.0,
+                              736.0,
+                              624.0
+                            ],
+                            "children": [
+                              {
+                                "bounds": [
+                                  216.0,
+                                  48.0,
+                                  736.0,
+                                  624.0
+                                ],
+                                "children": [
+                                  {
+                                    "bounds": [
+                                      240.0,
+                                      72.0,
+                                      688.0,
+                                      51.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "bounds": [
+                                          240.0,
+                                          72.0,
+                                          688.0,
+                                          28.0
+                                        ],
+                                        "key": "page-title",
+                                        "name": "Done",
+                                        "role": "heading"
+                                      },
+                                      {
+                                        "bounds": [
+                                          240.0,
+                                          103.0,
+                                          688.0,
+                                          20.0
+                                        ],
+                                        "name": "November 6, 2026 · 0 completed · newest first",
+                                        "role": "label"
+                                      }
+                                    ],
+                                    "key": "page-header",
+                                    "role": "group"
+                                  },
+                                  {
+                                    "bounds": [
+                                      240.0,
+                                      141.0,
+                                      688.0,
+                                      507.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "actions": [
+                                          "scroll-up",
+                                          "scroll-down",
+                                          "set-scroll-offset"
+                                        ],
+                                        "bounds": [
+                                          240.0,
+                                          141.0,
+                                          688.0,
+                                          507.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              240.0,
+                                              141.0,
+                                              688.0,
+                                              132.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  240.0,
+                                                  141.0,
+                                                  688.0,
+                                                  124.0
+                                                ],
+                                                "children": [
+                                                  {
+                                                    "actions": [
+                                                      "scroll-into-view"
+                                                    ],
+                                                    "bounds": [
+                                                      511.3,
+                                                      215.0,
+                                                      145.5,
+                                                      20.0
+                                                    ],
+                                                    "key": "empty-message",
+                                                    "name": "Nothing completed yet.",
+                                                    "role": "label"
+                                                  }
+                                                ],
+                                                "key": "done-empty",
+                                                "role": "group"
+                                              }
+                                            ],
+                                            "key": "done-scroll-content",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "done-scroll",
+                                        "role": "scroll-view",
+                                        "scroll": [
+                                          0.0,
+                                          0.0,
+                                          0.0
+                                        ],
+                                        "states": [
+                                          "clips"
+                                        ]
+                                      }
+                                    ],
+                                    "key": "done-scroll-scroll-area",
+                                    "role": "group"
+                                  }
+                                ],
+                                "key": "done-view",
+                                "role": "group"
+                              }
+                            ],
+                            "key": "main-pane",
+                            "role": "main"
+                          }
+                        ],
+                        "key": "main-row",
+                        "role": "group"
+                      }
+                    ],
+                    "key": "main-column",
+                    "role": "group"
+                  }
+                ],
+                "key": "split",
+                "role": "group"
+              }
+            ],
+            "key": "shell",
+            "role": "group"
+          }
+        ],
+        "key": "app-root",
+        "role": "group"
+      }
+    ],
+    "name": "Todiist",
+    "role": "window"
+  },
+  "anim_t": 0.39999999999999997,
+  "animating": false,
+  "dark_system": true,
+  "elements": [
+    {
+      "blur": 0.0,
+      "fill": "#121314ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "app-root",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root",
+      "rect": [
+        0.0,
+        0.0,
+        960.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#121314ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "shell",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell",
+      "rect": [
+        0.0,
+        0.0,
+        960.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "split",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split",
+      "rect": [
+        0.0,
+        0.0,
+        960.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar-pane",
+      "label": "Sidebar",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane",
+      "rect": [
+        0.0,
+        0.0,
+        216.0,
+        680.0
+      ],
+      "role": "region",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pane-content",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content",
+      "rect": [
+        0.0,
+        0.0,
+        216.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar-titlebar",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/sidebar-titlebar",
+      "rect": [
+        14.0,
+        0.0,
+        194.0,
+        48.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar-titlebar-clear",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/sidebar-titlebar/sidebar-titlebar-clear",
+      "rect": [
+        14.0,
+        24.0,
+        61.0,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pane-body",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body",
+      "rect": [
+        14.0,
+        48.0,
+        194.0,
+        632.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar",
+      "rect": [
+        14.0,
+        48.0,
+        194.0,
+        632.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar-header",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-header",
+      "rect": [
+        14.0,
+        48.0,
+        194.0,
+        46.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "brand",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-header/brand",
+      "rect": [
+        22.0,
+        52.0,
+        178.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#4392f7ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "brand-mark",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-header/brand/brand-mark",
+      "rect": [
+        22.0,
+        54.0,
+        26.0,
+        26.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#1c1d20ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-header/brand/brand-mark/#0",
+      "rect": [
+        30.25,
+        60.0,
+        9.5,
+        14.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "T"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "brand-words",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-header/brand/brand-words",
+      "rect": [
+        57.0,
+        52.0,
+        76.0,
+        30.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-header/brand/brand-words/#0",
+      "rect": [
+        57.0,
+        52.0,
+        76.0,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Todiist"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aacc",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-header/brand/brand-words/#1",
+      "rect": [
+        57.0,
+        70.0,
+        76.0,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Habits & todos"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar-scroll",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-scroll",
+      "rect": [
+        14.0,
+        94.0,
+        194.0,
+        526.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar-list",
+      "label": "Sections",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-scroll/sidebar-list",
+      "rect": [
+        14.0,
+        94.0,
+        194.0,
+        92.0
+      ],
+      "role": "list",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "nav-habits",
+      "label": "Habits",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-scroll/sidebar-list/nav-habits",
+      "rect": [
+        22.0,
+        94.0,
+        178.0,
+        28.0
+      ],
+      "role": "listitem",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-scroll/sidebar-list/nav-habits/label",
+      "rect": [
+        30.0,
+        98.0,
+        149.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Habits"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aacc",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "detail",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-scroll/sidebar-list/nav-habits/detail",
+      "rect": [
+        185.0,
+        102.0,
+        7.0,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "3"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "nav-todos",
+      "label": "Todos",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-scroll/sidebar-list/nav-todos",
+      "rect": [
+        22.0,
+        122.0,
+        178.0,
+        28.0
+      ],
+      "role": "listitem",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-scroll/sidebar-list/nav-todos/label",
+      "rect": [
+        30.0,
+        126.0,
+        149.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Todos"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aacc",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "detail",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-scroll/sidebar-list/nav-todos/detail",
+      "rect": [
+        185.0,
+        130.0,
+        7.0,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "0"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#ffffff08",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "itemSelected": true,
+      "key": "nav-done",
+      "label": "Done",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-scroll/sidebar-list/nav-done",
+      "rect": [
+        22.0,
+        150.0,
+        178.0,
+        28.0
+      ],
+      "role": "listitem",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-scroll/sidebar-list/nav-done/label",
+      "rect": [
+        30.0,
+        154.0,
+        149.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Done"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aacc",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "detail",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-scroll/sidebar-list/nav-done/detail",
+      "rect": [
+        185.0,
+        158.0,
+        7.0,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "0"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar-footer",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-footer",
+      "rect": [
+        14.0,
+        620.0,
+        194.0,
+        60.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar-footer",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-footer/sidebar-footer",
+      "rect": [
+        22.0,
+        628.0,
+        178.0,
+        44.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "nav-settings",
+      "label": "Settings",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-footer/sidebar-footer/nav-settings",
+      "rect": [
+        22.0,
+        628.0,
+        178.0,
+        28.0
+      ],
+      "role": "listitem",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-footer/sidebar-footer/nav-settings/label",
+      "rect": [
+        30.0,
+        632.0,
+        141.5,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Settings"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aacc",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "detail",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-footer/sidebar-footer/nav-settings/detail",
+      "rect": [
+        177.5,
+        636.0,
+        14.5,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "⌘,"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aacc",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-content/pane-body/sidebar/sidebar-footer/sidebar-footer/#1",
+      "rect": [
+        22.0,
+        660.0,
+        178.0,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Local-first"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pane-open-main",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-open-main",
+      "rect": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "pane-open",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/sidebar-pane/pane-open",
+      "rect": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "sidebar-grip",
+      "label": "Resize sidebar",
+      "loopPhase": null,
+      "opacity": 0.019999999552965164,
+      "path": "app-root/shell/split/sidebar-pane/sidebar-grip",
+      "rect": [
+        210.0,
+        0.0,
+        6.0,
+        680.0
+      ],
+      "role": "separator",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "main-column",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column",
+      "rect": [
+        216.0,
+        0.0,
+        744.0,
+        680.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "toolbar",
+      "label": "Done",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/toolbar",
+      "rect": [
+        216.0,
+        0.0,
+        744.0,
+        48.0
+      ],
+      "role": "toolbar",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "center",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/toolbar/center",
+      "rect": [
+        216.0,
+        0.0,
+        744.0,
+        48.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "title",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/toolbar/center/title",
+      "rect": [
+        571.5,
+        14.0,
+        33.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Done"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "leading",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/toolbar/leading",
+      "rect": [
+        228.0,
+        24.0,
+        0.0,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "spacer",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/toolbar/spacer",
+      "rect": [
+        236.0,
+        24.0,
+        641.5,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "trailing",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/toolbar/trailing",
+      "rect": [
+        885.5,
+        14.0,
+        62.5,
+        20.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "toolbar-settings",
+      "label": "Settings",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/toolbar/trailing/toolbar-settings",
+      "rect": [
+        885.5,
+        14.0,
+        62.5,
+        20.0
+      ],
+      "role": "button",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/toolbar/trailing/toolbar-settings/label",
+      "rect": [
+        895.5,
+        18.0,
+        42.5,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Settings"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "main-row",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/main-row",
+      "rect": [
+        216.0,
+        48.0,
+        744.0,
+        632.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#1c1d20ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "main-pane",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/main-row/main-pane",
+      "rect": [
+        216.0,
+        48.0,
+        736.0,
+        624.0
+      ],
+      "role": "main",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "done-view",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/main-row/main-pane/done-view",
+      "rect": [
+        216.0,
+        48.0,
+        736.0,
+        624.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "page-header",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/main-row/main-pane/done-view/page-header",
+      "rect": [
+        240.0,
+        72.0,
+        688.0,
+        51.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "page-title",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/main-row/main-pane/done-view/page-header/page-title",
+      "rect": [
+        240.0,
+        72.0,
+        688.0,
+        28.0
+      ],
+      "role": "heading",
+      "scale": 1.0,
+      "text": "Done"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/main-row/main-pane/done-view/page-header/#1",
+      "rect": [
+        240.0,
+        103.0,
+        688.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "November 6, 2026 · 0 completed · newest first"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "done-scroll-scroll-area",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/main-row/main-pane/done-view/done-scroll-scroll-area",
+      "rect": [
+        240.0,
+        141.0,
+        688.0,
+        507.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "done-scroll",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/main-row/main-pane/done-view/done-scroll-scroll-area/done-scroll",
+      "rect": [
+        240.0,
+        141.0,
+        688.0,
+        507.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "done-scroll-content",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/main-row/main-pane/done-view/done-scroll-scroll-area/done-scroll/done-scroll-content",
+      "rect": [
+        240.0,
+        141.0,
+        688.0,
+        132.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#121314ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "done-empty",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/main-row/main-pane/done-view/done-scroll-scroll-area/done-scroll/done-scroll-content/done-empty",
+      "rect": [
+        240.0,
+        141.0,
+        688.0,
+        124.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#ffffff0d",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "empty-mark",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/main-row/main-pane/done-view/done-scroll-scroll-area/done-scroll/done-scroll-content/done-empty/empty-mark",
+      "rect": [
+        566.0,
+        171.0,
+        36.0,
+        36.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aacc",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/main-row/main-pane/done-view/done-scroll-scroll-area/done-scroll/done-scroll-content/done-empty/empty-mark/#0",
+      "rect": [
+        576.25,
+        180.0,
+        15.5,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "✓"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "empty-message",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/main-row/main-pane/done-view/done-scroll-scroll-area/done-scroll/done-scroll-content/done-empty/empty-message",
+      "rect": [
+        511.25,
+        215.0,
+        145.5,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Nothing completed yet."
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "scroll-bar",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/main-row/main-pane/done-view/done-scroll-scroll-area/scroll-bar",
+      "rect": [
+        914.0,
+        143.0,
+        14.0,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "target": [
+        240.0,
+        141.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "thumb-slot",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/main-row/main-pane/done-view/done-scroll-scroll-area/scroll-bar/thumb-slot",
+      "rect": [
+        916.0,
+        143.0,
+        10.0,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "target": [
+        240.0,
+        141.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "blur": 0.0,
+      "fill": "#ffffff0d",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "thumb",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/shell/split/main-column/main-row/main-pane/done-view/done-scroll-scroll-area/scroll-bar/thumb-slot/thumb",
+      "rect": [
+        920.0,
+        143.0,
+        6.0,
+        0.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "target": [
+        240.0,
+        141.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "reduced_motion": false,
+  "scale": 2.0,
+  "t": 0.4,
+  "time_scale": 1.0,
+  "title": "Todiist",
+  "viewport": [
+    960.0,
+    680.0
+  ],
+  "warnings": []
+}

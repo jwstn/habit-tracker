@@ -6,7 +6,11 @@
 //! succeeds. A failed write leaves the in-memory state untouched and puts a
 //! human-readable message in [`AppState::error`].
 
+use std::time::Duration;
+
 use jiff::civil::Date;
+use rune::TextEdit;
+use rune_kit::shell::PaneState;
 use uuid::Uuid;
 
 use crate::domain::{Appearance, Habit, Settings, Todo};
@@ -49,9 +53,17 @@ pub struct AppState {
     pub settings: Settings,
     pub new_habit_title: String,
     pub new_todo_title: String,
+    /// The live text editors behind the two composers. The plain title strings above stay the
+    /// reducer's source of truth; the view mirrors an editor into them on submit.
+    pub habit_input: TextEdit,
+    pub todo_input: TextEdit,
     pub today: Date,
     pub settings_open: bool,
     pub error: Option<String>,
+    /// The sidebar's width and open state, owned here so the shell can persist it later.
+    pub sidebar: PaneState,
+    /// Epoch milliseconds of the next local midnight the poll is waiting for.
+    pub next_midnight_ms: Option<i64>,
     store: Store,
     clock: Clock,
 }
@@ -95,11 +107,57 @@ pub fn init(store: Store, today: Date, clock: Clock) -> AppState {
         settings,
         new_habit_title: String::new(),
         new_todo_title: String::new(),
+        habit_input: TextEdit::new(""),
+        todo_input: TextEdit::new(""),
         today,
         settings_open: false,
         error,
+        sidebar: PaneState::new(216.0).range(184.0, 300.0),
+        next_midnight_ms: None,
         store,
         clock,
+    }
+}
+
+impl AppState {
+    /// The current wall-clock time as epoch milliseconds.
+    pub fn now_ms(&self) -> i64 {
+        self.clock.now_ms()
+    }
+
+    /// Re-reads "today" from the clock, returning `true` when the calendar date changed.
+    ///
+    /// Production uses the system zone through [`crate::date::today_local`]. A fixed clock
+    /// resolves through the same zone so tests can move the wall clock deterministically.
+    pub fn refresh_today(&mut self) -> bool {
+        let today = match self.clock {
+            Clock::System => crate::date::today_local(),
+            Clock::Fixed(ms) => match crate::date::local_date_at(ms) {
+                Ok(date) => date,
+                Err(_) => return false,
+            },
+        };
+
+        if today == self.today {
+            false
+        } else {
+            self.today = today;
+            true
+        }
+    }
+
+    /// The next local midnight as epoch milliseconds, if the clock can produce one.
+    pub fn next_midnight(&self) -> Option<i64> {
+        crate::date::next_local_midnight(self.clock.now_ms()).ok()
+    }
+
+    /// Records the next local midnight and returns the delay until it, clamped to at least one
+    /// second so a wake scheduled exactly at midnight always arrives after it.
+    pub fn arm_midnight(&mut self) -> Option<Duration> {
+        let now = self.clock.now_ms();
+        let next = crate::date::next_local_midnight(now).ok()?;
+        self.next_midnight_ms = Some(next);
+        Some(Duration::from_millis((next - now).max(1_000) as u64))
     }
 }
 
@@ -480,5 +538,42 @@ mod tests {
         update(&mut state, Msg::TodayChanged(date("2026-07-27")));
 
         assert_eq!(state.today, date("2026-07-27"));
+    }
+
+    #[test]
+    fn refresh_today_moves_when_the_clock_crosses_midnight() {
+        let now = 1_793_966_400_000; // 2026-11-06T00:00:00Z
+        let today = crate::date::local_date_at(now).unwrap();
+        let mut state = init(Store::open_in_memory().unwrap(), today, Clock::Fixed(now));
+
+        assert!(!state.refresh_today(), "the date has not changed yet");
+
+        state.clock = Clock::Fixed(now + 86_400_000);
+        let tomorrow = crate::date::local_date_at(now + 86_400_000).unwrap();
+
+        assert_ne!(tomorrow, today);
+        assert!(state.refresh_today());
+        assert_eq!(state.today, tomorrow);
+        assert!(!state.refresh_today(), "a second read is a no-op");
+    }
+
+    #[test]
+    fn arming_midnight_records_a_target_and_a_positive_delay() {
+        let now = 1_793_966_400_000; // 2026-11-06T00:00:00Z
+        let mut state = init(
+            Store::open_in_memory().unwrap(),
+            crate::date::local_date_at(now).unwrap(),
+            Clock::Fixed(now),
+        );
+
+        let delay = state.arm_midnight().expect("a next midnight");
+
+        assert!(delay.as_secs() >= 1);
+        assert!(delay.as_secs() <= 25 * 60 * 60);
+        assert_eq!(state.next_midnight_ms, state.next_midnight());
+        assert_eq!(
+            state.next_midnight_ms.unwrap() - now,
+            delay.as_millis() as i64
+        );
     }
 }
