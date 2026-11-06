@@ -1,20 +1,22 @@
 //! Application state and the message/update layer.
 //!
-//! The view renders [`AppState`] and dispatches [`Msg`] values. [`update`] is the
-//! only place that mutates state, and every mutation that touches the database is
-//! pessimistic: the [`Store`] write happens first and memory changes only when it
-//! succeeds. A failed write leaves the in-memory state untouched and puts a
-//! human-readable message in [`AppState::error`].
+//! The view renders [`AppState`] and dispatches [`Msg`] values. [`update()`] is the
+//! only place that mutates tracker data, settings, routing, scheduling and the
+//! composers; every mutation that touches the database is pessimistic: the [`Store`]
+//! write happens first and memory changes only when it succeeds. A failed write leaves
+//! the in-memory state untouched and puts a human-readable message in
+//! [`AppState::error`]. A failure to open the database is kept separately in
+//! [`AppState::storage_error`] so a later successful in-memory write cannot hide it.
 
 use std::time::Duration;
 
 use jiff::civil::Date;
-use rune::TextEdit;
-use rune_kit::shell::PaneState;
+use rune::{TextEdit, Tx};
 use uuid::Uuid;
 
 use crate::domain::{Appearance, Habit, Settings, Todo};
 use crate::store::{Store, StoreError};
+use crate::update::{self, UpdateEvent, UpdateService, UpdateState};
 
 /// Which of the three top-level views is showing.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
@@ -23,6 +25,26 @@ pub enum Route {
     Habits,
     Todos,
     Done,
+}
+
+impl Route {
+    /// The label shown in the sidebar and toolbar.
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Habits => "Habits",
+            Self::Todos => "Todos",
+            Self::Done => "Done",
+        }
+    }
+
+    /// The stable key fragment used by navigation elements.
+    pub const fn key(self) -> &'static str {
+        match self {
+            Self::Habits => "habits",
+            Self::Todos => "todos",
+            Self::Done => "done",
+        }
+    }
 }
 
 /// The source of wall-clock time used for `created_at` and `completed_at`.
@@ -51,19 +73,24 @@ pub struct AppState {
     pub habits: Vec<Habit>,
     pub todos: Vec<Todo>,
     pub settings: Settings,
-    pub new_habit_title: String,
-    pub new_todo_title: String,
-    /// The live text editors behind the two composers. The plain title strings above stay the
-    /// reducer's source of truth; the view mirrors an editor into them on submit.
+    /// The live text editors behind the two composers; the reducer reads and clears these.
     pub habit_input: TextEdit,
     pub todo_input: TextEdit,
     pub today: Date,
     pub settings_open: bool,
+    /// A transient read/write error, cleared by the next successful write.
     pub error: Option<String>,
-    /// The sidebar's width and open state, owned here so the shell can persist it later.
-    pub sidebar: PaneState,
+    /// A failure to open the on-disk database. Kept until the app is restarted.
+    pub storage_error: Option<String>,
     /// Epoch milliseconds of the next local midnight the poll is waiting for.
     pub next_midnight_ms: Option<i64>,
+    /// What the updater is doing, and what the banner and Settings show.
+    pub update: UpdateState,
+    /// Epoch milliseconds of the last check, if any.
+    pub last_update_check_ms: Option<i64>,
+    /// Epoch milliseconds of the next automatic check.
+    pub next_update_check_ms: Option<i64>,
+    update_service: Option<UpdateService>,
     store: Store,
     clock: Clock,
 }
@@ -72,8 +99,6 @@ pub struct AppState {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Msg {
     Navigate(Route),
-    SetHabitTitle(String),
-    SetTodoTitle(String),
     SubmitHabit,
     SubmitTodo,
     ToggleHabitDay { habit_id: String, date: Date },
@@ -83,6 +108,18 @@ pub enum Msg {
     OpenSettings,
     CloseSettings,
     TodayChanged(Date),
+    ArmMidnight(Option<i64>),
+    Update(UpdateMsg),
+}
+
+/// The updater's UI messages. Worker events arrive as [`UpdateMsg::Event`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum UpdateMsg {
+    Check { manual: bool },
+    Download,
+    Install,
+    Later,
+    Event(Box<UpdateEvent>),
 }
 
 /// Loads the persisted snapshot into a fresh state.
@@ -105,15 +142,17 @@ pub fn init(store: Store, today: Date, clock: Clock) -> AppState {
         habits,
         todos,
         settings,
-        new_habit_title: String::new(),
-        new_todo_title: String::new(),
         habit_input: TextEdit::new(""),
         todo_input: TextEdit::new(""),
         today,
         settings_open: false,
         error,
-        sidebar: PaneState::new(216.0).range(184.0, 300.0),
+        storage_error: None,
         next_midnight_ms: None,
+        update: UpdateState::initial(),
+        last_update_check_ms: None,
+        next_update_check_ms: None,
+        update_service: None,
         store,
         clock,
     }
@@ -141,9 +180,16 @@ impl AppState {
         if today == self.today {
             false
         } else {
-            self.today = today;
+            update(self, Msg::TodayChanged(today));
             true
         }
+    }
+
+    /// Refreshes today and re-arms the next midnight after the window regains focus.
+    pub fn handle_focus(&mut self) -> Option<Duration> {
+        self.refresh_today();
+        update(self, Msg::ArmMidnight(None));
+        self.arm_midnight()
     }
 
     /// The next local midnight as epoch milliseconds, if the clock can produce one.
@@ -156,8 +202,174 @@ impl AppState {
     pub fn arm_midnight(&mut self) -> Option<Duration> {
         let now = self.clock.now_ms();
         let next = crate::date::next_local_midnight(now).ok()?;
-        self.next_midnight_ms = Some(next);
+        update(self, Msg::ArmMidnight(Some(next)));
         Some(Duration::from_millis((next - now).max(1_000) as u64))
+    }
+
+    /// Starts the updater worker. Headless runs and unconfigured builds get no thread.
+    pub fn start_updater(&mut self, waker: rune::Waker) {
+        if self.update_service.is_some() || !update::CONFIG.is_configured() || rune::is_headless() {
+            return;
+        }
+        self.update_service = Some(UpdateService::spawn(waker));
+    }
+
+    /// Asks the worker to check the feed. Manual checks bypass the 24-hour timer.
+    pub fn check_for_updates(&mut self, manual: bool) {
+        if !update::CONFIG.is_configured() {
+            self.update = UpdateState::NotConfigured;
+            return;
+        }
+        if self.update.is_busy() || matches!(self.update, UpdateState::ReadyToInstall { .. }) {
+            return;
+        }
+        let now = self.now_ms();
+        self.last_update_check_ms = Some(now);
+        self.next_update_check_ms = Some(now + update::CHECK_INTERVAL.as_millis() as i64);
+
+        let Some(service) = &self.update_service else {
+            if manual {
+                self.update = UpdateState::Failed {
+                    message: "the updater is not running in this build".into(),
+                    manual: true,
+                };
+            }
+            return;
+        };
+
+        self.update = UpdateState::Checking { manual };
+        if !service.check(manual) {
+            self.update = UpdateState::Failed {
+                message: "the updater stopped unexpectedly".into(),
+                manual,
+            };
+        }
+    }
+
+    /// Starts downloading the available release into the cache folder.
+    pub fn download_update(&mut self) {
+        let Some(release) = self.update.available().cloned() else {
+            return;
+        };
+        let total = release.artifact.size;
+        let Some(service) = &self.update_service else {
+            self.update = UpdateState::Failed {
+                message: "the updater is not running in this build".into(),
+                manual: true,
+            };
+            return;
+        };
+
+        self.update = UpdateState::Downloading {
+            release: release.clone(),
+            downloaded: 0,
+            total,
+        };
+        if !service.download(release, update::download_dir()) {
+            self.update = UpdateState::Failed {
+                message: "the updater stopped unexpectedly".into(),
+                manual: true,
+            };
+        }
+    }
+
+    /// Installs a verified artifact when this platform can self-update.
+    pub fn install_update(&mut self) {
+        let (release, artifact, can_self_install) = match &self.update {
+            UpdateState::ReadyToInstall {
+                release,
+                artifact,
+                can_self_install,
+            } => (release.clone(), artifact.clone(), *can_self_install),
+            _ => return,
+        };
+        if !can_self_install {
+            return;
+        }
+        let Some(service) = &self.update_service else {
+            self.update = UpdateState::Failed {
+                message: "the updater is not running in this build".into(),
+                manual: true,
+            };
+            return;
+        };
+
+        self.update = UpdateState::Installing {
+            release: release.clone(),
+        };
+        if !service.install(release, artifact) {
+            self.update = UpdateState::Failed {
+                message: "the updater stopped unexpectedly".into(),
+                manual: true,
+            };
+        }
+    }
+
+    /// Drains worker events, expires "Later", and arms the automatic check.
+    ///
+    /// This runs on the UI thread and never blocks: the worker owns all I/O.
+    pub fn poll_updates(&mut self, tx: &mut Tx) -> bool {
+        let now = self.now_ms();
+        let mut changed = false;
+        let mut relaunched = false;
+
+        let mut events = Vec::new();
+        if let Some(service) = &self.update_service {
+            while let Some(event) = service.try_recv() {
+                events.push(event);
+            }
+        }
+        for event in events {
+            if matches!(
+                &event,
+                UpdateEvent::InstallFinished {
+                    result: Ok(update::InstallOutcome::Relaunched)
+                }
+            ) {
+                relaunched = true;
+            }
+            update(self, Msg::Update(UpdateMsg::Event(Box::new(event))));
+            changed = true;
+        }
+
+        if self.update.wake_deferred(now) {
+            changed = true;
+            self.next_update_check_ms = Some(now + update::CHECK_INTERVAL.as_millis() as i64);
+        }
+
+        if update::CONFIG.is_configured() && self.update_service.is_some() {
+            let next = match self.next_update_check_ms {
+                Some(next) => next,
+                None => {
+                    let delay = if self.last_update_check_ms.is_none() {
+                        update::FIRST_CHECK_DELAY
+                    } else {
+                        update::CHECK_INTERVAL
+                    };
+                    let next = now + delay.as_millis() as i64;
+                    self.next_update_check_ms = Some(next);
+                    next
+                }
+            };
+
+            if now >= next {
+                if self.update.can_check() {
+                    self.check_for_updates(false);
+                    changed = true;
+                }
+                self.next_update_check_ms = Some(now + update::CHECK_INTERVAL.as_millis() as i64);
+            }
+
+            if let Some(next) = self.next_update_check_ms {
+                let remaining = (next - now).max(1_000) as u64;
+                tx.wake_after(Duration::from_millis(remaining));
+            }
+        }
+
+        if relaunched {
+            tx.quit();
+        }
+        changed
     }
 }
 
@@ -169,11 +381,8 @@ pub fn update(state: &mut AppState, msg: Msg) {
     match msg {
         Msg::Navigate(route) => state.route = route,
 
-        Msg::SetHabitTitle(title) => state.new_habit_title = title,
-        Msg::SetTodoTitle(title) => state.new_todo_title = title,
-
         Msg::SubmitHabit => {
-            let title = state.new_habit_title.trim();
+            let title = state.habit_input.text.trim().to_owned();
             if title.is_empty() {
                 return;
             }
@@ -181,13 +390,13 @@ pub fn update(state: &mut AppState, msg: Msg) {
             let habit = Habit::new(Uuid::new_v4().to_string(), title, state.clock.now_ms());
             let result = state.store.create_habit(&habit);
             if record_write(state, result) {
-                state.new_habit_title.clear();
+                state.habit_input.text.clear();
                 state.habits.insert(0, habit);
             }
         }
 
         Msg::SubmitTodo => {
-            let title = state.new_todo_title.trim();
+            let title = state.todo_input.text.trim().to_owned();
             if title.is_empty() {
                 return;
             }
@@ -195,7 +404,7 @@ pub fn update(state: &mut AppState, msg: Msg) {
             let todo = Todo::new(Uuid::new_v4().to_string(), title, state.clock.now_ms());
             let result = state.store.create_todo(&todo);
             if record_write(state, result) {
-                state.new_todo_title.clear();
+                state.todo_input.text.clear();
                 state.todos.insert(0, todo);
             }
         }
@@ -251,6 +460,38 @@ pub fn update(state: &mut AppState, msg: Msg) {
         Msg::OpenSettings => state.settings_open = true,
         Msg::CloseSettings => state.settings_open = false,
         Msg::TodayChanged(today) => state.today = today,
+        Msg::ArmMidnight(next) => state.next_midnight_ms = next,
+
+        Msg::Update(msg) => apply_update(state, msg),
+    }
+}
+
+/// Applies one updater message. Worker events are the only ones that arrive
+/// off the UI thread, and they arrive through `poll_updates`.
+fn apply_update(state: &mut AppState, msg: UpdateMsg) {
+    match msg {
+        UpdateMsg::Check { manual } => state.check_for_updates(manual),
+        UpdateMsg::Download => state.download_update(),
+        UpdateMsg::Install => state.install_update(),
+        UpdateMsg::Later => {
+            let now = state.now_ms();
+            match &state.update {
+                UpdateState::Available { release, .. }
+                | UpdateState::ReadyToInstall { release, .. } => {
+                    let until_ms = now + update::DEFER_INTERVAL.as_millis() as i64;
+                    state.update = UpdateState::Deferred {
+                        release: release.clone(),
+                        until_ms,
+                    };
+                    state.next_update_check_ms = Some(until_ms);
+                }
+                UpdateState::UpToDate { .. } | UpdateState::Failed { .. } => {
+                    state.update = UpdateState::Idle;
+                }
+                _ => {}
+            }
+        }
+        UpdateMsg::Event(event) => state.update.apply(*event, state.now_ms()),
     }
 }
 
@@ -308,6 +549,55 @@ mod tests {
         init(store, date("2026-07-26"), Clock::Fixed(1_000))
     }
 
+    fn sample_release() -> crate::update::Release {
+        crate::update::Release {
+            version: "0.2.0".parse().unwrap(),
+            pub_date: None,
+            notes: None,
+            notes_url: None,
+            mandatory: false,
+            artifact: crate::update::Artifact {
+                url: "https://releases.todiist.app/Todiist.AppImage".into(),
+                signature: Some("untrusted comment: test\n".into()),
+                sha256: "a".repeat(64),
+                size: 10,
+                install: crate::update::InstallKind::AppImage,
+            },
+        }
+    }
+
+    #[test]
+    fn later_defers_an_available_update_for_a_day() {
+        let mut state = base();
+        state.update = UpdateState::Available {
+            release: sample_release(),
+            manual: true,
+        };
+
+        update(&mut state, Msg::Update(UpdateMsg::Later));
+
+        assert!(matches!(
+            state.update,
+            UpdateState::Deferred { until_ms, .. }
+                if until_ms == 1_000 + crate::update::DEFER_INTERVAL.as_millis() as i64
+        ));
+        assert_eq!(
+            state.next_update_check_ms,
+            Some(1_000 + crate::update::DEFER_INTERVAL.as_millis() as i64)
+        );
+    }
+
+    #[test]
+    fn an_unconfigured_manual_check_never_starts_a_worker() {
+        let mut state = base();
+        assert_eq!(state.update, UpdateState::NotConfigured);
+
+        update(&mut state, Msg::Update(UpdateMsg::Check { manual: true }));
+
+        assert_eq!(state.update, UpdateState::NotConfigured);
+        assert_eq!(state.last_update_check_ms, None);
+    }
+
     #[test]
     fn init_loads_the_snapshot() {
         let mut store = Store::open_in_memory().unwrap();
@@ -363,10 +653,10 @@ mod tests {
     #[test]
     fn adding_a_habit_trims_the_title_and_persists() {
         let mut state = base();
-        update(&mut state, Msg::SetHabitTitle("  Drink water  ".into()));
+        state.habit_input.text = "  Drink water  ".into();
         update(&mut state, Msg::SubmitHabit);
 
-        assert_eq!(state.new_habit_title, "");
+        assert_eq!(state.habit_input.text, "");
         assert_eq!(state.habits.len(), 1);
         let habit = &state.habits[0];
         assert_eq!(habit.title, "Drink water");
@@ -380,21 +670,21 @@ mod tests {
     #[test]
     fn an_empty_habit_title_does_nothing() {
         let mut state = base();
-        update(&mut state, Msg::SetHabitTitle("   ".into()));
+        state.habit_input.text = "   ".into();
         update(&mut state, Msg::SubmitHabit);
 
         assert!(state.habits.is_empty());
-        assert_eq!(state.new_habit_title, "   ");
+        assert_eq!(state.habit_input.text, "   ");
         assert!(state.store.load().unwrap().habits.is_empty());
     }
 
     #[test]
     fn adding_a_todo_trims_the_title_and_persists() {
         let mut state = base();
-        update(&mut state, Msg::SetTodoTitle("  Ship it ".into()));
+        state.todo_input.text = "  Ship it ".into();
         update(&mut state, Msg::SubmitTodo);
 
-        assert_eq!(state.new_todo_title, "");
+        assert_eq!(state.todo_input.text, "");
         assert_eq!(state.todos.len(), 1);
         let todo = &state.todos[0];
         assert_eq!(todo.title, "Ship it");
@@ -408,11 +698,11 @@ mod tests {
     #[test]
     fn an_empty_todo_title_does_nothing() {
         let mut state = base();
-        update(&mut state, Msg::SetTodoTitle(" \t ".into()));
+        state.todo_input.text = " \t ".into();
         update(&mut state, Msg::SubmitTodo);
 
         assert!(state.todos.is_empty());
-        assert_eq!(state.new_todo_title, " \t ");
+        assert_eq!(state.todo_input.text, " \t ");
         assert!(state.store.load().unwrap().todos.is_empty());
     }
 
@@ -555,6 +845,53 @@ mod tests {
         assert!(state.refresh_today());
         assert_eq!(state.today, tomorrow);
         assert!(!state.refresh_today(), "a second read is a no-op");
+    }
+
+    #[test]
+    fn a_storage_error_survives_a_successful_write() {
+        let mut state = base();
+        state.storage_error = Some("the data directory is unavailable".into());
+        state.habit_input.text = "Read".into();
+
+        update(&mut state, Msg::SubmitHabit);
+
+        assert_eq!(state.habits.len(), 1);
+        assert_eq!(
+            state.storage_error.as_deref(),
+            Some("the data directory is unavailable")
+        );
+        assert!(state.error.is_none());
+    }
+
+    #[test]
+    fn arm_midnight_sets_and_clears_the_target() {
+        let mut state = base();
+
+        update(&mut state, Msg::ArmMidnight(Some(42)));
+        assert_eq!(state.next_midnight_ms, Some(42));
+
+        update(&mut state, Msg::ArmMidnight(None));
+        assert_eq!(state.next_midnight_ms, None);
+    }
+
+    #[test]
+    fn focus_refreshes_today_and_rearms_midnight() {
+        let now = 1_793_966_400_000; // 2026-11-06T00:00:00Z
+        let today = crate::date::local_date_at(now).unwrap();
+        let yesterday = today
+            .checked_sub(jiff::Span::new().days(1))
+            .expect("a valid date");
+
+        let mut state = init(
+            Store::open_in_memory().unwrap(),
+            yesterday,
+            Clock::Fixed(now),
+        );
+        let delay = state.handle_focus().expect("a next midnight");
+
+        assert_eq!(state.today, today);
+        assert!(delay.as_secs() >= 1);
+        assert!(state.next_midnight_ms.is_some());
     }
 
     #[test]

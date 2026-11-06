@@ -8,14 +8,9 @@ use crate::date::{GRAPH_WEEKS, build_graph};
 use crate::domain::Habit;
 use crate::ui::{empty_state, full_date, page_header, scroll_list, short_date};
 
-/// Mirrors the live editor into the reducer and submits it.
+/// Submits the live editor; the reducer reads and clears it.
 fn submit_habit(s: &mut AppState) {
-    let title = s.habit_input.text.clone();
-    update(s, Msg::SetHabitTitle(title));
     update(s, Msg::SubmitHabit);
-    if s.new_habit_title.is_empty() {
-        s.habit_input.clear();
-    }
 }
 
 fn habit_graph(s: &AppState, habit: &Habit, k: &Kit) -> El {
@@ -138,7 +133,9 @@ fn habit_card(s: &AppState, habit: &Habit, k: &Kit) -> El {
         .build(k)
         .key(format!("delete-habit-{id}"))
         .label(format!("Delete {title}"))
-        .group_opacity(0.0, 1.0);
+        // Keep a visible rest state so keyboard users can see the focused control;
+        // hover brings it to full strength.
+        .group_opacity(0.35, 1.0);
 
     let info = col()
         .key("habit-info")

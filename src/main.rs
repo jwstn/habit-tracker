@@ -4,6 +4,8 @@
 //! `cargo run -- --tree tree.json` dumps the element/accessibility tree, and `--scene NAME`
 //! selects one of the named states below.
 
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 use jiff::Span;
 use jiff::civil::Date;
 use rune::{AppSpec, KeyEvent, Tx};
@@ -11,6 +13,7 @@ use rune::{AppSpec, KeyEvent, Tx};
 use rune_native_app::app::{self, AppState, Clock, Msg, Route, update};
 use rune_native_app::domain::{Appearance, Habit, Todo};
 use rune_native_app::store::Store;
+use rune_native_app::update::{Artifact, InstallKind, Release, UpdateState};
 use rune_native_app::{date, ui};
 
 /// Opens the real database, falling back to memory with a visible banner if it cannot.
@@ -21,7 +24,7 @@ fn init() -> AppState {
         Err(err) => {
             let store = Store::open_in_memory().expect("an in-memory SQLite database");
             let mut state = app::init(store, today, Clock::System);
-            state.error = Some(format!("Could not open the data file: {err}"));
+            state.storage_error = Some(format!("Could not open the data file: {err}"));
             state
         }
     }
@@ -34,7 +37,7 @@ fn poll(s: &mut AppState, _clock: f64, tx: &mut Tx) -> bool {
 
     if s.next_midnight_ms.is_some_and(|next| now >= next) {
         changed = s.refresh_today();
-        s.next_midnight_ms = None;
+        update(s, Msg::ArmMidnight(None));
     }
 
     if s.next_midnight_ms.is_none()
@@ -43,25 +46,18 @@ fn poll(s: &mut AppState, _clock: f64, tx: &mut Tx) -> bool {
         tx.wake_after(delay);
     }
 
-    changed
+    changed | s.poll_updates(tx)
 }
 
-/// Cmd+, opens Settings (the modal handles Escape); Cmd+1/2/3 switch views.
+/// Starts the updater worker. It wakes the event loop when it has a result.
+fn setup(s: &mut AppState, waker: rune::Waker) {
+    s.start_updater(waker);
+}
+
+/// Cmd+, opens Settings; the modal handles Escape.
 fn on_key(s: &mut AppState, event: &KeyEvent, _tx: &mut Tx) -> bool {
     if event.is_command(',') {
         update(s, Msg::OpenSettings);
-        return true;
-    }
-    if event.is_command('1') {
-        update(s, Msg::Navigate(Route::Habits));
-        return true;
-    }
-    if event.is_command('2') {
-        update(s, Msg::Navigate(Route::Todos));
-        return true;
-    }
-    if event.is_command('3') {
-        update(s, Msg::Navigate(Route::Done));
         return true;
     }
     false
@@ -193,6 +189,46 @@ fn scene_dark(s: &mut AppState) {
     s.settings.appearance = Appearance::Dark;
 }
 
+fn sample_release() -> Release {
+    Release {
+        version: "0.2.0".parse().expect("a valid snapshot version"),
+        pub_date: Some("2026-11-06T18:00:00Z".into()),
+        notes: Some("Fix habit graph rollover; add a Settings update check.".into()),
+        notes_url: Some("https://todiist.app/releases/0.2.0".into()),
+        mandatory: false,
+        artifact: Artifact {
+            url: "https://releases.todiist.app/0.2.0/Todiist-0.2.0-x86_64.AppImage".into(),
+            signature: Some("untrusted comment: snapshot\n".into()),
+            sha256: "0".repeat(64),
+            size: 24_576_000,
+            install: InstallKind::AppImage,
+        },
+    }
+}
+
+fn scene_update_available(s: &mut AppState) {
+    populate(s);
+    s.update = UpdateState::Available {
+        release: sample_release(),
+        manual: true,
+    };
+}
+
+fn scene_update_downloading(s: &mut AppState) {
+    populate(s);
+    s.update = UpdateState::Downloading {
+        release: sample_release(),
+        downloaded: 9_400_000,
+        total: 24_576_000,
+    };
+}
+
+fn scene_update_settings(s: &mut AppState) {
+    populate(s);
+    s.settings_open = true;
+    s.update = UpdateState::Checking { manual: true };
+}
+
 type Scene = (&'static str, fn(&mut AppState));
 
 const SCENES: &[Scene] = &[
@@ -205,14 +241,18 @@ const SCENES: &[Scene] = &[
     ("empty-done", scene_empty_done),
     ("light", scene_light),
     ("dark", scene_dark),
+    ("update-available", scene_update_available),
+    ("update-downloading", scene_update_downloading),
+    ("update-settings", scene_update_settings),
 ];
 
 fn main() {
+    rune::set_app_id("com.todiist.native");
     rune::run(AppSpec {
         title: "Todiist",
         size: (960.0, 680.0),
-        min_size: Some((760.0, 560.0)),
         scenes: SCENES,
+        setup: Some(setup),
         poll: Some(poll),
         on_key: Some(on_key),
         ..AppSpec::new("Todiist", (960.0, 680.0), init, ui::view)
@@ -526,6 +566,48 @@ mod tests {
     }
 
     #[test]
+    fn an_available_update_renders_a_non_modal_banner() {
+        let mut state = base();
+        state.update = UpdateState::Available {
+            release: sample_release(),
+            manual: true,
+        };
+
+        let rt = runtime(state);
+        let tree = rt.accessibility_json();
+
+        assert!(find_key(&tree, "update-banner").is_some());
+        assert!(find_text(&tree, "Update available").is_some());
+        assert!(find_role_name(&tree, "button", "Download").is_some());
+        assert!(find_role_name(&tree, "button", "Later").is_some());
+        assert!(
+            find_key(&tree, "settings-dialog").is_none(),
+            "the banner is not a modal"
+        );
+    }
+
+    #[test]
+    fn settings_shows_the_checking_state_and_current_version() {
+        let mut state = base();
+        state.settings_open = true;
+        state.update = UpdateState::Checking { manual: true };
+
+        let rt = runtime(state);
+        let tree = rt.accessibility_json();
+
+        assert!(find_key(&tree, "settings-updates").is_some());
+        assert!(find_key(&tree, "check-for-updates").is_some());
+        assert!(find_text(&tree, "Checking for updates…").is_some());
+        assert!(
+            find_text(
+                &tree,
+                &format!("Todiist Native {}", env!("CARGO_PKG_VERSION"))
+            )
+            .is_some()
+        );
+    }
+
+    #[test]
     fn a_store_error_shows_the_banner() {
         let mut state = base();
         state.error = Some("the disk is full".into());
@@ -535,6 +617,26 @@ mod tests {
 
         assert!(find_key(&tree, "error-banner").is_some());
         assert!(find_text(&tree, "the disk is full").is_some());
+    }
+
+    #[test]
+    fn poll_refreshes_today_after_the_armed_midnight() {
+        let now = 1_793_966_400_000; // 2026-11-06T00:00:00Z
+        let today = date::local_date_at(now).unwrap();
+        let yesterday = today.checked_sub(Span::new().days(1)).unwrap();
+        let mut state = app::init(
+            Store::open_in_memory().unwrap(),
+            yesterday,
+            Clock::Fixed(now),
+        );
+        state.next_midnight_ms = Some(now - 1);
+
+        let mut rt = Runtime::new(state, ui::view, (960.0, 680.0), Env::new(false, 1.0));
+        rt.poll = Some(poll);
+        rt.frame(0.0);
+
+        assert_eq!(rt.state.today, today);
+        assert!(rt.state.next_midnight_ms.is_some_and(|next| next > now));
     }
 
     #[test]

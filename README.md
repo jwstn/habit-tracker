@@ -1,10 +1,14 @@
-# Rune Native App
+# Todiist Native
 
-A minimal native desktop app built with [Rune](https://github.com/anomalyco/rune),
-a GPU-rendered Rust UI framework.
+A native habit and todo tracker built with [Rune](https://github.com/anomalyco/rune),
+a GPU-rendered Rust UI framework. It is a desktop port of the
+[todiist](https://github.com/jwstn/todiist) Foldkit app with the same product behavior:
 
-The starter shows a dark-mode switch to demonstrate state, theming, springs and input.
-Rune is pre-release, so this project pins a specific `dev` rev in `Cargo.toml`.
+- **Habits** — add, delete, a 16-week Sunday-start contribution graph, toggle today/past days
+- **Todos** — add, complete, and see the active list newest-first
+- **Done** — completed todos newest-first with completion dates
+- **Settings** — System / Light / Dark, applied live and persisted
+- **SQLite** — habits, completions, todos and settings in one local database
 
 ## Run
 
@@ -29,21 +33,27 @@ sudo apt-get install build-essential libxkbcommon-dev libwayland-dev
 sudo pacman -S gcc libxkbcommon wayland
 ```
 
-## Check it headlessly
+## Headless checks
 
-Rune apps can render without a window, which makes them easy to inspect from a
-terminal or an agent:
+Rune apps render without a window, which makes them easy to inspect from a terminal
+or an agent:
 
 ```sh
-# Render the default scene to a PNG
-cargo run -- --snap app.png
+# Populated Habits view
+cargo run -- --snap habits.png --scene populated
 
-# Render a named scene (see AppSpec::scenes in src/main.rs)
-cargo run -- --snap app-light.png --scene light
+# Other scenes
+cargo run -- --list-scenes
+cargo run -- --snap todos.png --scene todos
+cargo run -- --snap done.png --scene done
+cargo run -- --snap settings.png --scene settings
+cargo run -- --snap empty.png --scene empty
 
-# Dump the element tree
-cargo run -- --tree
+# Dump the element and accessibility tree
+cargo run -- --tree tree.json --scene populated
 ```
+
+Use `RUNE_DIRS_ROOT=/tmp/todiist-db` to keep a headless run away from the real database.
 
 ## Test
 
@@ -51,15 +61,49 @@ cargo run -- --tree
 cargo test
 ```
 
-The test drives the switch through Rune's headless runtime and asserts the state
-changes.
+The suite covers the domain, SQLite store and migrations, date/graph logic, the
+reducer, and headless UI behavior (navigation, add/delete/complete, settings,
+accessibility tree and update states).
 
 ## Layout
 
 ```text
-src/main.rs   State, view and the headless test
-Cargo.toml    Rune dependency pinned to a dev rev
+src/main.rs    window wiring, scenes, keyboard and midnight poll
+src/app.rs     AppState, Msg and the reducer
+src/domain.rs  Habit, Todo, Completion, Appearance and Settings
+src/store.rs   SQLite schema, migrations and CRUD
+src/date.rs    local date keys, 16-week graph, DST-safe midnight
+src/theme.rs   Appearance -> rune-kit Kit / core tokens
+src/update.rs  update manifest, download, verification and AppImage install
+src/ui/        shell, Habits, Todos, Done, Settings and update banner
+.scratch/      the Todiist Native wayfinder map, tickets and research
+docs/          release and packaging notes
 ```
+
+## Data
+
+The database lives at `AppDirs::data()/todiist.sqlite3` for the app id
+`com.todiist.native` (`~/.local/share/com.todiist.native/todiist.sqlite3` on Linux).
+If it cannot be opened, the app falls back to an in-memory database and keeps a
+visible banner so it is clear that changes will not persist.
+
+## Updates
+
+The updater is built in. Until a release feed and public key are configured, the app
+reports “Updates are not configured in this build.”
+
+Configure them at build time:
+
+```sh
+TODIIST_UPDATE_MANIFEST_URL=https://github.com/<owner>/<repo>/releases/latest/download/update.json \
+TODIIST_UPDATE_PUBLIC_KEY="$(cat minisign.pub)" \
+cargo build --release
+```
+
+Linux AppImage builds can replace themselves atomically and offer a restart. macOS
+and Windows builds check and download but open the release page instead of
+self-installing until Developer ID / Authenticode signing and notarization are in
+place. See [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Updating Rune
 

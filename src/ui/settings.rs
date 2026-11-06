@@ -7,32 +7,19 @@ use rune_kit::{Dialog, Kit, SegmentedControl};
 use crate::app::{AppState, Msg, update};
 use crate::domain::Appearance;
 
-fn selected(appearance: Appearance) -> usize {
-    match appearance {
-        Appearance::System => 0,
-        Appearance::Light => 1,
-        Appearance::Dark => 2,
-    }
-}
-
 fn settings_body(s: &AppState, k: &Kit) -> El {
-    let picker = SegmentedControl::new(
-        &["System", "Light", "Dark"],
-        Some(selected(s.settings.appearance)),
-    )
-    .label("Appearance")
-    .width(None)
-    .on_pick(|s: &mut AppState, index, tx: &mut Tx| {
-        let appearance = match index {
-            0 => Appearance::System,
-            1 => Appearance::Light,
-            _ => Appearance::Dark,
-        };
-        update(s, Msg::SetAppearance(appearance));
-        tx.color_motion(motion::CALM);
-    })
-    .build(k)
-    .key("appearance-picker");
+    let labels = Appearance::ALL.map(Appearance::label);
+    let picker = SegmentedControl::new(&labels, Some(s.settings.appearance.index()))
+        .label("Appearance")
+        .width(None)
+        .on_pick(|s: &mut AppState, index, tx: &mut Tx| {
+            if let Some(appearance) = Appearance::from_index(index) {
+                update(s, Msg::SetAppearance(appearance));
+                tx.color_motion(motion::CALM);
+            }
+        })
+        .build(k)
+        .key("appearance-picker");
 
     col()
         .key("settings-body")
@@ -54,12 +41,13 @@ fn settings_body(s: &AppState, k: &Kit) -> El {
                 .color(k.c.text_faint)
                 .wrap(),
         )
+        .child(super::update::settings_section(s, k))
 }
 
 /// Appends the modal overlay to `layer` when Settings is open.
 pub fn dialog(s: &AppState, k: &Kit, layer: &mut Vec<El>) {
     Dialog::new("settings", "Settings")
-        .description("Appearance and preferences")
+        .description("Appearance and updates")
         .open(s.settings_open)
         .width(420.0)
         .fit()

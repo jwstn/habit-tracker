@@ -9,12 +9,14 @@ pub mod habits;
 pub mod settings;
 pub mod shell;
 pub mod todos;
+pub mod update;
 
 use jiff::civil::Date;
-use rune::{Cx, El, ScrollSpec, TextStyle, col, el, row, text};
-use rune_kit::{Button, ButtonVariant, ControlSize, Kit, shell::SplitView, shell::Toolbar};
+use rune::{Cx, El, LiveRegion, ScrollSpec, TextStyle, col, el, row, text};
+use rune_kit::{Kit, shell::Toolbar};
 
 use crate::app::{AppState, Route};
+use crate::domain::{active_todos, completed_todos};
 use crate::theme;
 
 /// Builds the whole window for one frame.
@@ -29,40 +31,85 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
         Route::Done => done::view(s, &k),
     };
 
-    let content = match &s.error {
-        Some(error) => col()
-            .key("main-with-error")
+    let mut banners = Vec::new();
+    if let Some(error) = &s.storage_error {
+        banners.push(error_banner(&k, error));
+    }
+    if let Some(error) = &s.error {
+        banners.push(error_banner(&k, error));
+    }
+    if let Some(banner) = update::banner(s, &k) {
+        banners.push(banner);
+    }
+
+    let content = if banners.is_empty() {
+        content
+    } else {
+        col()
+            .key(if s.error.is_some() || s.storage_error.is_some() {
+                "main-with-error"
+            } else {
+                "main-with-update"
+            })
             .w_full()
             .h_full()
             .min_h(0.0)
             .gap(10.0)
             .padding(16.0)
-            .child(error_banner(&k, error))
-            .child(content.grow(1.0).min_h(0.0)),
-        None => content,
+            .children(banners)
+            .child(content.grow(1.0).min_h(0.0))
     };
 
-    let toolbar = Toolbar::new().title(route_title(s.route)).trailing(
-        Button::new("Settings")
-            .variant(ButtonVariant::GhostMuted)
-            .control_size(ControlSize::Small)
-            .on_press(|s: &mut AppState| crate::app::update(s, crate::app::Msg::OpenSettings))
-            .build(&k)
-            .key("toolbar-settings"),
+    // A visually hidden live region: counts change on add, complete and delete, so
+    // assistive technology hears those transitions without a visible status bar.
+    let live_status = format!(
+        "{} habits, {} open todos, {} done",
+        s.habits.len(),
+        active_todos(&s.todos).len(),
+        completed_todos(&s.todos).len()
     );
-
-    let shell = SplitView::new(content)
-        .sidebar(
-            &s.sidebar,
-            |s: &mut AppState| &mut s.sidebar,
-            shell::sidebar(s, &k),
+    let content = col()
+        .key("main-content")
+        .w_full()
+        .h_full()
+        .child(
+            text(live_status)
+                .key("live-status")
+                .opacity(0.0)
+                .absolute(0.0, 0.0)
+                .live_region(LiveRegion::Polite),
         )
-        .toolbar(toolbar)
-        .titlebar_inset(cx.titlebar_inset())
-        .frame_inset(8.0)
-        .sidebar_padding(14.0, 8.0)
-        .hide_sidebar_toggle()
-        .build(&k);
+        .child(content.grow(1.0).min_h(0.0));
+
+    let toolbar = Toolbar::new().title(s.route.label());
+    let titlebar = cx.titlebar_inset();
+
+    // A fixed-width sidebar: no grip, no collapse. The main pane owns the toolbar and
+    // the scrolling content.
+    let sidebar = col()
+        .key("sidebar-pane")
+        .w(216.0)
+        .shrink()
+        .h_full()
+        .min_h(0.0)
+        .pt(titlebar)
+        .child(shell::sidebar(s, &k));
+    let main = col()
+        .key("main-pane")
+        .grow(1.0)
+        .min_w(0.0)
+        .min_h(0.0)
+        .pt(titlebar)
+        .child(toolbar.build(&k))
+        .child(content.grow(1.0).min_h(0.0));
+    let shell = row()
+        .key("shell")
+        .w_full()
+        .h_full()
+        .min_h(0.0)
+        .padding(8.0)
+        .child(sidebar)
+        .child(main);
 
     let mut layer = Vec::new();
     settings::dialog(s, &k, &mut layer);
@@ -80,18 +127,8 @@ fn on_window_focus(s: &mut AppState, focused: bool, tx: &mut rune::Tx) {
 
     // A focus change is a cheap, reliable chance to pick up a date that rolled over while the
     // timer was asleep (or while the machine was suspended).
-    s.refresh_today();
-    s.next_midnight_ms = None;
-    if let Some(delay) = s.arm_midnight() {
+    if let Some(delay) = s.handle_focus() {
         tx.wake_after(delay);
-    }
-}
-
-fn route_title(route: Route) -> &'static str {
-    match route {
-        Route::Habits => "Habits",
-        Route::Todos => "Todos",
-        Route::Done => "Done",
     }
 }
 

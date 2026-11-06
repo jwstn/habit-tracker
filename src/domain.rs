@@ -22,6 +22,32 @@ pub enum Appearance {
 }
 
 impl Appearance {
+    /// The three choices, in the order the Settings picker shows them.
+    pub const ALL: [Self; 3] = [Self::System, Self::Light, Self::Dark];
+
+    /// The label shown in the Settings picker.
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::System => "System",
+            Self::Light => "Light",
+            Self::Dark => "Dark",
+        }
+    }
+
+    /// The picker index for this appearance.
+    pub const fn index(self) -> usize {
+        match self {
+            Self::System => 0,
+            Self::Light => 1,
+            Self::Dark => 2,
+        }
+    }
+
+    /// The appearance at a picker index, if it is in range.
+    pub fn from_index(index: usize) -> Option<Self> {
+        Self::ALL.get(index).copied()
+    }
+
     /// The stable database value for this appearance.
     pub const fn as_str(self) -> &'static str {
         match self {

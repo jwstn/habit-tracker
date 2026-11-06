@@ -41,13 +41,13 @@ fn brand(k: &Kit) -> El {
         )
 }
 
-fn nav_row(k: &Kit, label: &str, route: Route, count: usize, selected: bool, key: &str) -> El {
-    SidebarRow::new(label)
+fn nav_row(k: &Kit, route: Route, count: usize, selected: bool) -> El {
+    SidebarRow::new(route.label())
         .detail(count.to_string())
         .selected(selected)
         .on_select(move |s: &mut AppState, _: &mut rune::Tx| update(s, Msg::Navigate(route)))
         .build(k)
-        .key(key.to_owned())
+        .key(format!("nav-{}", route.key()))
 }
 
 /// Builds the sidebar for the current state.
@@ -76,27 +76,21 @@ pub fn sidebar(s: &AppState, k: &Kit) -> El {
         .header(brand(k))
         .child(nav_row(
             k,
-            "Habits",
             Route::Habits,
             s.habits.len(),
             s.route == Route::Habits,
-            "nav-habits",
         ))
         .child(nav_row(
             k,
-            "Todos",
             Route::Todos,
             active_todos(&s.todos).len(),
             s.route == Route::Todos,
-            "nav-todos",
         ))
         .child(nav_row(
             k,
-            "Done",
             Route::Done,
             completed_todos(&s.todos).len(),
             s.route == Route::Done,
-            "nav-done",
         ))
         .footer(footer)
         .build(k)

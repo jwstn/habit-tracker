@@ -8,12 +8,7 @@ use crate::domain::{Todo, active_todos, completed_todos};
 use crate::ui::{empty_state, full_date, page_header, scroll_list};
 
 fn submit_todo(s: &mut AppState) {
-    let title = s.todo_input.text.clone();
-    update(s, Msg::SetTodoTitle(title));
     update(s, Msg::SubmitTodo);
-    if s.new_todo_title.is_empty() {
-        s.todo_input.clear();
-    }
 }
 
 fn todo_row(todo: &Todo, k: &Kit) -> El {
