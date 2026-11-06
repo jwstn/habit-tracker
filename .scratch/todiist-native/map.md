@@ -4,7 +4,7 @@ Label: wayfinder:map
 
 ## Destination
 
-A working native desktop app in `~/Code/rune-native-app`, built with Rune, that reproduces the todiist Foldkit app's product behavior — Habits, Todos and Done with SQLite persistence — plus a System/Light/Dark setting and an extensible theme seam. Web-platform concerns are out of scope.
+A working native desktop app in `~/Code/rune-native-app`, built with Rune, that reproduces the todiist Foldkit app's product behavior — Habits, Todos and Done with SQLite persistence — plus a System/Light/Dark setting and an extensible theme seam. Also ship it for every platform Rune supports, with an auto-update flow that downloads the newest build and offers a restart. Web-platform concerns are out of scope unless the platform-scope decision brings them in.
 
 ## Notes
 
@@ -19,6 +19,8 @@ A working native desktop app in `~/Code/rune-native-app`, built with Rune, that 
 - Keep parity with the Foldkit app: immediate delete (no confirmation/undo), immediate todo completion, no editing/renaming, no todo deletion/uncomplete.
 - Local-markdown tracker: this directory. Tickets live in `issues/`; research findings live in `research/`.
 - Execution is in scope: after the frontier clears, implementation follows in this repo. Implementation is not itself a wayfinder ticket.
+- Distribution and auto-update are in scope (user request, 2026-11-06).
+- Prototype approved 2026-11-06: fixed sidebar, 960×680, 16-week graph, segmented appearance picker.
 - Domain glossary: `CONTEXT.md` at the repo root.
 
 ## Decisions so far
@@ -28,17 +30,16 @@ A working native desktop app in `~/Code/rune-native-app`, built with Rune, that 
 - [Headless testing in Rune](issues/04-headless-testing.md): scene tests through `Runtime` + element/accessibility tree; story tests as pure `update` + effects; SQLite via `Store` with in-memory/temp DBs; injectable clock; theme/settings fully headless.
 - [SQLite persistence in Rune](issues/02-sqlite.md): `rusqlite` 0.41 with `bundled`; one long-lived `Connection` in `State`; DB at `AppDirs::data()/todiist.sqlite3`; WAL, `user_version` migrations; one DB for habits, todos and settings; synchronous handlers for v1.
 - [SQLite schema and data model](issues/05-sqlite-schema.md): schema v1 with `habits`, `habit_completions`, `todos`, single-row `settings`; UUID v4 IDs, millis timestamps, local date keys; granular writes in transactions; `user_version` migrations; app id `com.todiist.native`.
+- [Desktop shell prototype](issues/06-desktop-shell-prototype.md): approved fixed sidebar, 960×680, 16-week graph, segmented System/Light/Dark picker; Done rows use strikethrough.
+- [Theme architecture and settings](issues/07-theme-architecture.md): `Appearance` (System/Light/Dark) → `Kit::neutral(dark)`; settings Dialog applies immediately and persists; named themes are a later registry entry.
+- [Interaction details and parity edge cases](issues/08-interaction-details.md): fixed sidebar; immediate delete/complete, no undo; future graph days inert; Done rows struck through; midnight + focus refresh; database errors show a banner.
 
 ## Not yet specified
 
-- Exact desktop visual design: sidebar width, content measure, type scale, spacing, graph cell size, empty-state treatment, motion.
-- Settings dialog shape: modal vs sheet, focus trap, Escape, live preview, theme option presentation.
-- Theme token model and future theme-pack format (Tokyo Night).
-- Keyboard navigation, focus order, shortcuts, screen-reader announcements.
+- Whether mobile/web targets are part of “all supported platforms”.
+- Auto-update rollout policy, signing keys, release cadence, and update-channel hosting.
 - Window state persistence (size/position) and whether to remember it.
-- App identity: final bundle id, icon, Linux/macOS/Windows packaging.
 - SQLite backup/export/repair UX and schema-upgrade UX beyond v1.
-- Cross-platform verification and CI beyond this Linux machine.
 - Performance envelope for large habit/todo counts; whether virtualization is needed.
 - Animation/motion choices for graph toggles, list insertion/removal, and the settings dialog.
 
@@ -48,5 +49,5 @@ A working native desktop app in `~/Code/rune-native-app`, built with Rune, that 
 - Importing existing web-app data.
 - Tokyo Night theme implementation (later effort); only the theme seam is in scope.
 - Todo editing/deletion/uncomplete, habit editing/renaming, undo/redo.
-- Auth, sync, cloud, multi-user, mobile/web targets.
+- Auth, sync, cloud, multi-user.
 - Changing the todiist Foldkit repo.
