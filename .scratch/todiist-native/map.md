@@ -35,11 +35,11 @@ A working native desktop app in `~/Code/rune-native-app`, built with Rune, that 
 - [Interaction details and parity edge cases](issues/08-interaction-details.md): fixed sidebar; immediate delete/complete, no undo; future graph days inert; Done rows struck through; midnight + focus refresh; database errors show a banner.
 - [Auto-update workflow](issues/10-auto-update.md): first-party updater over a signed static JSON manifest; background check/download, size + SHA-256 + minisign verification; macOS app-bundle swap, Windows installer after exit, Linux AppImage replacement; non-modal banner with Later/restart.
 - [Cross-platform builds and packaging](issues/09-platform-builds.md): desktop targets are macOS/Windows/Linux (web is an experimental port, iOS has no shell, Android unsupported); native CI runners; macOS `.app`/`.dmg`, Windows NSIS, Linux `.deb` + `.AppImage`; cargo-packager; signing/notarization per platform.
+- [Release platforms and update channels](issues/11-release-scope.md): desktop only; Linux AppImage + `.deb` + `.rpm`, Flatpak later; no signing certificates yet, so macOS/Windows auto-update stays gated; GitHub Releases feed; non-modal update banner and manual check.
 
 ## Not yet specified
 
-- Whether mobile/web targets are part of “all supported platforms”.
-- Auto-update rollout policy, signing keys, release cadence, and update-channel hosting.
+- Flatpak/Flathub packaging and repository signing (later release).
 - Window state persistence (size/position) and whether to remember it.
 - SQLite backup/export/repair UX and schema-upgrade UX beyond v1.
 - Performance envelope for large habit/todo counts; whether virtualization is needed.
@@ -52,4 +52,5 @@ A working native desktop app in `~/Code/rune-native-app`, built with Rune, that 
 - Tokyo Night theme implementation (later effort); only the theme seam is in scope.
 - Todo editing/deletion/uncomplete, habit editing/renaming, undo/redo.
 - Auth, sync, cloud, multi-user.
+- Web, iOS and Android targets.
 - Changing the todiist Foldkit repo.
