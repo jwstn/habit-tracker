@@ -22,6 +22,7 @@ A working native desktop app in `~/Code/rune-native-app`, built with Rune, that 
 - Distribution and auto-update are in scope (user request, 2026-11-06).
 - Prototype approved 2026-11-06: fixed sidebar, 960×680, 16-week graph, segmented appearance picker.
 - Domain glossary: `CONTEXT.md` at the repo root.
+- Implementation complete 2026-11-07: data layer, final Rune UI, updater and release pipeline.
 
 ## Decisions so far
 

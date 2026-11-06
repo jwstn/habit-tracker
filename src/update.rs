@@ -41,6 +41,7 @@ pub const DEFER_INTERVAL: Duration = Duration::from_secs(24 * 60 * 60);
 pub struct Config {
     pub manifest_url: &'static str,
     pub public_key: &'static str,
+    pub channel: &'static str,
 }
 
 pub const CONFIG: Config = Config {
@@ -51,6 +52,10 @@ pub const CONFIG: Config = Config {
     public_key: match option_env!("TODIIST_UPDATE_PUBLIC_KEY") {
         Some(value) => value,
         None => "",
+    },
+    channel: match option_env!("TODIIST_UPDATE_CHANNEL") {
+        Some(value) => value,
+        None => "stable",
     },
 };
 
@@ -662,7 +667,7 @@ fn user_agent() -> String {
     format!("Todiist/{} ({})", current_version(), target_key())
 }
 
-fn fetch_manifest(config: &Config) -> Result<String, UpdateError> {
+fn fetch_url(url: &str) -> Result<String, UpdateError> {
     let agent = ureq::Agent::config_builder()
         .timeout_global(Some(MANIFEST_TIMEOUT))
         .https_only(true)
@@ -670,7 +675,7 @@ fn fetch_manifest(config: &Config) -> Result<String, UpdateError> {
         .build()
         .new_agent();
     let mut response = agent
-        .get(config.manifest_url)
+        .get(url)
         .header("Accept", "application/json")
         .call()
         .map_err(|err| UpdateError::Http(err.to_string()))?;
@@ -682,6 +687,37 @@ fn fetch_manifest(config: &Config) -> Result<String, UpdateError> {
         .map_err(|err| UpdateError::Http(err.to_string()))
 }
 
+fn fetch_manifest(config: &Config) -> Result<String, UpdateError> {
+    let text = fetch_url(config.manifest_url)?;
+    let signature_url = format!("{}.minisig", config.manifest_url);
+    let signature = fetch_url(&signature_url)?;
+    verify_manifest(&text, &signature, config.public_key)?;
+    Ok(text)
+}
+
+/// Verifies the detached minisign signature over the manifest bytes.
+pub fn verify_manifest(
+    text: &str,
+    signature_text: &str,
+    public_key: &str,
+) -> Result<(), UpdateError> {
+    let key = parse_public_key(public_key).map_err(|err| {
+        UpdateError::Verify(format!(
+            "the embedded minisign public key is invalid: {err}"
+        ))
+    })?;
+    let signature = minisign_verify::Signature::decode(signature_text)
+        .map_err(|err| UpdateError::Verify(format!("the manifest signature is invalid: {err}")))?;
+    let mut verifier = key
+        .verify_stream(&signature)
+        .map_err(|err| UpdateError::Verify(format!("the manifest signature is invalid: {err}")))?;
+    verifier.update(text.as_bytes());
+    verifier.finalize().map_err(|err| {
+        UpdateError::Verify(format!("the manifest signature did not verify: {err}"))
+    })?;
+    Ok(())
+}
+
 /// Fetches the manifest and selects the release for this build.
 ///
 /// The network is only touched here; the caller runs this on the worker.
@@ -691,7 +727,7 @@ pub fn check_for_update(config: &Config) -> Result<Option<Release>, UpdateError>
     }
     let text = fetch_manifest(config)?;
     let manifest = parse_manifest(&text)?;
-    select_release_for_targets(&manifest, &current_version(), target_keys(), "stable")
+    select_release_for_targets(&manifest, &current_version(), target_keys(), config.channel)
 }
 
 fn run_check(manual: bool, send: &impl Fn(UpdateEvent)) {
@@ -1395,6 +1431,13 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
     }
 
     #[test]
+    fn the_manifest_signature_is_verified_before_parsing() {
+        verify_manifest("test", SIGNATURE, PUBLIC_KEY).expect("the fixture verifies");
+        let err = verify_manifest("tampered", SIGNATURE, PUBLIC_KEY).unwrap_err();
+        assert!(err.to_string().contains("signature"), "{err}");
+    }
+
+    #[test]
     fn verification_accepts_the_known_minisign_fixture() {
         let dir = tempfile::tempdir().unwrap();
         let path = dir.path().join("artifact");
@@ -1693,21 +1736,24 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
         assert!(
             !Config {
                 manifest_url: url,
-                public_key: ""
+                public_key: "",
+                channel: "stable"
             }
             .is_configured()
         );
         assert!(
             !Config {
                 manifest_url: url,
-                public_key: "not-a-key"
+                public_key: "not-a-key",
+                channel: "stable"
             }
             .is_configured()
         );
         assert!(
             !Config {
                 manifest_url: "http://releases.todiist.app/latest.json",
-                public_key: PUBLIC_KEY
+                public_key: PUBLIC_KEY,
+                channel: "stable"
             }
             .is_configured(),
             "plain HTTP is never accepted"
@@ -1715,7 +1761,8 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
         assert!(
             Config {
                 manifest_url: url,
-                public_key: PUBLIC_KEY
+                public_key: PUBLIC_KEY,
+                channel: "stable"
             }
             .is_configured()
         );

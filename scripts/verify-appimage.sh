@@ -14,10 +14,10 @@ set -euo pipefail
 
 appimage=""
 out_dir="target/appimage-smoke"
-binary_name="rune-native-app"
+binary_name="todiist-native"
 
 usage() {
-  sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
+  awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"
 }
 
 while [[ $# -gt 0 ]]; do
@@ -66,7 +66,7 @@ if [[ "$missing" -ne 0 ]]; then
   exit 1
 fi
 
-for forbidden in 'libc.so.6' 'libpthread.so.0' 'libdl.so.2' 'libm.so.6' 'ld-linux*.so*'; do
+for forbidden in 'libc.so.6' 'libpthread.so.0' 'libdl.so.2' 'libm.so.6' 'librt.so.1' 'libresolv.so.2' 'ld-linux*.so*'; do
   found="$(find "$root" \( -type f -o -type l \) -name "$forbidden" -print -quit)"
   if [[ -n "$found" ]]; then
     echo "error: AppImage bundles glibc component '$forbidden' at ${found#"$root"}" >&2

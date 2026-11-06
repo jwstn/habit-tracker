@@ -3,7 +3,8 @@
 This document describes the v1 release and packaging pipeline for Todiist Native.
 The pipeline builds native artifacts on native GitHub runners, signs every
 release artifact with minisign, and publishes a GitHub Release containing the
-artifacts, `SHA256SUMS`, and the `update.json` auto-update manifest.
+artifacts, `SHA256SUMS`, the `update.json` auto-update manifest, and its
+detached `update.json.minisig` signature.
 
 The workflow is [`.github/workflows/release.yml`](../.github/workflows/release.yml).
 It is triggered by a `v*` tag or by `workflow_dispatch`.
@@ -27,6 +28,7 @@ todiist-native-<version>-linux-amd64.deb
 todiist-native-<version>-linux-x86_64.rpm
 SHA256SUMS
 update.json
+update.json.minisig
 ```
 
 The `.app.zip` is the payload the future macOS updater will install; the `.dmg`
@@ -274,9 +276,12 @@ minisign -V -p minisign.pub -m artifact -x artifact.minisig
 ```
 
 The trusted comment carries the version, which lets the app's updater reject a
-compromised feed that pairs a new version with an older signed artifact. This
-minisign signature is independent of Apple code signing/notarization and
-Windows Authenticode signing; those remain optional and separate.
+compromised feed that pairs a new version with an older signed artifact. The
+release job also signs `update.json` itself and publishes
+`update.json.minisig`; the app fetches and verifies that signature before
+parsing the feed. This minisign signature is independent of Apple code
+signing/notarization and Windows Authenticode signing; those remain optional and
+separate.
 
 ### macOS OS signing/notarization (optional, not yet configured)
 
@@ -431,14 +436,12 @@ these one-line changes for packaging and Linux window identity:
    strip = "symbols"
    ```
 
-4. Optional future rename: the Cargo package and binary are currently
-   `rune-native-app`. Renaming them to `todiist-native` would make the Linux
-   `.desktop` filename and `Exec=` line match the product name. If you rename,
-   also pass `--bin-name todiist-native` to `scripts/render-packager-config.sh`
-   and update `packaging/generate-rpm.toml`, the desktop file, and the
-   metainfo file. Until then the desktop file is named
-   `rune-native-app.desktop`; `StartupWMClass=com.todiist.native` is the
-   functional part.
+4. The Cargo package is still `rune-native-app`, but the shipped binary is
+   `todiist-native` (`[[bin]]` in `Cargo.toml`). The Linux desktop file installs
+   as `todiist-native.desktop`, its `Exec` and `Icon` are `todiist-native`, and
+   `StartupWMClass=com.todiist.native` links it to Rune's `set_app_id`. Keep the
+   RPM assets, metainfo `<binary>`, and desktop file in sync if the package name
+   changes later.
 
 ## Current limitations
 

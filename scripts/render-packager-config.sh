@@ -16,7 +16,7 @@ set -euo pipefail
 target=""
 formats=""
 output="packager.generated.toml"
-bin_name="rune-native-app"
+bin_name="todiist-native"
 version=""
 
 usage() {
@@ -98,6 +98,7 @@ TEMPLATE="$template" \
 OUTPUT="$output" \
 python3 - <<'PY'
 import os
+import re
 from pathlib import Path
 
 template = Path(os.environ["TEMPLATE"]).read_text(encoding="utf-8")
@@ -105,7 +106,8 @@ template = Path(os.environ["TEMPLATE"]).read_text(encoding="utf-8")
 template = template.replace(
     'formats = ["@FORMATS@"]', f'formats = [{os.environ["FORMATS"]}]'
 )
-template = template.replace("enabled = false", "enabled = true")
+# Only the real setting line, not the comment that mentions it.
+template = re.sub(r"(?m)^enabled = false$", "enabled = true", template)
 replacements = {
     "@VERSION@": os.environ["VERSION"],
     "@TARGET@": os.environ["TARGET"],

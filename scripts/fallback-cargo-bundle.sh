@@ -21,7 +21,7 @@ out_dir="dist"
 version=""
 
 usage() {
-  sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//'
+  awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"
 }
 
 while [[ $# -gt 0 ]]; do
@@ -52,7 +52,7 @@ if [[ -z "$version" ]]; then
   version="$(scripts/resolve-version.sh)"
 fi
 
-bin="target/$target/release/rune-native-app"
+bin="target/$target/release/todiist-native"
 if [[ ! -f "$bin" ]]; then
   echo "error: prebuilt binary not found: $bin" >&2
   exit 1

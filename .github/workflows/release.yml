@@ -56,19 +56,19 @@ jobs:
             target: x86_64-unknown-linux-gnu
             artifact_os: linux
             artifact_arch: x86_64
-            binary: rune-native-app
+            binary: todiist-native
           - name: windows-x86_64
             os: windows-2022
             target: x86_64-pc-windows-msvc
             artifact_os: windows
             artifact_arch: x86_64
-            binary: rune-native-app.exe
+            binary: todiist-native.exe
           - name: macos-aarch64
             os: macos-15
             target: aarch64-apple-darwin
             artifact_os: macos
             artifact_arch: aarch64
-            binary: rune-native-app
+            binary: todiist-native
     env:
       APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
       APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
@@ -83,6 +83,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Install Rust 1.99.1
         uses: dtolnay/rust-toolchain@1.99.1
@@ -171,11 +173,11 @@ jobs:
       - name: Test
         run: cargo test --locked --target "${{ matrix.target }}"
 
-      - name: Configure Linux update feed
-        if: runner.os == 'Linux'
+      - name: Configure update feed
         env:
           MANIFEST_URL: ${{ vars.TODIIST_UPDATE_MANIFEST_URL }}
           PUBLIC_KEY_B64: ${{ secrets.MINISIGN_PUBLIC_KEY }}
+        shell: bash
         run: |
           set -euo pipefail
           if [ -n "${MANIFEST_URL:-}" ]; then
@@ -185,17 +187,26 @@ jobs:
           else
             manifest_url="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/update.json"
           fi
+          channel="stable"
+          if [ "${{ github.event.inputs.prerelease }}" = "true" ] || [[ "$RELEASE_TAG" == *-* ]]; then
+            channel="beta"
+          fi
           echo "TODIIST_UPDATE_MANIFEST_URL=$manifest_url" >> "$GITHUB_ENV"
+          echo "TODIIST_UPDATE_CHANNEL=$channel" >> "$GITHUB_ENV"
+          if command -v python3 >/dev/null 2>&1; then
+            PYTHON=python3
+          else
+            PYTHON=python
+          fi
           if [ -n "${PUBLIC_KEY_B64:-}" ]; then
-            printf '%s' "$PUBLIC_KEY_B64" | base64 -d > "$RUNNER_TEMP/minisign.pub"
+            printf '%s' "$PUBLIC_KEY_B64" | "$PYTHON" -c 'import base64,sys; sys.stdout.buffer.write(base64.b64decode(sys.stdin.read()))' > "$RUNNER_TEMP/minisign.pub"
             public_key="$(tail -n 1 "$RUNNER_TEMP/minisign.pub")"
             echo "TODIIST_UPDATE_PUBLIC_KEY=$public_key" >> "$GITHUB_ENV"
           else
-            echo "::warning::MINISIGN_PUBLIC_KEY is not set; the Linux build will have no embedded update key."
+            echo "::warning::MINISIGN_PUBLIC_KEY is not set; this build will have no embedded update key."
           fi
 
       - name: Force rebuild with the update feed
-        if: runner.os == 'Linux'
         run: cargo clean -p rune-native-app --release --target "${{ matrix.target }}"
 
       - name: Build release
@@ -238,6 +249,22 @@ jobs:
           cargo packager --config packager.generated.toml
           test -d "dist/Todiist.app"
           ls -l dist
+
+      - name: Smoke test packaged macOS app
+        if: runner.os == 'macOS'
+        env:
+          WGPU_BACKEND: metal
+          RUNE_DIRS_ROOT: ${{ runner.temp }}/macos-smoke-db
+        run: |
+          set -euo pipefail
+          smoke_dir="$RUNNER_TEMP/macos-smoke"
+          mkdir -p "$smoke_dir"
+          bin="dist/Todiist.app/Contents/MacOS/todiist-native"
+          test -f "$bin"
+          "$bin" --snap "$smoke_dir/smoke.png" --size 960x680 --scale 2
+          "$bin" --tree "$smoke_dir/tree.json"
+          test -s "$smoke_dir/smoke.png"
+          test -s "$smoke_dir/tree.json"
 
       - name: Detect macOS signing credentials
         id: macos-signing
@@ -464,6 +491,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Resolve version
         run: |
@@ -513,6 +542,7 @@ jobs:
       - name: Generate update.json
         env:
           MINISIGN_PUBLIC_KEY: ${{ secrets.MINISIGN_PUBLIC_KEY }}
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
           MINIMUM_VERSION: ${{ github.event.inputs.minimum_version || '0.1.0' }}
         run: |
           set -euo pipefail
@@ -560,6 +590,21 @@ jobs:
             fi
           done
           scripts/generate-update-manifest.sh "${args[@]}"
+
+          if [ -z "${MINISIGN_SECRET_KEY:-}" ]; then
+            echo "::error::MINISIGN_SECRET_KEY is required to sign update.json. See docs/RELEASING.md." >&2
+            exit 1
+          fi
+          printf '%s' "$MINISIGN_SECRET_KEY" \
+            | "$PYTHON" -c 'import base64,sys; sys.stdout.buffer.write(base64.b64decode(sys.stdin.read()))' \
+            > "$RUNNER_TEMP/minisign.key"
+          minisign -S -W -s "$RUNNER_TEMP/minisign.key" \
+            -m artifacts/update.json \
+            -x artifacts/update.json.minisig \
+            -t "version:$VERSION"
+          minisign -V -p "$RUNNER_TEMP/minisign.pub" \
+            -m artifacts/update.json \
+            -x artifacts/update.json.minisig
 
       - name: Generate SHA256SUMS
         run: |

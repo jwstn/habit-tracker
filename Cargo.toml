@@ -3,6 +3,11 @@ name = "rune-native-app"
 version = "0.1.0"
 edition = "2024"
 publish = false
+autobins = false
+
+[[bin]]
+name = "todiist-native"
+path = "src/main.rs"
 
 [dependencies]
 # Rune is pre-release. `dev` is never rewritten, so pin a rev for reproducible builds.
@@ -23,3 +28,8 @@ serde_json = "1"
 
 [dev-dependencies]
 tempfile = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

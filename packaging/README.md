@@ -32,8 +32,8 @@ Replace the placeholders:
 - Update the AppStream `<release version="0.1.0" date="2026-11-07"/>` entry so
   the metainfo lists the current release.
 
-The Linux desktop file is named `rune-native-app.desktop` because the Cargo
-binary is currently `rune-native-app`. `StartupWMClass=com.todiist.native` is
-the functional link to Rune's `set_app_id`. If the binary is renamed to
-`todiist-native`, update the `.desktop` files, the metainfo `<binary>`, and the
-RPM assets together.
+The shipped binary is `todiist-native`, and the Linux desktop file installs as
+`todiist-native.desktop` with `Exec=todiist-native` and `Icon=todiist-native`.
+`StartupWMClass=com.todiist.native` is the functional link to Rune's
+`set_app_id`. Keep the `.desktop` files, the metainfo `<binary>`, and the RPM
+assets together if the binary is renamed again.

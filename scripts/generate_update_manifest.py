@@ -143,7 +143,7 @@ def main() -> int:
     parser.add_argument(
         "--minimum-version",
         default="",
-        help="running versions below this are mandatory updates; defaults to --version",
+        help="running versions below this are mandatory updates; omit for a non-mandatory release",
     )
     parser.add_argument("--channel", default="stable", choices=("stable", "beta"))
     parser.add_argument("--critical", action="store_true", help="mark the update as critical")
@@ -163,8 +163,8 @@ def main() -> int:
     if args.notes_file:
         notes = read_text(Path(args.notes_file)).strip()
 
-    minimum_version = args.minimum_version or args.version
-    if not SEMVER_RE.match(minimum_version):
+    minimum_version = args.minimum_version or None
+    if minimum_version is not None and not SEMVER_RE.match(minimum_version):
         fail(f"--minimum-version is not a semantic version: {minimum_version}")
 
     if not args.artifact:

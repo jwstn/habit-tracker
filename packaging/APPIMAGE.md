@@ -15,8 +15,8 @@ The AppImage must contain:
 
 Rune loads Wayland and XKB through `dlopen` on Linux, so `ldd` does not always
 report them as direct dependencies. They are listed explicitly in
-`appimage.libs`; `cargo-packager` copies each one from `/usr/lib*` into the
-AppDir before `linuxdeploy` runs.
+`[appimage] libs` in `Packager.toml`; `cargo-packager` copies each one from
+`/usr/lib*` into the AppDir before `linuxdeploy` runs.
 
 The AppImage must **not** contain glibc or the dynamic loader:
 
@@ -28,7 +28,7 @@ The AppImage must **not** contain glibc or the dynamic loader:
 - `libresolv.so.2`
 - `ld-linux-x86-64.so.2` / `ld-linux-aarch64.so.1`
 
-`appimage.excluded_libs` passes these to `linuxdeploy --exclude-library`.
+`[appimage] excludedLibs` passes these to `linuxdeploy --exclude-library`.
 `linuxdeploy` already excludes the glibc family by default; the explicit list
 makes the intent reviewable. Do not add `libgcc_s.so*` to the exclusion list:
 Rust binaries may need it on older distributions.
@@ -50,7 +50,7 @@ cargo build --release --locked --target x86_64-unknown-linux-gnu
 cargo packager --config packager.generated.toml
 ```
 
-The output is `dist/rune-native-app_<version>_x86_64.AppImage`. The release
+The output is `dist/todiist-native_<version>_x86_64.AppImage`. The release
 workflow renames it to
 `todiist-native-<version>-linux-x86_64.AppImage` and signs it with minisign
 (a detached `.minisig` for the updater). That signature is separate from any
@@ -72,7 +72,7 @@ library checks and both smoke commands:
 
 ```sh
 scripts/verify-appimage.sh \
-  --appimage dist/rune-native-app_0.1.0_x86_64.AppImage \
+  --appimage dist/todiist-native_0.1.0_x86_64.AppImage \
   --out-dir /tmp/appimage-smoke
 ```
 

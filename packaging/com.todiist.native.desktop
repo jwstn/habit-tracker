@@ -1,8 +1,8 @@
 [Desktop Entry]
 Categories=Utility;
 Comment=A local-first habit and todo tracker
-Exec=rune-native-app
-Icon=rune-native-app
+Exec=todiist-native
+Icon=todiist-native
 Name=Todiist
 StartupWMClass=com.todiist.native
 Terminal=false

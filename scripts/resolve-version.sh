@@ -32,4 +32,24 @@ if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+ ]]; then
   exit 1
 fi
 
+if [[ -n "$tag" ]]; then
+  cargo_version="$(
+    awk '
+      /^\[package\][[:space:]]*$/ { in_package = 1; next }
+      /^\[/ { in_package = 0 }
+      in_package && /^[[:space:]]*version[[:space:]]*=/ {
+        line = $0
+        sub(/^[^"]*"/, "", line)
+        sub(/".*$/, "", line)
+        print line
+        exit
+      }
+    ' Cargo.toml
+  )"
+  if [[ "$version" != "$cargo_version" ]]; then
+    echo "error: tag version '$version' does not match Cargo.toml version '$cargo_version'" >&2
+    exit 1
+  fi
+fi
+
 printf '%s\n' "$version"

@@ -100,6 +100,9 @@ TODIIST_UPDATE_PUBLIC_KEY="$(cat minisign.pub)" \
 cargo build --release
 ```
 
+The feed's detached signature is fetched from `<manifest-url>.minisig` and
+verified before the manifest is parsed.
+
 Linux AppImage builds can replace themselves atomically and offer a restart. macOS
 and Windows builds check and download but open the release page instead of
 self-installing until Developer ID / Authenticode signing and notarization are in

@@ -12,13 +12,13 @@
       Rune, a GPU-accelerated Rust UI framework.
     </p>
   </description>
-  <launchable type="desktop-id">rune-native-app.desktop</launchable>
+  <launchable type="desktop-id">todiist-native.desktop</launchable>
   <url type="homepage">https://github.com/OWNER/todiist-native</url>
   <categories>
     <category>Utility</category>
   </categories>
   <provides>
-    <binary>rune-native-app</binary>
+    <binary>todiist-native</binary>
   </provides>
   <releases>
     <release version="0.1.0" date="2026-11-07"/>

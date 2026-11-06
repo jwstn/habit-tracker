@@ -20,7 +20,7 @@ os_name=""
 arch=""
 
 usage() {
-  sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
+  awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"
 }
 
 while [[ $# -gt 0 ]]; do
@@ -96,7 +96,6 @@ case "$os_name" in
     ;;
   windows)
     copy_single "*-setup.exe" "todiist-native-${version}-windows-${arch}-setup.exe"
-    copy_optional "*.msi" "todiist-native-${version}-windows-${arch}.msi"
     ;;
   linux)
     case "$arch" in
@@ -106,7 +105,7 @@ case "$os_name" in
     esac
     copy_single "*.deb" "todiist-native-${version}-linux-${deb_arch}.deb"
     copy_single "*.AppImage" "todiist-native-${version}-linux-${arch}.AppImage"
-    copy_optional "*.rpm" "todiist-native-${version}-linux-${arch}.rpm"
+    copy_single "*.rpm" "todiist-native-${version}-linux-${arch}.rpm"
     ;;
   *)
     echo "error: unsupported --os '$os_name' (expected macos, windows or linux)" >&2
