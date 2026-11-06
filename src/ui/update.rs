@@ -42,7 +42,7 @@ pub fn banner(s: &AppState, k: &Kit) -> Option<El> {
                 "Todiist {} is the latest version.",
                 update::current_version()
             ),
-            vec![later_button(k, "Dismiss")],
+            vec![later_button(k, "Later")],
         )),
         UpdateState::Failed {
             message,
@@ -161,7 +161,7 @@ fn failed_banner(k: &Kit, message: &str) -> El {
                 })
                 .build(k)
                 .key("update-retry"),
-            later_button(k, "Dismiss"),
+            later_button(k, "Later"),
         ],
     )
 }
@@ -236,7 +236,7 @@ fn note_summary(notes: Option<&str>) -> Option<String> {
 fn human_bytes(bytes: u64) -> String {
     const MIB: f64 = 1024.0 * 1024.0;
     if bytes >= 1024 * 1024 {
-        format!("{:.1} MB", bytes as f64 / MIB)
+        format!("{:.1} MiB", bytes as f64 / MIB)
     } else if bytes >= 1024 {
         format!("{:.0} KB", bytes as f64 / 1024.0)
     } else {
@@ -246,18 +246,8 @@ fn human_bytes(bytes: u64) -> String {
 
 /// The Settings section: current version, status, and the manual check.
 pub fn settings_section(s: &AppState, k: &Kit) -> El {
-    let busy = matches!(
-        s.update,
-        UpdateState::Checking { .. }
-            | UpdateState::Downloading { .. }
-            | UpdateState::Verifying { .. }
-            | UpdateState::Installing { .. }
-    );
-    let check_disabled = busy
-        || matches!(
-            s.update,
-            UpdateState::ReadyToInstall { .. } | UpdateState::NotConfigured
-        );
+    let busy = s.update.is_busy();
+    let check_disabled = !s.update.can_request_check();
     let status_color = match &s.update {
         UpdateState::Failed { .. } => k.c.danger.fg,
         UpdateState::UpToDate { .. } => k.c.success.fg,

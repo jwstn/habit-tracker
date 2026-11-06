@@ -276,6 +276,11 @@ impl UpdateState {
         )
     }
 
+    /// Whether the user may start a manual check from the current state.
+    pub fn can_request_check(&self) -> bool {
+        !self.is_busy() && !matches!(self, Self::ReadyToInstall { .. } | Self::NotConfigured)
+    }
+
     /// The release this state refers to, if any.
     pub fn release(&self) -> Option<&Release> {
         match self {
@@ -1015,6 +1020,14 @@ fn install_appimage(release: &Release, artifact: &Path, target: &Path) -> Result
     let staged = parent.join(format!(".{name}.new"));
     let backup = parent.join(format!("{name}.old"));
 
+    if !is_elf(artifact)
+        .map_err(|err| UpdateError::Install(format!("could not inspect the AppImage: {err}")))?
+    {
+        return Err(UpdateError::Install(
+            "the downloaded file is not an ELF AppImage".into(),
+        ));
+    }
+
     fs::copy(artifact, &staged)
         .map_err(|err| UpdateError::Install(format!("could not stage the AppImage: {err}")))?;
     set_executable(&staged).map_err(|err| {
@@ -1025,10 +1038,27 @@ fn install_appimage(release: &Release, artifact: &Path, target: &Path) -> Result
     replace_with_backup(&staged, target, &backup)
         .map_err(|err| UpdateError::Install(format!("could not replace the AppImage: {err}")))?;
 
-    std::process::Command::new(target)
+    // Wait for this process to exit before launching the new AppImage, so two
+    // instances never run at once. `tx.quit()` fires when the worker reports
+    // `InstallFinished`.
+    let pid = std::process::id().to_string();
+    std::process::Command::new("sh")
+        .arg("-c")
+        .arg("while kill -0 \"$1\" 2>/dev/null; do sleep 0.1; done; exec \"$2\"")
+        .arg("sh")
+        .arg(pid)
+        .arg(target)
         .spawn()
         .map_err(|err| UpdateError::Install(format!("could not relaunch Todiist: {err}")))?;
     Ok(())
+}
+
+/// Whether the file starts with the ELF magic bytes.
+#[cfg(target_os = "linux")]
+fn is_elf(path: &Path) -> std::io::Result<bool> {
+    let mut magic = [0_u8; 4];
+    File::open(path)?.read_exact(&mut magic)?;
+    Ok(magic == *b"\x7fELF")
 }
 
 #[cfg(target_os = "linux")]
@@ -1040,20 +1070,18 @@ fn set_executable(path: &Path) -> std::io::Result<()> {
     fs::set_permissions(path, permissions)
 }
 
-/// Moves `target` aside to `backup`, then puts `staged` at `target`.
+/// Copies `target` to `backup`, then atomically renames `staged` over `target`.
 ///
-/// The rename back on failure is the smallest rollback the single-file AppImage
-/// path needs; `.old` is left in place until the next successful update.
+/// The target is never absent: a crash during the copy leaves the running AppImage
+/// intact, and the final rename replaces it in one filesystem operation. `.old`
+/// stays until the next successful update.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 fn replace_with_backup(staged: &Path, target: &Path, backup: &Path) -> std::io::Result<()> {
     if backup.exists() {
         fs::remove_file(backup)?;
     }
-    fs::rename(target, backup)?;
-    if let Err(err) = fs::rename(staged, target) {
-        let _ = fs::rename(backup, target);
-        return Err(err);
-    }
+    fs::copy(target, backup)?;
+    fs::rename(staged, target)?;
     Ok(())
 }
 
@@ -1482,6 +1510,19 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
             false
         ));
         assert!(!supports_self_install(InstallKind::Deb, "linux", true));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn elf_magic_is_checked_before_install() {
+        let dir = tempfile::tempdir().unwrap();
+        let elf = dir.path().join("todiist.AppImage");
+        std::fs::write(&elf, b"\x7fELFrest").unwrap();
+        assert!(is_elf(&elf).unwrap());
+
+        let text = dir.path().join("not-an-appimage");
+        std::fs::write(&text, b"not an elf").unwrap();
+        assert!(!is_elf(&text).unwrap());
     }
 
     #[test]

@@ -16,7 +16,6 @@ use rune::{Cx, El, LiveRegion, ScrollSpec, TextStyle, col, el, row, text};
 use rune_kit::{Kit, shell::Toolbar};
 
 use crate::app::{AppState, Route};
-use crate::domain::{active_todos, completed_todos};
 use crate::theme;
 
 /// Builds the whole window for one frame.
@@ -60,25 +59,10 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
             .child(content.grow(1.0).min_h(0.0))
     };
 
-    // A visually hidden live region: counts change on add, complete and delete, so
-    // assistive technology hears those transitions without a visible status bar.
-    let live_status = format!(
-        "{} habits, {} open todos, {} done",
-        s.habits.len(),
-        active_todos(&s.todos).len(),
-        completed_todos(&s.todos).len()
-    );
     let content = col()
         .key("main-content")
         .w_full()
         .h_full()
-        .child(
-            text(live_status)
-                .key("live-status")
-                .opacity(0.0)
-                .absolute(0.0, 0.0)
-                .live_region(LiveRegion::Polite),
-        )
         .child(content.grow(1.0).min_h(0.0));
 
     let toolbar = Toolbar::new().title(s.route.label());
@@ -145,7 +129,12 @@ pub(crate) fn page_header(k: &Kit, title: &str, subtitle: String) -> El {
                 .font(TextStyle::new(22.0, 600.0).lh(28.0).tracking(-0.2))
                 .color(k.c.text_base),
         )
-        .child(text(subtitle).font(k.ty.ui).color(k.c.text_muted))
+        .child(
+            text(subtitle)
+                .font(k.ty.ui)
+                .color(k.c.text_muted)
+                .live_region(LiveRegion::Polite),
+        )
 }
 
 /// A vertical scrolling list with the kit's scroll bar.

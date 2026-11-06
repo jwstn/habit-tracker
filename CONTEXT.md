@@ -37,7 +37,7 @@ The concrete token set used to render the app for an Appearance. A future named 
 _Avoid_: skin, palette
 
 **Settings**:
-User preferences persisted with the app's data, currently the Appearance choice.
+The window for user preferences and app-level actions: currently the Appearance choice and a manual update check.
 _Avoid_: prefs, config
 
 **Tracker data**:

@@ -247,7 +247,7 @@ const SCENES: &[Scene] = &[
 ];
 
 fn main() {
-    rune::set_app_id("com.todiist.native");
+    rune::set_app_id(rune_native_app::store::APP_ID);
     rune::run(AppSpec {
         title: "Todiist",
         size: (960.0, 680.0),
@@ -395,6 +395,8 @@ mod tests {
         assert!(find_role_name(&tree, "list-item", "Habits").is_some());
         assert!(find_role_name(&tree, "list-item", "Todos").is_some());
         assert!(find_role_name(&tree, "list-item", "Done").is_some());
+        // The page subtitle is the polite live region; counts change on add/delete.
+        assert!(find_text(&tree, "July 26, 2026 · 1 habits · 0 completions").is_some());
 
         click(&mut rt, "nav-todos");
         assert_eq!(rt.state.route, Route::Todos);
