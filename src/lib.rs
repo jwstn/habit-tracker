@@ -1,5 +1,6 @@
 //! Todiist Native: domain, date and SQLite persistence.
 
+pub mod app;
 pub mod date;
 pub mod domain;
 pub mod store;
