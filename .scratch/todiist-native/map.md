@@ -33,6 +33,8 @@ A working native desktop app in `~/Code/rune-native-app`, built with Rune, that 
 - [Desktop shell prototype](issues/06-desktop-shell-prototype.md): approved fixed sidebar, 960×680, 16-week graph, segmented System/Light/Dark picker; Done rows use strikethrough.
 - [Theme architecture and settings](issues/07-theme-architecture.md): `Appearance` (System/Light/Dark) → `Kit::neutral(dark)`; settings Dialog applies immediately and persists; named themes are a later registry entry.
 - [Interaction details and parity edge cases](issues/08-interaction-details.md): fixed sidebar; immediate delete/complete, no undo; future graph days inert; Done rows struck through; midnight + focus refresh; database errors show a banner.
+- [Auto-update workflow](issues/10-auto-update.md): first-party updater over a signed static JSON manifest; background check/download, size + SHA-256 + minisign verification; macOS app-bundle swap, Windows installer after exit, Linux AppImage replacement; non-modal banner with Later/restart.
+- [Cross-platform builds and packaging](issues/09-platform-builds.md): desktop targets are macOS/Windows/Linux (web is an experimental port, iOS has no shell, Android unsupported); native CI runners; macOS `.app`/`.dmg`, Windows NSIS, Linux `.deb` + `.AppImage`; cargo-packager; signing/notarization per platform.
 
 ## Not yet specified
 
