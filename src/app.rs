@@ -220,7 +220,7 @@ impl AppState {
             self.update = UpdateState::NotConfigured;
             return;
         }
-        if self.update.is_busy() || matches!(self.update, UpdateState::ReadyToInstall { .. }) {
+        if !self.update.can_request_check() {
             return;
         }
         let now = self.now_ms();

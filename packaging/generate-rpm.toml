@@ -1,0 +1,42 @@
+# cargo-generate-rpm metadata for Todiist Native.
+#
+# cargo-generate-rpm reads [package.metadata.generate-rpm] from Cargo.toml by
+# default. This workstream does not edit Cargo.toml, so the release workflow
+# passes this file instead:
+#
+#   cargo generate-rpm \
+#     --metadata-overwrite packaging/generate-rpm.toml \
+#     --auto-req builtin \
+#     --target x86_64-unknown-linux-gnu \
+#     --output dist/
+#
+# Version comes from Cargo.toml (not set here). Pinned tool:
+# cargo-generate-rpm 0.21.1.
+
+name = "todiist-native"
+summary = "A local-first habit and todo tracker with a native desktop UI"
+license = "MIT"
+url = "https://github.com/OWNER/todiist-native"
+vendor = "Todiist"
+release = "1"
+# Auto dependency discovery is forced on the CLI with --auto-req builtin.
+require-sh = false
+
+assets = [
+  { source = "target/release/rune-native-app", dest = "/usr/bin/rune-native-app", mode = "755" },
+  { source = "packaging/com.todiist.native.desktop", dest = "/usr/share/applications/rune-native-app.desktop", mode = "644" },
+  { source = "packaging/com.todiist.native.metainfo.xml", dest = "/usr/share/metainfo/com.todiist.native.metainfo.xml", mode = "644" },
+  { source = "packaging/assets/icons/16x16.png", dest = "/usr/share/icons/hicolor/16x16/apps/rune-native-app.png", mode = "644" },
+  { source = "packaging/assets/icons/32x32.png", dest = "/usr/share/icons/hicolor/32x32/apps/rune-native-app.png", mode = "644" },
+  { source = "packaging/assets/icons/48x48.png", dest = "/usr/share/icons/hicolor/48x48/apps/rune-native-app.png", mode = "644" },
+  { source = "packaging/assets/icons/64x64.png", dest = "/usr/share/icons/hicolor/64x64/apps/rune-native-app.png", mode = "644" },
+  { source = "packaging/assets/icons/128x128.png", dest = "/usr/share/icons/hicolor/128x128/apps/rune-native-app.png", mode = "644" },
+  { source = "packaging/assets/icons/256x256.png", dest = "/usr/share/icons/hicolor/256x256/apps/rune-native-app.png", mode = "644" },
+  { source = "packaging/assets/icons/512x512.png", dest = "/usr/share/icons/hicolor/512x512/apps/rune-native-app.png", mode = "644" },
+]
+
+[requires]
+libxkbcommon = "*"
+libxkbcommon-x11 = "*"
+libwayland-client = "*"
+vulkan-loader = "*"

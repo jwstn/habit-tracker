@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "channel": "@CHANNEL@",
+  "version": "@VERSION@",
+  "pub_date": "@PUB_DATE@",
+  "notes": "@NOTES@",
+  "notes_url": "@NOTES_URL@",
+  "minimum_version": "@MINIMUM_VERSION@",
+  "critical": false,
+  "platforms": {
+    "macos-aarch64": {
+      "url": "@URL_BASE@/todiist-native-@VERSION@-macos-aarch64.app.zip",
+      "size": 0,
+      "sha256": "@SHA256@",
+      "signature": "@MINISIGN_SIGNATURE@",
+      "install": "macos-app-zip"
+    },
+    "darwin-aarch64": {
+      "url": "@URL_BASE@/todiist-native-@VERSION@-macos-aarch64.app.zip",
+      "size": 0,
+      "sha256": "@SHA256@",
+      "signature": "@MINISIGN_SIGNATURE@",
+      "install": "macos-app-zip"
+    },
+    "macos-aarch64-dmg": {
+      "url": "@URL_BASE@/todiist-native-@VERSION@-macos-aarch64.dmg",
+      "size": 0,
+      "sha256": "@SHA256@",
+      "signature": "@MINISIGN_SIGNATURE@",
+      "install": "macos-dmg"
+    },
+    "windows-x86_64": {
+      "url": "@URL_BASE@/todiist-native-@VERSION@-windows-x86_64-setup.exe",
+      "size": 0,
+      "sha256": "@SHA256@",
+      "signature": "@MINISIGN_SIGNATURE@",
+      "install": "windows-nsis"
+    },
+    "linux-x86_64": {
+      "url": "@URL_BASE@/todiist-native-@VERSION@-linux-x86_64.AppImage",
+      "size": 0,
+      "sha256": "@SHA256@",
+      "signature": "@MINISIGN_SIGNATURE@",
+      "install": "appimage"
+    }
+  }
+}

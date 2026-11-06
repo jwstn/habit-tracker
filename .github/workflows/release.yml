@@ -1,0 +1,599 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (default: v<Cargo version>)"
+        required: false
+        type: string
+      minimum_version:
+        description: "Minimum compatible version for update.json"
+        required: false
+        default: "0.1.0"
+        type: string
+      prerelease:
+        description: "Publish as a prerelease"
+        required: false
+        default: false
+        type: boolean
+      notes:
+        description: "Release notes (optional; defaults to the annotated tag)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTUP_TOOLCHAIN: "1.99.1"
+  CARGO_PACKAGER_VERSION: "0.11.8"
+  CARGO_GENERATE_RPM_VERSION: "0.21.1"
+  CARGO_BUNDLE_VERSION: "0.12.0"
+  MINISIGN_VERSION: "0.12"
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-x86_64
+            os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            artifact_os: linux
+            artifact_arch: x86_64
+            binary: rune-native-app
+          - name: windows-x86_64
+            os: windows-2022
+            target: x86_64-pc-windows-msvc
+            artifact_os: windows
+            artifact_arch: x86_64
+            binary: rune-native-app.exe
+          - name: macos-aarch64
+            os: macos-15
+            target: aarch64-apple-darwin
+            artifact_os: macos
+            artifact_arch: aarch64
+            binary: rune-native-app
+    env:
+      APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+      APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+      APPLE_KEYCHAIN_PASSWORD: ${{ secrets.APPLE_KEYCHAIN_PASSWORD }}
+      APPLE_ID: ${{ secrets.APPLE_ID }}
+      APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+      WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+      WINDOWS_TIMESTAMP_URL: ${{ vars.WINDOWS_TIMESTAMP_URL || 'http://timestamp.digicert.com' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust 1.99.1
+        uses: dtolnay/rust-toolchain@1.99.1
+        with:
+          targets: ${{ matrix.target }}
+          components: clippy,rustfmt
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          shared-key: release-${{ matrix.target }}
+          cache-on-failure: true
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config file patchelf desktop-file-utils \
+            libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libx11-dev libxcursor-dev libxrandr-dev libxi-dev \
+            libgl1-mesa-dev libegl1-mesa-dev libvulkan-dev \
+            mesa-vulkan-drivers libdbus-1-dev rpm
+
+      - name: Install cargo-packager
+        run: cargo install cargo-packager --version "$CARGO_PACKAGER_VERSION" --locked
+
+      - name: Install cargo-generate-rpm
+        if: runner.os == 'Linux'
+        run: cargo install cargo-generate-rpm --version "$CARGO_GENERATE_RPM_VERSION" --locked
+
+      - name: Install cargo-bundle fallback
+        if: runner.os == 'macOS'
+        continue-on-error: true
+        run: cargo install cargo-bundle --version "$CARGO_BUNDLE_VERSION" --locked
+
+      - name: Install minisign (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/minisign.tar.gz" \
+            "https://github.com/jedisct1/minisign/releases/download/${MINISIGN_VERSION}/minisign-${MINISIGN_VERSION}-linux.tar.gz"
+          tar -xzf "$RUNNER_TEMP/minisign.tar.gz" -C "$RUNNER_TEMP"
+          sudo install -m 0755 "$RUNNER_TEMP/minisign-linux/x86_64/minisign" /usr/local/bin/minisign
+          minisign -h >/dev/null 2>&1 || true
+
+      - name: Install minisign (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/minisign.zip" \
+            "https://github.com/jedisct1/minisign/releases/download/${MINISIGN_VERSION}/minisign-${MINISIGN_VERSION}-macos.zip"
+          mkdir -p "$RUNNER_TEMP/minisign-macos"
+          unzip -q -o "$RUNNER_TEMP/minisign.zip" -d "$RUNNER_TEMP/minisign-macos"
+          xattr -d com.apple.quarantine "$RUNNER_TEMP/minisign-macos/minisign" 2>/dev/null || true
+          sudo install -m 0755 "$RUNNER_TEMP/minisign-macos/minisign" /usr/local/bin/minisign
+          minisign -h >/dev/null 2>&1 || true
+
+      - name: Install minisign (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP "minisign.zip"
+          $url = "https://github.com/jedisct1/minisign/releases/download/$env:MINISIGN_VERSION/minisign-$env:MINISIGN_VERSION-win64.zip"
+          Invoke-WebRequest -Uri $url -OutFile $zip
+          Expand-Archive -Path $zip -DestinationPath $env:RUNNER_TEMP -Force
+          $dir = Join-Path $env:RUNNER_TEMP "minisign-win64\x86_64"
+          if (-not (Test-Path (Join-Path $dir "minisign.exe"))) {
+            throw "minisign.exe not found under $dir"
+          }
+          $dir | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Resolve version
+        run: |
+          set -euo pipefail
+          tag="${{ github.event.inputs.tag }}"
+          if [ -z "$tag" ]; then
+            tag="${GITHUB_REF_NAME}"
+          fi
+          version="$(scripts/resolve-version.sh "$tag")"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=v$version" >> "$GITHUB_ENV"
+          echo "Resolved version $version"
+
+      - name: Test
+        run: cargo test --locked --target "${{ matrix.target }}"
+
+      - name: Configure Linux update feed
+        if: runner.os == 'Linux'
+        env:
+          MANIFEST_URL: ${{ vars.TODIIST_UPDATE_MANIFEST_URL }}
+          PUBLIC_KEY_B64: ${{ secrets.MINISIGN_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -n "${MANIFEST_URL:-}" ]; then
+            manifest_url="$MANIFEST_URL"
+          elif [ "${{ github.event.inputs.prerelease }}" = "true" ] || [[ "$RELEASE_TAG" == *-* ]]; then
+            manifest_url="https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}/update.json"
+          else
+            manifest_url="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/update.json"
+          fi
+          echo "TODIIST_UPDATE_MANIFEST_URL=$manifest_url" >> "$GITHUB_ENV"
+          if [ -n "${PUBLIC_KEY_B64:-}" ]; then
+            printf '%s' "$PUBLIC_KEY_B64" | base64 -d > "$RUNNER_TEMP/minisign.pub"
+            public_key="$(tail -n 1 "$RUNNER_TEMP/minisign.pub")"
+            echo "TODIIST_UPDATE_PUBLIC_KEY=$public_key" >> "$GITHUB_ENV"
+          else
+            echo "::warning::MINISIGN_PUBLIC_KEY is not set; the Linux build will have no embedded update key."
+          fi
+
+      - name: Force rebuild with the update feed
+        if: runner.os == 'Linux'
+        run: cargo clean -p rune-native-app --release --target "${{ matrix.target }}"
+
+      - name: Build release
+        run: cargo build --release --locked --target "${{ matrix.target }}"
+
+      - name: Headless smoke test
+        env:
+          VK_ICD_FILENAMES: ${{ runner.os == 'Linux' && '/usr/share/vulkan/icd.d/lvp_icd.x86_64.json' || '' }}
+          WGPU_BACKEND: ${{ runner.os == 'Windows' && 'dx12' || runner.os == 'macOS' && 'metal' || 'vulkan' }}
+        run: |
+          set -euo pipefail
+          smoke_dir="$RUNNER_TEMP/smoke"
+          mkdir -p "$smoke_dir"
+          bin="target/${{ matrix.target }}/release/${{ matrix.binary }}"
+          test -f "$bin"
+          chmod +x "$bin" || true
+          "$bin" --snap "$smoke_dir/smoke.png" --size 960x680 --scale 2
+          "$bin" --tree "$smoke_dir/tree.json"
+          test -s "$smoke_dir/smoke.png"
+          test -s "$smoke_dir/tree.json"
+
+      - name: Render cargo-packager config
+        run: |
+          set -euo pipefail
+          case "${RUNNER_OS}" in
+            Linux) formats="deb,appimage" ;;
+            Windows) formats="nsis" ;;
+            macOS) formats="app,dmg" ;;
+            *) echo "unsupported runner: ${RUNNER_OS}" >&2; exit 1 ;;
+          esac
+          scripts/render-packager-config.sh \
+            --target "${{ matrix.target }}" \
+            --formats "$formats" \
+            --output packager.generated.toml
+
+      - name: Package macOS (.app, .dmg)
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          cargo packager --config packager.generated.toml
+          test -d "dist/Todiist.app"
+          ls -l dist
+
+      - name: Detect macOS signing credentials
+        id: macos-signing
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::APPLE_SIGNING_IDENTITY is not set; shipping a macOS build without OS code signing/notarization. The updater minisign signature is still applied."
+          fi
+
+      - name: Sign and notarize macOS
+        if: runner.os == 'macOS' && steps.macos-signing.outputs.enabled == 'true'
+        run: |
+          set -euo pipefail
+          if [ -z "${APPLE_CERTIFICATE:-}" ] || [ -z "${APPLE_CERTIFICATE_PASSWORD:-}" ]; then
+            echo "::error::APPLE_CERTIFICATE and APPLE_CERTIFICATE_PASSWORD are required when APPLE_SIGNING_IDENTITY is set." >&2
+            exit 1
+          fi
+          keychain="$RUNNER_TEMP/todiist-signing.keychain-db"
+          keychain_password="${APPLE_KEYCHAIN_PASSWORD:-$(openssl rand -hex 24)}"
+          security create-keychain -p "$keychain_password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$keychain_password" "$keychain"
+          printf '%s' "$APPLE_CERTIFICATE" \
+            | python3 -c 'import base64,sys; sys.stdout.buffer.write(base64.b64decode(sys.stdin.read()))' \
+            > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -k "$keychain" \
+            -P "$APPLE_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple:,codesign: \
+            -s -k "$keychain_password" "$keychain" >/dev/null
+          security default-keychain -s "$keychain"
+          codesign --force --deep --options runtime --timestamp \
+            --sign "$APPLE_SIGNING_IDENTITY" "dist/Todiist.app"
+          codesign --verify --deep --strict --verbose=2 "dist/Todiist.app"
+          dmg="dist/Todiist_${VERSION}_${{ matrix.artifact_arch }}.dmg"
+          rm -f "$dmg"
+          hdiutil create -volname "Todiist" -srcfolder "dist/Todiist.app" \
+            -ov -format UDZO "$dmg"
+          if [ -n "${APPLE_ID:-}" ] && [ -n "${APPLE_PASSWORD:-}" ] && [ -n "${APPLE_TEAM_ID:-}" ]; then
+            xcrun notarytool submit "$dmg" \
+              --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" \
+              --team-id "$APPLE_TEAM_ID" --wait
+            xcrun stapler staple "dist/Todiist.app"
+            xcrun stapler staple "$dmg"
+            xcrun stapler validate "$dmg"
+          else
+            echo "::warning::APPLE_ID/APPLE_PASSWORD/APPLE_TEAM_ID not set; skipping notarization."
+          fi
+
+      - name: Detect Windows signing credentials
+        id: windows-signing
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          if [ -n "${WINDOWS_CERTIFICATE:-}" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::WINDOWS_CERTIFICATE is not set; shipping a Windows installer without Authenticode signing. The updater minisign signature is still applied."
+          fi
+
+      - name: Sign Windows binary
+        if: runner.os == 'Windows' && steps.windows-signing.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          if (-not $env:WINDOWS_CERTIFICATE_PASSWORD) {
+            throw "WINDOWS_CERTIFICATE_PASSWORD is required when WINDOWS_CERTIFICATE is set."
+          }
+          $cert = Join-Path $env:RUNNER_TEMP "todiist-signing.pfx"
+          [IO.File]::WriteAllBytes($cert, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $binary = Join-Path "target/${{ matrix.target }}/release" "${{ matrix.binary }}"
+          if (-not (Test-Path $binary)) { throw "Windows binary not found: $binary" }
+          $signtool = (Get-Command signtool.exe -ErrorAction SilentlyContinue).Source
+          if (-not $signtool) {
+            $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" `
+              | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+          }
+          if (-not $signtool) { throw "signtool.exe not found" }
+          & $signtool sign /fd SHA256 /tr $env:WINDOWS_TIMESTAMP_URL /td SHA256 `
+            /f $cert /p $env:WINDOWS_CERTIFICATE_PASSWORD $binary
+          if ($LASTEXITCODE -ne 0) { throw "signtool sign failed for the binary" }
+          & $signtool verify /pa /v $binary
+          if ($LASTEXITCODE -ne 0) { throw "signtool verify failed for the binary" }
+
+      - name: Package Windows (NSIS)
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          cargo packager --config packager.generated.toml
+          ls -l dist
+          test -n "$(find dist -maxdepth 1 -name '*-setup.exe' -print -quit)"
+
+      - name: Sign Windows installer
+        if: runner.os == 'Windows' && steps.windows-signing.outputs.enabled == 'true'
+        shell: pwsh
+        run: |
+          if (-not $env:WINDOWS_CERTIFICATE_PASSWORD) {
+            throw "WINDOWS_CERTIFICATE_PASSWORD is required when WINDOWS_CERTIFICATE is set."
+          }
+          $cert = Join-Path $env:RUNNER_TEMP "todiist-signing.pfx"
+          [IO.File]::WriteAllBytes($cert, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
+          $installer = Get-ChildItem dist -Filter "*-setup.exe" | Select-Object -First 1
+          if (-not $installer) { throw "NSIS installer not found in dist" }
+          $signtool = (Get-Command signtool.exe -ErrorAction SilentlyContinue).Source
+          if (-not $signtool) {
+            $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" `
+              | Sort-Object FullName -Descending | Select-Object -First 1 -ExpandProperty FullName
+          }
+          if (-not $signtool) { throw "signtool.exe not found" }
+          & $signtool sign /fd SHA256 /tr $env:WINDOWS_TIMESTAMP_URL /td SHA256 `
+            /f $cert /p $env:WINDOWS_CERTIFICATE_PASSWORD $installer.FullName
+          if ($LASTEXITCODE -ne 0) { throw "signtool sign failed" }
+          & $signtool verify /pa /v $installer.FullName
+          if ($LASTEXITCODE -ne 0) { throw "signtool verify failed" }
+
+      - name: Package Linux (.deb, .AppImage)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          cargo packager --config packager.generated.toml
+          ls -l dist
+
+      - name: Package Linux (.rpm)
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          cargo generate-rpm \
+            --metadata-overwrite packaging/generate-rpm.toml \
+            --auto-req builtin \
+            --target "${{ matrix.target }}" \
+            --output dist/
+          ls -l dist
+
+      - name: Verify Linux packages
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          deb="$(find dist -maxdepth 1 -name '*.deb' -print -quit)"
+          rpm="$(find dist -maxdepth 1 -name '*.rpm' -print -quit)"
+          test -n "$deb"
+          test -n "$rpm"
+          dpkg-deb -I "$deb"
+          dpkg-deb -c "$deb" | sed -n '1,20p'
+          rpm -qp --requires "$rpm"
+          rpm -qlp "$rpm"
+
+      - name: Collect release artifacts
+        run: |
+          set -euo pipefail
+          scripts/collect-artifacts.sh \
+            --dist dist \
+            --out artifacts \
+            --version "$VERSION" \
+            --os "${{ matrix.artifact_os }}" \
+            --arch "${{ matrix.artifact_arch }}"
+
+      - name: Sign release artifacts with minisign
+        env:
+          MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
+          MINISIGN_PUBLIC_KEY: ${{ secrets.MINISIGN_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${MINISIGN_SECRET_KEY:-}" ] || [ -z "${MINISIGN_PUBLIC_KEY:-}" ]; then
+            echo "::error::MINISIGN_SECRET_KEY and MINISIGN_PUBLIC_KEY are required. See docs/RELEASING.md."
+            exit 1
+          fi
+          umask 077
+          if command -v python3 >/dev/null 2>&1; then
+            PYTHON=python3
+          else
+            PYTHON=python
+          fi
+          printf '%s' "$MINISIGN_SECRET_KEY" \
+            | "$PYTHON" -c 'import base64,sys; sys.stdout.buffer.write(base64.b64decode(sys.stdin.read()))' \
+            > "$RUNNER_TEMP/minisign.key"
+          printf '%s' "$MINISIGN_PUBLIC_KEY" \
+            | "$PYTHON" -c 'import base64,sys; sys.stdout.buffer.write(base64.b64decode(sys.stdin.read()))' \
+            > "$RUNNER_TEMP/minisign.pub"
+          signed=0
+          for file in artifacts/*; do
+            [ -f "$file" ] || continue
+            case "$file" in
+              *.minisig) continue ;;
+            esac
+            minisign -S -W -s "$RUNNER_TEMP/minisign.key" -m "$file" \
+              -x "$file.minisig" -t "version:$VERSION"
+            minisign -V -p "$RUNNER_TEMP/minisign.pub" -m "$file" -x "$file.minisig"
+            signed=$((signed + 1))
+          done
+          if [ "$signed" -eq 0 ]; then
+            echo "::error::no artifacts were found to sign" >&2
+            exit 1
+          fi
+          echo "Signed $signed artifact(s) with minisign"
+
+      - name: Verify AppImage
+        if: runner.os == 'Linux'
+        env:
+          VK_ICD_FILENAMES: /usr/share/vulkan/icd.d/lvp_icd.x86_64.json
+        run: |
+          set -euo pipefail
+          scripts/verify-appimage.sh \
+            --appimage "artifacts/todiist-native-${VERSION}-linux-${{ matrix.artifact_arch }}.AppImage" \
+            --out-dir "$RUNNER_TEMP/appimage-smoke"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: artifacts/**
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        run: |
+          set -euo pipefail
+          tag="${{ github.event.inputs.tag }}"
+          if [ -z "$tag" ]; then
+            tag="${GITHUB_REF_NAME}"
+          fi
+          version="$(scripts/resolve-version.sh "$tag")"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "RELEASE_TAG=v$version" >> "$GITHUB_ENV"
+          echo "Resolved version $version"
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "*"
+          path: artifacts
+          merge-multiple: true
+
+      - name: Install minisign
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "$RUNNER_TEMP/minisign.tar.gz" \
+            "https://github.com/jedisct1/minisign/releases/download/${MINISIGN_VERSION}/minisign-${MINISIGN_VERSION}-linux.tar.gz"
+          tar -xzf "$RUNNER_TEMP/minisign.tar.gz" -C "$RUNNER_TEMP"
+          sudo install -m 0755 "$RUNNER_TEMP/minisign-linux/x86_64/minisign" /usr/local/bin/minisign
+          minisign -h >/dev/null 2>&1 || true
+
+      - name: Prepare release notes
+        env:
+          INPUT_NOTES: ${{ github.event.inputs.notes }}
+        run: |
+          set -euo pipefail
+          if [ -n "${INPUT_NOTES:-}" ]; then
+            printf '%s\n' "$INPUT_NOTES" > release-notes.md
+          else
+            tag_notes="$(git tag -l --format='%(contents)' "$RELEASE_TAG")"
+            if [ -n "$tag_notes" ]; then
+              printf '%s\n' "$tag_notes" > release-notes.md
+            else
+              printf 'Todiist Native %s\n' "$VERSION" > release-notes.md
+            fi
+          fi
+          cat release-notes.md
+
+      - name: Generate update.json
+        env:
+          MINISIGN_PUBLIC_KEY: ${{ secrets.MINISIGN_PUBLIC_KEY }}
+          MINIMUM_VERSION: ${{ github.event.inputs.minimum_version || '0.1.0' }}
+        run: |
+          set -euo pipefail
+          channel="stable"
+          if [ "${{ github.event.inputs.prerelease }}" = "true" ] || [[ "$RELEASE_TAG" == *-* ]]; then
+            channel="beta"
+          fi
+          args=(
+            --version "$VERSION"
+            --channel "$channel"
+            --url-base "https://github.com/${GITHUB_REPOSITORY}/releases/download/${RELEASE_TAG}"
+            --notes-file release-notes.md
+            --notes-url "https://github.com/${GITHUB_REPOSITORY}/releases/tag/${RELEASE_TAG}"
+            --minimum-version "$MINIMUM_VERSION"
+            --output artifacts/update.json
+          )
+          if [ -z "${MINISIGN_PUBLIC_KEY:-}" ]; then
+            echo "::error::MINISIGN_PUBLIC_KEY is required to verify the update manifest. See docs/RELEASING.md." >&2
+            exit 1
+          fi
+          if command -v python3 >/dev/null 2>&1; then
+            PYTHON=python3
+          else
+            PYTHON=python
+          fi
+          printf '%s' "$MINISIGN_PUBLIC_KEY" \
+            | "$PYTHON" -c 'import base64,sys; sys.stdout.buffer.write(base64.b64decode(sys.stdin.read()))' \
+            > "$RUNNER_TEMP/minisign.pub"
+          args+=(--public-key "$RUNNER_TEMP/minisign.pub")
+          for spec in \
+            "macos-aarch64=artifacts/todiist-native-${VERSION}-macos-aarch64.app.zip" \
+            "darwin-aarch64=artifacts/todiist-native-${VERSION}-macos-aarch64.app.zip" \
+            "macos-aarch64-dmg=artifacts/todiist-native-${VERSION}-macos-aarch64.dmg" \
+            "windows-x86_64=artifacts/todiist-native-${VERSION}-windows-x86_64-setup.exe" \
+            "linux-x86_64=artifacts/todiist-native-${VERSION}-linux-x86_64.AppImage" \
+            "linux-x86_64-deb=artifacts/todiist-native-${VERSION}-linux-amd64.deb" \
+            "linux-x86_64-rpm=artifacts/todiist-native-${VERSION}-linux-x86_64.rpm"; do
+            target="${spec%%=*}"
+            path="${spec#*=}"
+            if [ -f "$path" ]; then
+              args+=(--artifact "$target=$path")
+            else
+              echo "::error::missing artifact for $target: $path" >&2
+              exit 1
+            fi
+          done
+          scripts/generate-update-manifest.sh "${args[@]}"
+
+      - name: Generate SHA256SUMS
+        run: |
+          set -euo pipefail
+          cd artifacts
+          find . -maxdepth 1 -type f ! -name SHA256SUMS ! -name update.json -print0 \
+            | sort -z | xargs -0 sha256sum > SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          prerelease=""
+          if [ "${{ github.event.inputs.prerelease }}" = "true" ] || [[ "$RELEASE_TAG" == *-* ]]; then
+            prerelease="--prerelease"
+          fi
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" artifacts/* --clobber
+            gh release edit "$RELEASE_TAG" \
+              --title "Todiist Native $VERSION" \
+              --notes-file release-notes.md \
+              $prerelease
+          else
+            target_arg=()
+            if [ "${GITHUB_REF_TYPE:-}" != "tag" ]; then
+              target_arg=(--target "$GITHUB_SHA")
+            fi
+            gh release create "$RELEASE_TAG" \
+              --title "Todiist Native $VERSION" \
+              --notes-file release-notes.md \
+              $prerelease \
+              "${target_arg[@]}" \
+              artifacts/*
+          fi
+          echo "Feed: https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/update.json"

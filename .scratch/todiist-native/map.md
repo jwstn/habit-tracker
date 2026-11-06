@@ -40,6 +40,7 @@ A working native desktop app in `~/Code/rune-native-app`, built with Rune, that 
 ## Not yet specified
 
 - Flatpak/Flathub packaging and repository signing (later release).
+- Update UX refinements: persist last-check/skip/deferred state across restarts, cancel downloads, skip-version, mandatory-update modal, staged rollout, and update logging.
 - Window state persistence (size/position) and whether to remember it.
 - SQLite backup/export/repair UX and schema-upgrade UX beyond v1.
 - Performance envelope for large habit/todo counts; whether virtualization is needed.

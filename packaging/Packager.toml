@@ -1,0 +1,97 @@
+# cargo-packager configuration template for Todiist Native.
+#
+# This file is a template, not the file cargo-packager reads directly. Render it
+# with `scripts/render-packager-config.sh`; that script fills in the version from
+# Cargo.toml, the target triple, the binary directory and the per-OS formats.
+#
+#   scripts/render-packager-config.sh --target x86_64-unknown-linux-gnu \
+#     --formats deb,appimage --output packager.generated.toml
+#   cargo packager --config packager.generated.toml
+#
+# Pinned tool: cargo-packager 0.11.8.
+
+# Keep auto-detection from picking up this template. The renderer flips this to
+# true in the generated config.
+enabled = false
+
+productName = "Todiist"
+version = "@VERSION@"
+identifier = "com.todiist.native"
+publisher = "Todiist"
+description = "A local-first habit and todo tracker with a native desktop UI."
+longDescription = "Todiist Native is a local-first habit and todo tracker. It stores your data in SQLite on your own machine and renders with Rune, a GPU-accelerated Rust UI framework."
+homepage = "https://github.com/OWNER/todiist-native"
+authors = ["Todiist contributors"]
+copyright = "Copyright (c) 2026 Todiist contributors"
+category = "Utility"
+
+outDir = "dist"
+targetTriple = "@TARGET@"
+binariesDir = "@BINARIES_DIR@"
+binaries = [{ path = "@BIN_NAME@", main = true }]
+formats = ["@FORMATS@"]
+
+# A 1024x1024 master plus the common hicolor sizes. cargo-packager derives the
+# macOS .icns from these PNGs; the .ico is used by the NSIS installer.
+icons = [
+  "packaging/assets/icons/16x16.png",
+  "packaging/assets/icons/32x32.png",
+  "packaging/assets/icons/48x48.png",
+  "packaging/assets/icons/64x64.png",
+  "packaging/assets/icons/128x128.png",
+  "packaging/assets/icons/256x256.png",
+  "packaging/assets/icons/512x512.png",
+  "packaging/assets/icon.png",
+]
+
+[macos]
+# Rune's Metal backend uses MSL 3.0, which sets the macOS 13 floor.
+minimumSystemVersion = "13.0"
+
+[nsis]
+# Per-user install in %LOCALAPPDATA% avoids UAC and is the simplest path for
+# the future in-app updater. Keep this in sync with docs/RELEASING.md.
+installMode = "currentUser"
+installerIcon = "packaging/assets/icon.ico"
+appdataPaths = [
+  "$APPDATA/$PUBLISHER/$PRODUCTNAME",
+  "$LOCALAPPDATA/$PUBLISHER/$PRODUCTNAME",
+]
+
+[deb]
+packageName = "todiist-native"
+section = "utils"
+priority = "optional"
+# Rune needs X11 or Wayland, XKB and a Vulkan loader. SQLite is bundled by
+# rusqlite, so there is deliberately no libsqlite3 dependency.
+depends = [
+  "libc6 (>= 2.35)",
+  "libxkbcommon0",
+  "libxkbcommon-x11-0",
+  "libwayland-client0",
+  "libvulkan1",
+]
+desktopTemplate = "packaging/com.todiist.native.desktop.hbs"
+files = { "packaging/com.todiist.native.metainfo.xml" = "usr/share/metainfo/com.todiist.native.metainfo.xml" }
+
+[appimage]
+# cargo-packager copies these into the AppDir explicitly. This matters because
+# Rune loads Wayland/XKB through dlopen, so ldd does not always see them.
+libs = [
+  "libwayland-client.so.0",
+  "libxkbcommon.so.0",
+  "libxkbcommon-x11.so.0",
+]
+# Never bundle glibc or the dynamic loader. linuxdeploy excludes these by
+# default; listing them again makes the intent explicit and reviewable.
+excludedLibs = [
+  "libc.so.6",
+  "libpthread.so.0",
+  "libdl.so.2",
+  "libm.so.6",
+  "librt.so.1",
+  "libresolv.so.2",
+  "ld-linux-x86-64.so.2",
+  "ld-linux-aarch64.so.1",
+]
+files = { "packaging/com.todiist.native.metainfo.xml" = "usr/share/metainfo/com.todiist.native.metainfo.xml" }
