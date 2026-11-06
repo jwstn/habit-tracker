@@ -1,0 +1,10 @@
+[package]
+name = "rune-native-app"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+# Rune is pre-release. `dev` is never rewritten, so pin a rev for reproducible builds.
+# Update by changing the rev and running `cargo update -p rune`.
+rune = { git = "https://github.com/anomalyco/rune", rev = "d03349e25189ce1edc8c26ada6bf6d4aac72c826" }
