@@ -1,7 +1,7 @@
 //! The Cmd/Ctrl+K command palette and its bulk-add panels.
 
 use rune::{El, Key, KeyEvent, LiveRegion, ScrollSpec, Tx, col, el, row, text};
-use rune_kit::{Dialog, Kit, TextArea, TextInput};
+use rune_kit::{Button, ButtonVariant, ControlSize, Dialog, Kit, TextInput};
 
 use crate::app::{AppState, Msg, update};
 use crate::palette::{self, PaletteItem, PaletteMode};
@@ -268,45 +268,86 @@ fn empty_state(k: &Kit) -> El {
 
 fn bulk_body(s: &AppState, k: &Kit) -> El {
     let mode = s.palette.mode;
-    let placeholder = format!(
-        "One {} per line",
-        if mode == PaletteMode::BulkHabits {
-            "habit"
-        } else {
-            "todo"
-        }
-    );
+    let (noun, label_noun) = if mode == PaletteMode::BulkHabits {
+        ("habit", "Habit")
+    } else {
+        ("todo", "Todo")
+    };
 
-    let input = TextArea::new(&s.palette.bulk)
-        .label(mode.title())
-        .placeholder(placeholder.clone())
-        .width(None)
-        .rows(7)
-        .on_edit(|s: &mut AppState| &mut s.palette.bulk)
-        .on_key(|s: &mut AppState, event: &KeyEvent, _: &mut Tx| {
-            if event.key != Key::Enter {
-                return false;
-            }
-            let follow = event.mods.cmd && event.mods.shift;
-            let submit = event.mods.ctrl && !event.mods.shift;
-            if follow {
-                update(s, Msg::SubmitBulk { follow: true });
-                true
-            } else if submit {
-                update(s, Msg::SubmitBulk { follow: false });
-                true
-            } else if event.mods.cmd && !event.mods.shift {
-                // Cmd+Enter alone is not part of the bulk-add contract.
-                true
-            } else if !event.mods.cmd && !event.mods.ctrl && !event.mods.alt {
-                update(s, Msg::PaletteBulkNewline);
-                true
-            } else {
-                false
-            }
+    let rows: Vec<El> = s
+        .palette
+        .bulk_rows
+        .iter()
+        .enumerate()
+        .map(|(index, edit)| {
+            let input = TextInput::new(edit)
+                .label(format!("{label_noun} {}", index + 1))
+                .placeholder(format!("{noun} {}", index + 1))
+                .width(None)
+                .on_edit(move |s: &mut AppState| &mut s.palette.bulk_rows[index])
+                .on_key(|s: &mut AppState, event: &KeyEvent, _: &mut Tx| bulk_key(s, event))
+                .build(k)
+                .key(format!("bulk-row-{index}"));
+
+            let remove = Button::new(format!("Remove {noun} {}", index + 1))
+                .label_with(|font, ink| text("Remove".to_owned()).font(font).color(ink))
+                .variant(ButtonVariant::GhostMuted)
+                .control_size(ControlSize::Small)
+                .disabled(s.palette.bulk_rows.len() <= 1)
+                .on_press(move |s: &mut AppState| update(s, Msg::BulkRemoveRow(index)))
+                .build(k)
+                .key(format!("bulk-remove-{index}"));
+
+            row()
+                .key(format!("bulk-row-wrap-{index}"))
+                .w_full()
+                .gap(8.0)
+                .center_y()
+                .child(input.grow(1.0))
+                .child(remove)
         })
-        .build(k)
-        .key("palette-bulk-input");
+        .collect();
+
+    let rows = col()
+        .key("bulk-rows")
+        .w_full()
+        .gap(6.0)
+        .max_h(320.0)
+        .scroll(ScrollSpec {
+            stick_bottom: false,
+        })
+        .children(rows);
+
+    let footer = row()
+        .key("bulk-footer")
+        .w_full()
+        .gap(8.0)
+        .center_y()
+        .child(
+            Button::new("Add item")
+                .variant(ButtonVariant::GhostMuted)
+                .control_size(ControlSize::Small)
+                .on_press(|s: &mut AppState| update(s, Msg::BulkAddRow))
+                .build(k)
+                .key("bulk-add-row"),
+        )
+        .child(el().grow(1.0))
+        .child(
+            Button::new("Save")
+                .variant(ButtonVariant::Submit)
+                .control_size(ControlSize::Small)
+                .on_press(|s: &mut AppState| update(s, Msg::SubmitBulk { follow: false }))
+                .build(k)
+                .key("bulk-save"),
+        )
+        .child(
+            Button::new("Save & follow")
+                .variant(ButtonVariant::Neutral)
+                .control_size(ControlSize::Small)
+                .on_press(|s: &mut AppState| update(s, Msg::SubmitBulk { follow: true }))
+                .build(k)
+                .key("bulk-save-follow"),
+        );
 
     col()
         .key("palette-bulk")
@@ -314,11 +355,34 @@ fn bulk_body(s: &AppState, k: &Kit) -> El {
         .gap(8.0)
         .px(16.0)
         .pb(16.0)
-        .child(text(placeholder).font(k.ty.small).color(k.c.text_muted))
-        .child(input)
+        .child(rows)
+        .child(footer)
         .child(
-            text("↵ new line · Ctrl+Enter save & stay · Cmd/Ctrl+Shift+Enter save & follow")
+            text("↵ add item · Ctrl+Enter save & stay · Cmd/Ctrl+Shift+Enter save & follow")
                 .font(k.ty.small)
                 .color(k.c.text_faint),
         )
+}
+
+fn bulk_key(s: &mut AppState, event: &KeyEvent) -> bool {
+    if event.key != Key::Enter {
+        return false;
+    }
+    let follow = event.mods.cmd && event.mods.shift;
+    let submit = event.mods.ctrl && !event.mods.shift;
+    if follow {
+        update(s, Msg::SubmitBulk { follow: true });
+        true
+    } else if submit {
+        update(s, Msg::SubmitBulk { follow: false });
+        true
+    } else if event.mods.cmd && !event.mods.shift {
+        // Cmd+Enter alone is not part of the bulk-add contract.
+        true
+    } else if !event.mods.cmd && !event.mods.ctrl && !event.mods.alt {
+        update(s, Msg::BulkAddRow);
+        true
+    } else {
+        false
+    }
 }

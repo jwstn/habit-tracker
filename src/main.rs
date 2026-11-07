@@ -243,7 +243,9 @@ fn scene_palette(s: &mut AppState) {
 fn scene_palette_bulk(s: &mut AppState) {
     populate(s);
     s.palette.open_bulk(PaletteMode::BulkTodos);
-    s.palette.bulk.text = "Renew passport\nDraft Q4 goals\nPick up dry cleaning".into();
+    s.palette.bulk_rows[0].text = "Renew passport".into();
+    s.palette.bulk_rows[1].text = "Draft Q4 goals".into();
+    s.palette.bulk_rows[2].text = "Pick up dry cleaning".into();
 }
 
 fn scene_palette_search(s: &mut AppState) {
@@ -831,13 +833,17 @@ mod tests {
         settle(&mut rt);
         assert!(rt.state.palette.open);
         assert_eq!(rt.state.palette.mode, PaletteMode::BulkHabits);
+        assert_eq!(rt.state.palette.bulk_rows.len(), 3);
+        assert!(rt.state.palette.bulk_rows[0].focused);
 
-        type_into(&mut rt, "palette-bulk-input", "Read");
+        type_into(&mut rt, "bulk-row-0", "Read");
         rt.key(KeyEvent {
             key: Key::Enter,
             mods: Mods::default(),
         });
         rt.frame(0.0);
+        assert_eq!(rt.state.palette.bulk_rows.len(), 4);
+        assert!(rt.state.palette.bulk_rows[3].focused);
         type_focused(&mut rt, "Walk");
         rt.key(KeyEvent {
             key: Key::Enter,
@@ -850,7 +856,83 @@ mod tests {
 
         assert_eq!(rt.state.habits.len(), 2);
         assert!(rt.state.palette.open);
-        assert_eq!(rt.state.palette.bulk.text, "");
+        assert_eq!(rt.state.palette.bulk_rows.len(), 3);
+        assert!(
+            rt.state
+                .palette
+                .bulk_rows
+                .iter()
+                .all(|row| row.text.is_empty())
+        );
+        assert!(rt.state.palette.bulk_rows[0].focused);
+    }
+
+    #[test]
+    fn bulk_rows_can_be_added_and_removed() {
+        let mut rt = runtime(base());
+        rt.key(KeyEvent {
+            key: Key::Command('n'),
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+        assert_eq!(rt.state.palette.bulk_rows.len(), 3);
+
+        let tree = rt.accessibility_json();
+        for index in 1..=3 {
+            assert!(
+                find_role_name(&tree, "text-input", &format!("Habit {index}")).is_some(),
+                "item {index} has a named input"
+            );
+            assert!(
+                find_role_name(&tree, "button", &format!("Remove habit {index}")).is_some(),
+                "item {index} has a named remove action"
+            );
+        }
+
+        click(&mut rt, "bulk-add-row");
+        settle(&mut rt);
+        assert_eq!(rt.state.palette.bulk_rows.len(), 4);
+        assert!(rt.state.palette.bulk_rows[3].focused);
+        assert!(
+            find_role_name(&rt.accessibility_json(), "text-input", "Habit 4").is_some(),
+            "the added item is focusable and named"
+        );
+
+        click(&mut rt, "bulk-remove-3");
+        settle(&mut rt);
+        assert_eq!(rt.state.palette.bulk_rows.len(), 3);
+
+        click(&mut rt, "bulk-remove-0");
+        click(&mut rt, "bulk-remove-0");
+        settle(&mut rt);
+        assert_eq!(rt.state.palette.bulk_rows.len(), 1);
+        assert!(rt.state.palette.bulk_rows[0].focused);
+    }
+
+    #[test]
+    fn cmd_shift_enter_submits_and_follows() {
+        let mut rt = runtime(base());
+        rt.key(KeyEvent {
+            key: Key::Command('n'),
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+
+        type_into(&mut rt, "bulk-row-0", "Read");
+        rt.key(KeyEvent {
+            key: Key::Enter,
+            mods: Mods {
+                cmd: true,
+                shift: true,
+                ..Mods::default()
+            },
+        });
+        settle(&mut rt);
+
+        assert_eq!(rt.state.habits.len(), 1);
+        assert!(!rt.state.palette.open);
+        assert_eq!(rt.state.route, Route::Habits);
+        assert_eq!(rt.state.palette.bulk_rows.len(), 3);
     }
 
     #[test]

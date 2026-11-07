@@ -45,7 +45,7 @@ The `Cmd/Ctrl+K` modal for navigation, bulk add, search and settings commands.
 _Avoid_: launcher, search box
 
 **Bulk add**:
-Creating several Habits or Todos from one multi-line panel.
+Creating several Habits or Todos from one input per item in the palette.
 _Avoid_: batch entry, quick add
 
 **Follow**:

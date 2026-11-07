@@ -77,7 +77,7 @@ See [docs/RELEASING.md](docs/RELEASING.md) for the `cargo-generate-rpm` flow.
 | `Cmd/Ctrl+N` | New habit or todo bulk add for the current view |
 | `Cmd/Ctrl+,` | Settings |
 | `↑/↓`, `Enter`, `Esc` | Move, run and close the palette |
-| `Enter` in bulk add | Insert a new line |
+| `Enter` in bulk add | Add another item input |
 | `Ctrl+Enter` in bulk add | Save and stay |
 | `Cmd/Ctrl+Shift+Enter` in bulk add | Save and follow the new items |
 

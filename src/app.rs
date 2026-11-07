@@ -123,7 +123,8 @@ pub enum Msg {
     PaletteHover(usize),
     PaletteChoose(usize),
     PaletteRun,
-    PaletteBulkNewline,
+    BulkAddRow,
+    BulkRemoveRow(usize),
     SubmitBulk { follow: bool },
     Update(UpdateMsg),
 }
@@ -546,7 +547,8 @@ pub fn update(state: &mut AppState, msg: Msg) {
                 run_palette_action(state, action);
             }
         }
-        Msg::PaletteBulkNewline => state.palette.bulk.insert("\n"),
+        Msg::BulkAddRow => state.palette.add_bulk_row(),
+        Msg::BulkRemoveRow(index) => state.palette.remove_bulk_row(index),
         Msg::SubmitBulk { follow } => submit_bulk(state, follow),
 
         Msg::Update(msg) => apply_update(state, msg),
@@ -617,20 +619,12 @@ fn submit_bulk(state: &mut AppState, follow: bool) {
         _ => return,
     };
 
-    let lines: Vec<String> = state
-        .palette
-        .bulk
-        .text
-        .lines()
-        .map(str::trim)
-        .filter(|line| !line.is_empty())
-        .map(str::to_owned)
-        .collect();
+    let lines = state.palette.bulk_texts();
     if lines.is_empty() {
         return;
     }
     if lines.len() > 100 {
-        state.error = Some("Bulk add is limited to 100 lines; nothing was added.".into());
+        state.error = Some("Bulk add is limited to 100 items; nothing was added.".into());
         return;
     }
 
@@ -652,8 +646,8 @@ fn submit_bulk(state: &mut AppState, follow: bool) {
         let first_key = format!("habit-{}", habits[0].id);
         let result = state.store.create_habits(&habits);
         if record_write(state, result) {
-            state.palette.bulk.text.clear();
             state.habits.splice(0..0, habits);
+            state.palette.reset_bulk_rows();
             if follow {
                 state.palette.close();
                 state.route = Route::Habits;
@@ -675,8 +669,8 @@ fn submit_bulk(state: &mut AppState, follow: bool) {
         let first_key = format!("todo-{}", todos[0].id);
         let result = state.store.create_todos(&todos);
         if record_write(state, result) {
-            state.palette.bulk.text.clear();
             state.todos.splice(0..0, todos);
+            state.palette.reset_bulk_rows();
             if follow {
                 // New todos are active, so follow lands in Todos even when bulk add
                 // was opened from Done.
@@ -1212,15 +1206,67 @@ mod tests {
     }
 
     #[test]
-    fn bulk_habits_stay_and_persist_in_line_order() {
+    fn bulk_add_opens_with_three_empty_rows_and_the_first_focused() {
         let mut state = base();
         update(&mut state, Msg::BulkAddForRoute);
-        state.palette.bulk.text = "Read\nWalk\nMeditate".into();
+
+        assert_eq!(state.palette.bulk_rows.len(), 3);
+        assert!(
+            state
+                .palette
+                .bulk_rows
+                .iter()
+                .all(|row| row.text.is_empty())
+        );
+        assert_eq!(
+            state.palette.bulk_rows.iter().position(|row| row.focused),
+            Some(0)
+        );
+    }
+
+    #[test]
+    fn bulk_rows_add_and_remove_but_keep_one() {
+        let mut state = base();
+        update(&mut state, Msg::BulkAddForRoute);
+
+        update(&mut state, Msg::BulkAddRow);
+        assert_eq!(state.palette.bulk_rows.len(), 4);
+        assert!(state.palette.bulk_rows[3].focused);
+
+        update(&mut state, Msg::BulkRemoveRow(3));
+        assert_eq!(state.palette.bulk_rows.len(), 3);
+        assert!(state.palette.bulk_rows[2].focused);
+
+        update(&mut state, Msg::BulkRemoveRow(0));
+        update(&mut state, Msg::BulkRemoveRow(0));
+        assert_eq!(state.palette.bulk_rows.len(), 1);
+        assert!(state.palette.bulk_rows[0].focused);
+
+        update(&mut state, Msg::BulkRemoveRow(0));
+        update(&mut state, Msg::BulkRemoveRow(99));
+        assert_eq!(state.palette.bulk_rows.len(), 1);
+    }
+
+    #[test]
+    fn bulk_habits_stay_and_persist_in_item_order() {
+        let mut state = base();
+        update(&mut state, Msg::BulkAddForRoute);
+        state.palette.bulk_rows[0].text = "Read".into();
+        state.palette.bulk_rows[1].text = "Walk".into();
+        state.palette.bulk_rows[2].text = "Meditate".into();
 
         update(&mut state, Msg::SubmitBulk { follow: false });
 
         assert!(state.palette.open);
-        assert_eq!(state.palette.bulk.text, "");
+        assert_eq!(state.palette.bulk_rows.len(), 3);
+        assert!(
+            state
+                .palette
+                .bulk_rows
+                .iter()
+                .all(|row| row.text.is_empty())
+        );
+        assert!(state.palette.bulk_rows[0].focused);
         assert_eq!(
             state
                 .habits
@@ -1246,7 +1292,8 @@ mod tests {
         let mut state = base();
         update(&mut state, Msg::Navigate(Route::Todos));
         update(&mut state, Msg::BulkAddForRoute);
-        state.palette.bulk.text = "Renew passport\nDraft Q4 goals".into();
+        state.palette.bulk_rows[0].text = "Renew passport".into();
+        state.palette.bulk_rows[1].text = "Draft Q4 goals".into();
 
         update(&mut state, Msg::SubmitBulk { follow: true });
 
@@ -1292,14 +1339,13 @@ mod tests {
     }
 
     #[test]
-    fn bulk_add_rejects_more_than_one_hundred_lines() {
+    fn bulk_add_rejects_more_than_one_hundred_items() {
         let mut state = base();
         update(&mut state, Msg::TogglePalette);
         update(&mut state, Msg::BulkAddForRoute);
-        state.palette.bulk.text = (1..=101)
-            .map(|index| format!("Habit {index}"))
-            .collect::<Vec<_>>()
-            .join("\n");
+        state.palette.bulk_rows = (1..=101)
+            .map(|index| TextEdit::new(format!("Habit {index}")))
+            .collect();
 
         update(&mut state, Msg::SubmitBulk { follow: false });
 
@@ -1309,7 +1355,7 @@ mod tests {
             state
                 .error
                 .as_deref()
-                .is_some_and(|error| error.contains("100 lines"))
+                .is_some_and(|error| error.contains("100 items"))
         );
     }
 
