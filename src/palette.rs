@@ -6,6 +6,24 @@ use crate::app::{AppState, Route};
 use crate::date;
 use crate::domain::{Appearance, ColorTheme, active_todos, completed_todos};
 
+#[cfg(target_os = "macos")]
+mod shortcuts {
+    pub const ONE: &str = "⌘1";
+    pub const TWO: &str = "⌘2";
+    pub const THREE: &str = "⌘3";
+    pub const NEW: &str = "⌘N";
+    pub const SETTINGS: &str = "⌘,";
+}
+
+#[cfg(not(target_os = "macos"))]
+mod shortcuts {
+    pub const ONE: &str = "Ctrl+1";
+    pub const TWO: &str = "Ctrl+2";
+    pub const THREE: &str = "Ctrl+3";
+    pub const NEW: &str = "Ctrl+N";
+    pub const SETTINGS: &str = "Ctrl+,";
+}
+
 /// What the palette is currently showing.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum PaletteMode {
@@ -78,6 +96,13 @@ pub struct PaletteItem {
     pub action: PaletteAction,
 }
 
+impl PaletteItem {
+    /// The element key used by the palette row and its active descendant.
+    pub fn row_key(&self) -> String {
+        format!("palette-{}", self.key)
+    }
+}
+
 /// The palette's UI state. It lives in [`AppState`].
 #[derive(Debug)]
 pub struct PaletteState {
@@ -122,7 +147,7 @@ impl PaletteState {
         self.selected = 0;
     }
 
-    /// Switches from commands into a search scope, keeping the typed filter.
+    /// Switches from commands into a search scope with a fresh query.
     pub fn enter_search(&mut self, mode: PaletteMode) {
         debug_assert!(mode.is_search());
         self.mode = mode;
@@ -134,6 +159,11 @@ impl PaletteState {
 
     pub fn close(&mut self) {
         self.open = false;
+    }
+
+    /// The selected index clamped to a result list of `len`.
+    pub fn selected_index(&self, len: usize) -> usize {
+        self.selected.min(len.saturating_sub(1))
     }
 }
 
@@ -150,29 +180,29 @@ pub fn items(state: &AppState) -> Vec<PaletteItem> {
 
 fn command_items(state: &AppState) -> Vec<PaletteItem> {
     let query = state.palette.query.text.trim().to_lowercase();
-    let new_habit_shortcut = (state.route == Route::Habits).then_some("⌘N");
-    let new_todo_shortcut = (state.route != Route::Habits).then_some("⌘N");
+    let new_habit_shortcut = (state.route == Route::Habits).then_some(shortcuts::NEW);
+    let new_todo_shortcut = (state.route != Route::Habits).then_some(shortcuts::NEW);
 
     let mut items = vec![
         command(
             "nav-habits",
             "Navigation",
             "Habits",
-            Some("⌘1"),
+            Some(shortcuts::ONE),
             PaletteAction::Navigate(Route::Habits),
         ),
         command(
             "nav-todos",
             "Navigation",
             "Todos",
-            Some("⌘2"),
+            Some(shortcuts::TWO),
             PaletteAction::Navigate(Route::Todos),
         ),
         command(
             "nav-done",
             "Navigation",
             "Done",
-            Some("⌘3"),
+            Some(shortcuts::THREE),
             PaletteAction::Navigate(Route::Done),
         ),
         command(
@@ -214,7 +244,7 @@ fn command_items(state: &AppState) -> Vec<PaletteItem> {
             "open-settings",
             "Settings",
             "Open Settings",
-            Some("⌘,"),
+            Some(shortcuts::SETTINGS),
             PaletteAction::OpenSettings,
         ),
     ];
@@ -352,7 +382,7 @@ fn todo_items(state: &AppState, done: bool) -> Vec<PaletteItem> {
                     action,
                 },
                 score,
-                todo.completed_at.unwrap_or(todo.created_at),
+                todo.created_at,
             ))
         })
         .collect();

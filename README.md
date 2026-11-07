@@ -111,19 +111,20 @@ cargo test
 
 The suite covers the domain, SQLite store and migrations, date/graph logic, the
 reducer, and headless UI behavior (navigation, add/delete/complete, settings,
-accessibility tree and update states).
+the command palette, bulk add, search, accessibility tree and update states).
 
 ## Layout
 
 ```text
 src/main.rs    window wiring, scenes, keyboard and midnight poll
 src/app.rs     AppState, Msg and the reducer
+src/palette.rs palette commands, search and fuzzy scoring
 src/domain.rs  Habit, Todo, Completion, Appearance and Settings
 src/store.rs   SQLite schema, migrations and CRUD
 src/date.rs    local date keys, 16-week graph, DST-safe midnight
 src/theme.rs   Appearance -> rune-kit Kit / core tokens
 src/update.rs  update manifest, download, verification and AppImage install
-src/ui/        shell, Habits, Todos, Done, Settings and update banner
+src/ui/        shell, Habits, Todos, Done, Settings, command palette and update banner
 .scratch/      the todoist Native wayfinder map, tickets and research
 docs/          release and packaging notes
 ```

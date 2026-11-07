@@ -1,10 +1,10 @@
 //! The Cmd/Ctrl+K command palette and its bulk-add panels.
 
-use rune::{El, Key, KeyEvent, LiveRegion, ScrollSpec, Tx, col, row, text};
+use rune::{El, Key, KeyEvent, LiveRegion, ScrollSpec, Tx, col, el, row, text};
 use rune_kit::{Dialog, Kit, TextArea, TextInput};
 
 use crate::app::{AppState, Msg, update};
-use crate::palette::{self, PaletteItem};
+use crate::palette::{self, PaletteItem, PaletteMode};
 
 /// Appends the palette modal to `layer` when it is open.
 pub fn dialog(s: &AppState, k: &Kit, layer: &mut Vec<El>) {
@@ -33,10 +33,8 @@ fn body(s: &AppState, k: &Kit) -> El {
 
 fn list_body(s: &AppState, k: &Kit) -> El {
     let items = palette::items(s);
-    let selected = s.palette.selected.min(items.len().saturating_sub(1));
-    let selected_key = items
-        .get(selected)
-        .map(|item| format!("palette-{}", item.key));
+    let selected = s.palette.selected_index(items.len());
+    let selected_key = items.get(selected).map(PaletteItem::row_key);
 
     let input = TextInput::new(&s.palette.query)
         .placeholder("Type a command or search…")
@@ -54,6 +52,22 @@ fn list_body(s: &AppState, k: &Kit) -> El {
                     update(s, Msg::PaletteMove(1));
                     true
                 }
+                Key::PageUp => {
+                    update(s, Msg::PaletteMove(-5));
+                    true
+                }
+                Key::PageDown => {
+                    update(s, Msg::PaletteMove(5));
+                    true
+                }
+                Key::Home => {
+                    update(s, Msg::PaletteMove(i32::MIN));
+                    true
+                }
+                Key::End => {
+                    update(s, Msg::PaletteMove(i32::MAX));
+                    true
+                }
                 _ => false,
             },
         )
@@ -65,26 +79,55 @@ fn list_body(s: &AppState, k: &Kit) -> El {
     let list = if items.is_empty() {
         empty_state(k)
     } else {
-        let mut rows = Vec::new();
-        let mut group = "";
+        let mut groups: Vec<(&'static str, Vec<(usize, &PaletteItem)>)> = Vec::new();
         for (index, item) in items.iter().enumerate() {
-            if item.group != group {
-                group = item.group;
-                rows.push(group_header(k, group));
+            match groups.last_mut() {
+                Some((group, entries)) if *group == item.group => entries.push((index, item)),
+                _ => groups.push((item.group, vec![(index, item)])),
             }
-            rows.push(item_row(k, item, index, items.len(), selected));
         }
-        col()
+
+        let mut list = col()
             .key("palette-list")
             .w_full()
-            .gap(2.0)
+            .gap(6.0)
             .role("listbox")
             .label(if s.palette.mode.is_search() {
                 "Results"
             } else {
                 "Commands"
-            })
-            .children(rows)
+            });
+
+        for (group, entries) in groups {
+            let group_len = entries.len();
+            let rows: Vec<El> = entries
+                .iter()
+                .enumerate()
+                .map(|(local, (global, item))| {
+                    item_row(k, item, *global, local, group_len, selected)
+                })
+                .collect();
+            list = list.child(
+                col()
+                    .key(format!(
+                        "palette-group-{}",
+                        group.to_lowercase().replace(' ', "-")
+                    ))
+                    .w_full()
+                    .gap(2.0)
+                    .role("group")
+                    .label(group)
+                    .child(
+                        text(group.to_owned())
+                            .font(k.ty.small)
+                            .color(k.c.text_faint)
+                            .pt(6.0)
+                            .a11y_hidden(),
+                    )
+                    .children(rows),
+            );
+        }
+        list
     };
 
     let hint = if s.palette.mode.is_search() {
@@ -112,25 +155,45 @@ fn list_body(s: &AppState, k: &Kit) -> El {
                 .child(list),
         )
         .child(
-            text(format!("{} results · {hint}", items.len()))
-                .key("palette-count")
-                .font(k.ty.small)
-                .color(k.c.text_faint)
-                .live_region(LiveRegion::Polite),
+            row()
+                .key("palette-footer")
+                .w_full()
+                .gap(8.0)
+                .center_y()
+                .child(
+                    text(format!("{} results", items.len()))
+                        .key("palette-count")
+                        .font(k.ty.small)
+                        .color(k.c.text_faint)
+                        .live_region(LiveRegion::Polite),
+                )
+                .child(el().grow(1.0))
+                .child(
+                    text(hint.to_owned())
+                        .key("palette-hint")
+                        .font(k.ty.small)
+                        .color(k.c.text_faint),
+                ),
         )
 }
 
-fn group_header(k: &Kit, group: &str) -> El {
-    text(group.to_owned())
-        .font(k.ty.small)
-        .color(k.c.text_faint)
-        .pt(6.0)
-}
-
-fn item_row(k: &Kit, item: &PaletteItem, index: usize, len: usize, selected: usize) -> El {
+fn item_row(
+    k: &Kit,
+    item: &PaletteItem,
+    index: usize,
+    position: usize,
+    group_len: usize,
+    selected: usize,
+) -> El {
     let is_selected = index == selected;
+    let description = item
+        .detail
+        .clone()
+        .or_else(|| item.shortcut.map(str::to_owned))
+        .unwrap_or_default();
+
     let mut row = row()
-        .key(format!("palette-{}", item.key))
+        .key(item.row_key())
         .w_full()
         .h(if item.detail.is_some() { 38.0 } else { 30.0 })
         .gap(8.0)
@@ -138,7 +201,8 @@ fn item_row(k: &Kit, item: &PaletteItem, index: usize, len: usize, selected: usi
         .radius(k.radius.sm)
         .role("option")
         .label(item.label.clone())
-        .position_in_set(index, len)
+        .description(description)
+        .position_in_set(position, group_len)
         .on_hover(move |s: &mut AppState| update(s, Msg::PaletteHover(index)))
         .on_press(move |s: &mut AppState| update(s, Msg::PaletteChoose(index)));
 
@@ -151,8 +215,18 @@ fn item_row(k: &Kit, item: &PaletteItem, index: usize, len: usize, selected: usi
             .key("palette-item-text")
             .gap(1.0)
             .grow(1.0)
-            .child(text(item.label.clone()).font(k.ty.ui).color(k.c.text_base))
-            .child(text(detail.clone()).font(k.ty.small).color(k.c.text_faint))
+            .child(
+                text(item.label.clone())
+                    .font(k.ty.ui)
+                    .color(k.c.text_base)
+                    .a11y_hidden(),
+            )
+            .child(
+                text(detail.clone())
+                    .font(k.ty.small)
+                    .color(k.c.text_faint)
+                    .a11y_hidden(),
+            )
     } else {
         col().key("palette-item-text").grow(1.0).child(
             text(item.label.clone())
@@ -161,14 +235,16 @@ fn item_row(k: &Kit, item: &PaletteItem, index: usize, len: usize, selected: usi
                     k.c.text_base
                 } else {
                     k.c.text_muted
-                }),
+                })
+                .a11y_hidden(),
         )
     };
 
     row.child(content).child(
         text(item.shortcut.unwrap_or_default().to_owned())
             .font(k.ty.small)
-            .color(k.c.text_faint),
+            .color(k.c.text_faint)
+            .a11y_hidden(),
     )
 }
 
@@ -192,9 +268,18 @@ fn empty_state(k: &Kit) -> El {
 
 fn bulk_body(s: &AppState, k: &Kit) -> El {
     let mode = s.palette.mode;
+    let placeholder = format!(
+        "One {} per line",
+        if mode == PaletteMode::BulkHabits {
+            "habit"
+        } else {
+            "todo"
+        }
+    );
+
     let input = TextArea::new(&s.palette.bulk)
         .label(mode.title())
-        .placeholder("One item per line")
+        .placeholder(placeholder.clone())
         .width(None)
         .rows(7)
         .on_edit(|s: &mut AppState| &mut s.palette.bulk)
@@ -203,15 +288,18 @@ fn bulk_body(s: &AppState, k: &Kit) -> El {
                 return false;
             }
             let follow = event.mods.cmd && event.mods.shift;
-            let submit = event.mods.ctrl || (event.mods.cmd && !event.mods.shift);
+            let submit = event.mods.ctrl && !event.mods.shift;
             if follow {
                 update(s, Msg::SubmitBulk { follow: true });
                 true
             } else if submit {
                 update(s, Msg::SubmitBulk { follow: false });
                 true
+            } else if event.mods.cmd && !event.mods.shift {
+                // Cmd+Enter alone is not part of the bulk-add contract.
+                true
             } else if !event.mods.cmd && !event.mods.ctrl && !event.mods.alt {
-                s.palette.bulk.insert("\n");
+                update(s, Msg::PaletteBulkNewline);
                 true
             } else {
                 false
@@ -226,14 +314,10 @@ fn bulk_body(s: &AppState, k: &Kit) -> El {
         .gap(8.0)
         .px(16.0)
         .pb(16.0)
-        .child(
-            text("One item per line")
-                .font(k.ty.small)
-                .color(k.c.text_muted),
-        )
+        .child(text(placeholder).font(k.ty.small).color(k.c.text_muted))
         .child(input)
         .child(
-            text("↵ new line · Ctrl+Enter save · Cmd/Ctrl+Shift+Enter save & follow")
+            text("↵ new line · Ctrl+Enter save & stay · Cmd/Ctrl+Shift+Enter save & follow")
                 .font(k.ty.small)
                 .color(k.c.text_faint),
         )

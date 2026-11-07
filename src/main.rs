@@ -79,7 +79,7 @@ fn on_key(s: &mut AppState, event: &KeyEvent, _tx: &mut Tx) -> bool {
         return true;
     }
     if event.is_command('n') {
-        update(s, Msg::NewForRoute);
+        update(s, Msg::BulkAddForRoute);
         return true;
     }
     if event.is_command(',') {
@@ -762,6 +762,7 @@ mod tests {
         assert!(find_key(&tree, "palette-dialog").is_some());
         assert!(find_key(&tree, "palette-input").is_some());
         assert!(find_role_name(&tree, "list-box", "Commands").is_some());
+        assert!(find_role_name(&tree, "group", "Navigation").is_some());
         assert!(
             find_key(&tree, "nav-habits").is_none(),
             "the background leaves the accessibility tree"
