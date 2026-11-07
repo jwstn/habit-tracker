@@ -911,6 +911,17 @@ mod tests {
     }
 
     #[test]
+    fn sidebar_settings_hint_uses_the_platform_shortcut() {
+        let rt = runtime(base());
+        let tree = rt.accessibility_json();
+        let settings = find_key(&tree, "nav-settings").expect("the Settings row");
+        assert_eq!(
+            settings["description"].as_str(),
+            Some(rune_native_app::hotkeys::SETTINGS)
+        );
+    }
+
+    #[test]
     fn settings_and_palette_show_the_shortcuts_overview() {
         let mut rt = runtime(base());
         click(&mut rt, "nav-settings");

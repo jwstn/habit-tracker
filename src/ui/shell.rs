@@ -5,6 +5,7 @@ use rune_kit::{Kit, shell::Sidebar, shell::SidebarRow};
 
 use crate::app::{AppState, Msg, Route, update};
 use crate::domain::{active_todos, completed_todos};
+use crate::hotkeys;
 
 fn brand(k: &Kit) -> El {
     let mark = text("T")
@@ -53,7 +54,7 @@ fn nav_row(k: &Kit, route: Route, count: usize, selected: bool) -> El {
 /// Builds the sidebar for the current state.
 pub fn sidebar(s: &AppState, k: &Kit) -> El {
     let settings = SidebarRow::new("Settings")
-        .detail("⌘,")
+        .detail(hotkeys::SETTINGS)
         .on_select(|s: &mut AppState, _: &mut rune::Tx| update(s, Msg::OpenSettings))
         .build(k)
         .key("nav-settings");
