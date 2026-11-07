@@ -186,10 +186,9 @@ impl PaletteState {
             return;
         }
         self.bulk_rows.remove(index);
+        self.unfocus_bulk_rows();
         let focus = index.min(self.bulk_rows.len() - 1);
-        for (row_index, row) in self.bulk_rows.iter_mut().enumerate() {
-            row.focused = row_index == focus;
-        }
+        self.bulk_rows[focus].focused = true;
     }
 
     /// Non-empty trimmed item texts, in row order.

@@ -547,7 +547,13 @@ pub fn update(state: &mut AppState, msg: Msg) {
                 run_palette_action(state, action);
             }
         }
-        Msg::BulkAddRow => state.palette.add_bulk_row(),
+        Msg::BulkAddRow => {
+            state.palette.add_bulk_row();
+            state.pending_reveal = Some(format!(
+                "bulk-row-wrap-{}",
+                state.palette.bulk_rows.len() - 1
+            ));
+        }
         Msg::BulkRemoveRow(index) => state.palette.remove_bulk_row(index),
         Msg::SubmitBulk { follow } => submit_bulk(state, follow),
 

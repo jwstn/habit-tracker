@@ -910,6 +910,40 @@ mod tests {
     }
 
     #[test]
+    fn bulk_save_buttons_submit_and_follow() {
+        let mut rt = runtime(base());
+        rt.key(KeyEvent {
+            key: Key::Command('n'),
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+        type_into(&mut rt, "bulk-row-0", "Read");
+        click(&mut rt, "bulk-save");
+        settle(&mut rt);
+        assert_eq!(rt.state.habits.len(), 1);
+        assert!(rt.state.palette.open);
+
+        rt.key(KeyEvent {
+            key: Key::Escape,
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+        click(&mut rt, "nav-done");
+        settle(&mut rt);
+        rt.key(KeyEvent {
+            key: Key::Command('n'),
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+        type_into(&mut rt, "bulk-row-0", "Ship it");
+        click(&mut rt, "bulk-save-follow");
+        settle(&mut rt);
+        assert_eq!(rt.state.todos.len(), 1);
+        assert_eq!(rt.state.route, Route::Todos);
+        assert!(!rt.state.palette.open);
+    }
+
+    #[test]
     fn cmd_shift_enter_submits_and_follows() {
         let mut rt = runtime(base());
         rt.key(KeyEvent {
