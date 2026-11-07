@@ -80,8 +80,8 @@ See [docs/RELEASING.md](docs/RELEASING.md) for the `cargo-generate-rpm` flow.
 | `Enter` | Run the selected command or jump to the result |
 | `Esc` | Close the palette or a dialog |
 | `Enter` in bulk add | Add another item input |
-| `Ctrl+Enter` in bulk add | Save and stay |
-| `Cmd/Ctrl+Shift+Enter` in bulk add | Save and follow the new items |
+| `Ctrl+Enter` in bulk add | Save and close |
+| `Cmd/Ctrl+Shift+Enter` in bulk add | Save, close and follow the new items |
 
 ## Headless checks
 
@@ -121,7 +121,7 @@ the command palette, bulk add, search, accessibility tree and update states).
 src/main.rs    window wiring, scenes, keyboard and midnight poll
 src/app.rs     AppState, Msg and the reducer
 src/hotkeys.rs platform-aware shortcut labels and sections
-src/palette.rs palette commands, search and fuzzy scoring
+src/palette.rs palette commands, search, fuzzy scoring and bulk-add rows
 src/domain.rs  Habit, Todo, Completion, Appearance and Settings
 src/store.rs   SQLite schema, migrations and CRUD
 src/date.rs    local date keys, 16-week graph, DST-safe midnight

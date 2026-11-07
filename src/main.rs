@@ -8,7 +8,7 @@
 
 use jiff::Span;
 use jiff::civil::Date;
-use rune::{AppSpec, KeyEvent, Tx};
+use rune::{AppSpec, Key, KeyEvent, Tx};
 
 use rune_native_app::app::{self, AppState, Clock, Msg, Route, update};
 use rune_native_app::domain::{Appearance, ColorTheme, Habit, Todo};
@@ -62,6 +62,18 @@ fn setup(s: &mut AppState, waker: rune::Waker) {
 
 /// Global hotkeys. The palette, Settings and keyboard shortcuts dialogs handle Escape themselves.
 fn on_key(s: &mut AppState, event: &KeyEvent, _tx: &mut Tx) -> bool {
+    if s.palette.open && s.palette.mode.is_bulk() && event.key == Key::Enter {
+        let follow = event.mods.cmd && event.mods.shift;
+        let submit = event.mods.ctrl && !event.mods.shift;
+        if follow {
+            update(s, Msg::SubmitBulk { follow: true });
+            return true;
+        }
+        if submit {
+            update(s, Msg::SubmitBulk { follow: false });
+            return true;
+        }
+    }
     if event.is_command('k') {
         update(s, Msg::TogglePalette);
         return true;
@@ -830,7 +842,7 @@ mod tests {
     }
 
     #[test]
-    fn command_n_opens_bulk_and_ctrl_enter_stays() {
+    fn command_n_opens_bulk_and_ctrl_enter_closes() {
         let mut rt = runtime(base());
         rt.key(KeyEvent {
             key: Key::Command('n'),
@@ -861,16 +873,32 @@ mod tests {
         settle(&mut rt);
 
         assert_eq!(rt.state.habits.len(), 2);
-        assert!(rt.state.palette.open);
-        assert_eq!(rt.state.palette.bulk_rows.len(), 3);
-        assert!(
-            rt.state
-                .palette
-                .bulk_rows
-                .iter()
-                .all(|row| row.text.is_empty())
-        );
-        assert!(rt.state.palette.bulk_rows[0].focused);
+        assert!(!rt.state.palette.open);
+    }
+
+    #[test]
+    fn ctrl_enter_closes_while_a_bulk_button_has_focus() {
+        let mut rt = runtime(base());
+        rt.key(KeyEvent {
+            key: Key::Command('n'),
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+        type_into(&mut rt, "bulk-row-0", "Read");
+        click(&mut rt, "bulk-add-row");
+        settle(&mut rt);
+
+        rt.key(KeyEvent {
+            key: Key::Enter,
+            mods: Mods {
+                ctrl: true,
+                ..Mods::default()
+            },
+        });
+        settle(&mut rt);
+
+        assert_eq!(rt.state.habits.len(), 1);
+        assert!(!rt.state.palette.open);
     }
 
     #[test]
@@ -916,7 +944,7 @@ mod tests {
     }
 
     #[test]
-    fn bulk_save_buttons_submit_and_follow() {
+    fn bulk_save_buttons_close_and_follow() {
         let mut rt = runtime(base());
         rt.key(KeyEvent {
             key: Key::Command('n'),
@@ -927,13 +955,8 @@ mod tests {
         click(&mut rt, "bulk-save");
         settle(&mut rt);
         assert_eq!(rt.state.habits.len(), 1);
-        assert!(rt.state.palette.open);
+        assert!(!rt.state.palette.open);
 
-        rt.key(KeyEvent {
-            key: Key::Escape,
-            mods: Mods::default(),
-        });
-        settle(&mut rt);
         click(&mut rt, "nav-done");
         settle(&mut rt);
         rt.key(KeyEvent {
@@ -950,7 +973,7 @@ mod tests {
     }
 
     #[test]
-    fn cmd_shift_enter_submits_and_follows() {
+    fn cmd_shift_enter_closes_and_follows() {
         let mut rt = runtime(base());
         rt.key(KeyEvent {
             key: Key::Command('n'),
@@ -972,7 +995,24 @@ mod tests {
         assert_eq!(rt.state.habits.len(), 1);
         assert!(!rt.state.palette.open);
         assert_eq!(rt.state.route, Route::Habits);
-        assert_eq!(rt.state.palette.bulk_rows.len(), 3);
+    }
+
+    #[test]
+    fn bulk_habits_follow_sets_pending_reveal() {
+        let mut state = base();
+        update(&mut state, Msg::BulkAddForRoute);
+        state.palette.bulk_rows[0].text = "Read".into();
+
+        update(&mut state, Msg::SubmitBulk { follow: true });
+
+        assert!(!state.palette.open);
+        assert_eq!(state.route, Route::Habits);
+        assert!(
+            state
+                .pending_reveal
+                .as_deref()
+                .is_some_and(|key| key.starts_with("habit-"))
+        );
     }
 
     #[test]

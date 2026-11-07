@@ -360,9 +360,9 @@ fn bulk_body(s: &AppState, k: &Kit) -> El {
         .child(footer)
         .child(
             text(format!(
-                "{} add item · {} save & stay · {} save & follow",
-                hotkeys::NEW_LINE,
-                hotkeys::SAVE_STAY,
+                "{} add item · {} save & close · {} save, close & follow",
+                hotkeys::ADD_ITEM,
+                hotkeys::SAVE_CLOSE,
                 hotkeys::FOLLOW
             ))
             .font(k.ty.small)

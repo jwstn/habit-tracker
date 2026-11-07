@@ -667,9 +667,8 @@ fn submit_bulk(state: &mut AppState, follow: bool) {
         let result = state.store.create_habits(&habits);
         if record_write(state, result) {
             state.habits.splice(0..0, habits);
-            state.palette.reset_bulk_rows();
+            state.palette.close();
             if follow {
-                state.palette.close();
                 state.route = Route::Habits;
                 state.pending_reveal = Some(first_key);
             }
@@ -690,11 +689,10 @@ fn submit_bulk(state: &mut AppState, follow: bool) {
         let result = state.store.create_todos(&todos);
         if record_write(state, result) {
             state.todos.splice(0..0, todos);
-            state.palette.reset_bulk_rows();
+            state.palette.close();
             if follow {
                 // New todos are active, so follow lands in Todos even when bulk add
                 // was opened from Done.
-                state.palette.close();
                 state.route = Route::Todos;
                 state.pending_reveal = Some(first_key);
             }
@@ -1268,7 +1266,7 @@ mod tests {
     }
 
     #[test]
-    fn bulk_habits_stay_and_persist_in_item_order() {
+    fn bulk_habits_submit_closes_and_persists_in_item_order() {
         let mut state = base();
         update(&mut state, Msg::BulkAddForRoute);
         state.palette.bulk_rows[0].text = "Read".into();
@@ -1277,16 +1275,7 @@ mod tests {
 
         update(&mut state, Msg::SubmitBulk { follow: false });
 
-        assert!(state.palette.open);
-        assert_eq!(state.palette.bulk_rows.len(), 3);
-        assert!(
-            state
-                .palette
-                .bulk_rows
-                .iter()
-                .all(|row| row.text.is_empty())
-        );
-        assert!(state.palette.bulk_rows[0].focused);
+        assert!(!state.palette.open);
         assert_eq!(
             state
                 .habits

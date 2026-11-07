@@ -404,9 +404,11 @@ fn bulk_body(s: &State, k: &Kit, title: &str) -> El {
                 .key("bulk-input"),
         )
         .child(
-            text("↵ new line · Ctrl+Enter save · Cmd/Ctrl+Shift+Enter save & follow")
-                .font(k.ty.small)
-                .color(k.c.text_faint),
+            text(
+                "↵ add item · Ctrl+Enter save & close · Cmd/Ctrl+Shift+Enter save, close & follow",
+            )
+            .font(k.ty.small)
+            .color(k.c.text_faint),
         )
 }
 

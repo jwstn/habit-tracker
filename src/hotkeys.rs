@@ -30,8 +30,8 @@ pub const PAGE: &str = "PageUp / PageDown";
 pub const FIRST_LAST: &str = "Home / End";
 pub const RUN: &str = "Enter";
 pub const CLOSE: &str = "Esc";
-pub const NEW_LINE: &str = "Enter";
-pub const SAVE_STAY: &str = "Ctrl+Enter";
+pub const ADD_ITEM: &str = "Enter";
+pub const SAVE_CLOSE: &str = "Ctrl+Enter";
 
 const GENERAL: &[(&str, &str)] = &[
     ("Open command palette", PALETTE),
@@ -51,9 +51,9 @@ const PALETTE_KEYS: &[(&str, &str)] = &[
 ];
 
 const BULK: &[(&str, &str)] = &[
-    ("New line", NEW_LINE),
-    ("Save and stay", SAVE_STAY),
-    ("Save and follow", FOLLOW),
+    ("Add item", ADD_ITEM),
+    ("Save and close", SAVE_CLOSE),
+    ("Save, close and follow", FOLLOW),
 ];
 
 /// The shortcut sections in display order.

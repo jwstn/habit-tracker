@@ -223,7 +223,7 @@
                                   200.0,
                                   28.0
                                 ],
-                                "description": "⌘,",
+                                "description": "Ctrl+,",
                                 "key": "nav-settings",
                                 "name": "Settings",
                                 "role": "list-item"
@@ -1015,7 +1015,7 @@
       "rect": [
         24.0,
         624.0,
-        163.5,
+        148.5,
         20.0
       ],
       "role": "text",
@@ -1035,14 +1035,14 @@
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-footer/sidebar-footer/nav-settings/detail",
       "rect": [
-        193.5,
+        178.5,
         628.0,
-        14.5,
+        29.5,
         12.0
       ],
       "role": "text",
       "scale": 1.0,
-      "text": "⌘,"
+      "text": "Ctrl+,"
     },
     {
       "blur": 0.0,

@@ -466,7 +466,7 @@
                                               12.0
                                             ],
                                             "name": "Action",
-                                            "role": "label"
+                                            "role": "column-header"
                                           },
                                           {
                                             "actions": [
@@ -479,11 +479,12 @@
                                               12.0
                                             ],
                                             "name": "Shortcut",
-                                            "role": "label"
+                                            "role": "column-header"
                                           }
                                         ],
                                         "key": "hotkeys-header",
-                                        "role": "group"
+                                        "name": "Action Shortcut",
+                                        "role": "row"
                                       },
                                       {
                                         "actions": [
@@ -493,22 +494,9 @@
                                           256.0,
                                           483.0,
                                           448.0,
-                                          210.0
+                                          242.0
                                         ],
                                         "children": [
-                                          {
-                                            "actions": [
-                                              "scroll-into-view"
-                                            ],
-                                            "bounds": [
-                                              256.0,
-                                              483.0,
-                                              448.0,
-                                              18.0
-                                            ],
-                                            "name": "General",
-                                            "role": "label"
-                                          },
                                           {
                                             "actions": [
                                               "scroll-into-view"
@@ -531,7 +519,7 @@
                                                   20.0
                                                 ],
                                                 "name": "Open command palette",
-                                                "role": "label"
+                                                "role": "cell"
                                               },
                                               {
                                                 "actions": [
@@ -544,11 +532,12 @@
                                                   12.0
                                                 ],
                                                 "name": "Ctrl+K",
-                                                "role": "label"
+                                                "role": "cell"
                                               }
                                             ],
                                             "key": "hotkey-open-command-palette",
-                                            "role": "group"
+                                            "name": "Open command palette Ctrl+K",
+                                            "role": "row"
                                           },
                                           {
                                             "actions": [
@@ -572,7 +561,7 @@
                                                   20.0
                                                 ],
                                                 "name": "Habits",
-                                                "role": "label"
+                                                "role": "cell"
                                               },
                                               {
                                                 "actions": [
@@ -585,11 +574,12 @@
                                                   12.0
                                                 ],
                                                 "name": "Ctrl+1",
-                                                "role": "label"
+                                                "role": "cell"
                                               }
                                             ],
                                             "key": "hotkey-habits",
-                                            "role": "group"
+                                            "name": "Habits Ctrl+1",
+                                            "role": "row"
                                           },
                                           {
                                             "actions": [
@@ -613,7 +603,7 @@
                                                   20.0
                                                 ],
                                                 "name": "Todos",
-                                                "role": "label"
+                                                "role": "cell"
                                               },
                                               {
                                                 "actions": [
@@ -626,11 +616,12 @@
                                                   12.0
                                                 ],
                                                 "name": "Ctrl+2",
-                                                "role": "label"
+                                                "role": "cell"
                                               }
                                             ],
                                             "key": "hotkey-todos",
-                                            "role": "group"
+                                            "name": "Todos Ctrl+2",
+                                            "role": "row"
                                           },
                                           {
                                             "actions": [
@@ -654,7 +645,7 @@
                                                   20.0
                                                 ],
                                                 "name": "Done",
-                                                "role": "label"
+                                                "role": "cell"
                                               },
                                               {
                                                 "actions": [
@@ -667,11 +658,12 @@
                                                   12.0
                                                 ],
                                                 "name": "Ctrl+3",
-                                                "role": "label"
+                                                "role": "cell"
                                               }
                                             ],
                                             "key": "hotkey-done",
-                                            "role": "group"
+                                            "name": "Done Ctrl+3",
+                                            "role": "row"
                                           },
                                           {
                                             "actions": [
@@ -695,7 +687,7 @@
                                                   20.0
                                                 ],
                                                 "name": "New habit or todo",
-                                                "role": "label"
+                                                "role": "cell"
                                               },
                                               {
                                                 "actions": [
@@ -708,11 +700,12 @@
                                                   12.0
                                                 ],
                                                 "name": "Ctrl+N",
-                                                "role": "label"
+                                                "role": "cell"
                                               }
                                             ],
                                             "key": "hotkey-new-habit-or-todo",
-                                            "role": "group"
+                                            "name": "New habit or todo Ctrl+N",
+                                            "role": "row"
                                           },
                                           {
                                             "actions": [
@@ -736,7 +729,7 @@
                                                   20.0
                                                 ],
                                                 "name": "Settings",
-                                                "role": "label"
+                                                "role": "cell"
                                               },
                                               {
                                                 "actions": [
@@ -749,39 +742,12 @@
                                                   12.0
                                                 ],
                                                 "name": "Ctrl+,",
-                                                "role": "label"
+                                                "role": "cell"
                                               }
                                             ],
                                             "key": "hotkey-settings",
-                                            "role": "group"
-                                          }
-                                        ],
-                                        "key": "hotkeys-section-0",
-                                        "role": "group"
-                                      },
-                                      {
-                                        "actions": [
-                                          "scroll-into-view"
-                                        ],
-                                        "bounds": [
-                                          256.0,
-                                          703.0,
-                                          448.0,
-                                          178.0
-                                        ],
-                                        "children": [
-                                          {
-                                            "actions": [
-                                              "scroll-into-view"
-                                            ],
-                                            "bounds": [
-                                              256.0,
-                                              703.0,
-                                              448.0,
-                                              18.0
-                                            ],
-                                            "name": "Palette",
-                                            "role": "label"
+                                            "name": "Settings Ctrl+,",
+                                            "role": "row"
                                           },
                                           {
                                             "actions": [
@@ -789,7 +755,7 @@
                                             ],
                                             "bounds": [
                                               256.0,
-                                              725.0,
+                                              697.0,
                                               448.0,
                                               28.0
                                             ],
@@ -800,30 +766,47 @@
                                                 ],
                                                 "bounds": [
                                                   256.0,
-                                                  729.0,
-                                                  407.5,
+                                                  701.0,
+                                                  417.0,
                                                   20.0
                                                 ],
-                                                "name": "Move selection",
-                                                "role": "label"
+                                                "name": "Close palette or dialog",
+                                                "role": "cell"
                                               },
                                               {
                                                 "actions": [
                                                   "scroll-into-view"
                                                 ],
                                                 "bounds": [
-                                                  675.5,
-                                                  733.0,
-                                                  28.5,
+                                                  685.0,
+                                                  705.0,
+                                                  19.0,
                                                   12.0
                                                 ],
-                                                "name": "↑ / ↓",
-                                                "role": "label"
+                                                "name": "Esc",
+                                                "role": "cell"
                                               }
                                             ],
-                                            "key": "hotkey-move-selection",
-                                            "role": "group"
-                                          },
+                                            "key": "hotkey-close-palette-or-dialog",
+                                            "name": "Close palette or dialog Esc",
+                                            "role": "row"
+                                          }
+                                        ],
+                                        "key": "hotkeys-section-0",
+                                        "name": "General",
+                                        "role": "row-group"
+                                      },
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          256.0,
+                                          735.0,
+                                          448.0,
+                                          146.0
+                                        ],
+                                        "children": [
                                           {
                                             "actions": [
                                               "scroll-into-view"
@@ -842,28 +825,29 @@
                                                 "bounds": [
                                                   256.0,
                                                   761.0,
-                                                  328.0,
+                                                  407.5,
                                                   20.0
                                                 ],
-                                                "name": "Move by page",
-                                                "role": "label"
+                                                "name": "Move selection",
+                                                "role": "cell"
                                               },
                                               {
                                                 "actions": [
                                                   "scroll-into-view"
                                                 ],
                                                 "bounds": [
-                                                  596.0,
+                                                  675.5,
                                                   765.0,
-                                                  108.0,
+                                                  28.5,
                                                   12.0
                                                 ],
-                                                "name": "PageUp / PageDown",
-                                                "role": "label"
+                                                "name": "↑ / ↓",
+                                                "role": "cell"
                                               }
                                             ],
-                                            "key": "hotkey-move-by-page",
-                                            "role": "group"
+                                            "key": "hotkey-move-selection",
+                                            "name": "Move selection ↑ / ↓",
+                                            "role": "row"
                                           },
                                           {
                                             "actions": [
@@ -883,28 +867,29 @@
                                                 "bounds": [
                                                   256.0,
                                                   793.0,
-                                                  375.0,
+                                                  328.0,
                                                   20.0
                                                 ],
-                                                "name": "First / last result",
-                                                "role": "label"
+                                                "name": "Move by page",
+                                                "role": "cell"
                                               },
                                               {
                                                 "actions": [
                                                   "scroll-into-view"
                                                 ],
                                                 "bounds": [
-                                                  643.0,
+                                                  596.0,
                                                   797.0,
-                                                  61.0,
+                                                  108.0,
                                                   12.0
                                                 ],
-                                                "name": "Home / End",
-                                                "role": "label"
+                                                "name": "PageUp / PageDown",
+                                                "role": "cell"
                                               }
                                             ],
-                                            "key": "hotkey-first-/-last-result",
-                                            "role": "group"
+                                            "key": "hotkey-move-by-page",
+                                            "name": "Move by page PageUp / PageDown",
+                                            "role": "row"
                                           },
                                           {
                                             "actions": [
@@ -924,28 +909,29 @@
                                                 "bounds": [
                                                   256.0,
                                                   825.0,
-                                                  408.5,
+                                                  375.0,
                                                   20.0
                                                 ],
-                                                "name": "Run or jump",
-                                                "role": "label"
+                                                "name": "First / last result",
+                                                "role": "cell"
                                               },
                                               {
                                                 "actions": [
                                                   "scroll-into-view"
                                                 ],
                                                 "bounds": [
-                                                  676.5,
+                                                  643.0,
                                                   829.0,
-                                                  27.5,
+                                                  61.0,
                                                   12.0
                                                 ],
-                                                "name": "Enter",
-                                                "role": "label"
+                                                "name": "Home / End",
+                                                "role": "cell"
                                               }
                                             ],
-                                            "key": "hotkey-run-or-jump",
-                                            "role": "group"
+                                            "key": "hotkey-first-last-result",
+                                            "name": "First / last result Home / End",
+                                            "role": "row"
                                           },
                                           {
                                             "actions": [
@@ -965,32 +951,34 @@
                                                 "bounds": [
                                                   256.0,
                                                   857.0,
-                                                  417.0,
+                                                  408.5,
                                                   20.0
                                                 ],
-                                                "name": "Close",
-                                                "role": "label"
+                                                "name": "Run or jump",
+                                                "role": "cell"
                                               },
                                               {
                                                 "actions": [
                                                   "scroll-into-view"
                                                 ],
                                                 "bounds": [
-                                                  685.0,
+                                                  676.5,
                                                   861.0,
-                                                  19.0,
+                                                  27.5,
                                                   12.0
                                                 ],
-                                                "name": "Esc",
-                                                "role": "label"
+                                                "name": "Enter",
+                                                "role": "cell"
                                               }
                                             ],
-                                            "key": "hotkey-close",
-                                            "role": "group"
+                                            "key": "hotkey-run-or-jump",
+                                            "name": "Run or jump Enter",
+                                            "role": "row"
                                           }
                                         ],
                                         "key": "hotkeys-section-1",
-                                        "role": "group"
+                                        "name": "Palette",
+                                        "role": "row-group"
                                       },
                                       {
                                         "actions": [
@@ -1003,19 +991,6 @@
                                           114.0
                                         ],
                                         "children": [
-                                          {
-                                            "actions": [
-                                              "scroll-into-view"
-                                            ],
-                                            "bounds": [
-                                              256.0,
-                                              891.0,
-                                              448.0,
-                                              18.0
-                                            ],
-                                            "name": "Bulk add",
-                                            "role": "label"
-                                          },
                                           {
                                             "actions": [
                                               "scroll-into-view"
@@ -1037,8 +1012,8 @@
                                                   408.5,
                                                   20.0
                                                 ],
-                                                "name": "New line",
-                                                "role": "label"
+                                                "name": "Add item",
+                                                "role": "cell"
                                               },
                                               {
                                                 "actions": [
@@ -1051,11 +1026,12 @@
                                                   12.0
                                                 ],
                                                 "name": "Enter",
-                                                "role": "label"
+                                                "role": "cell"
                                               }
                                             ],
-                                            "key": "hotkey-new-line",
-                                            "role": "group"
+                                            "key": "hotkey-add-item",
+                                            "name": "Add item Enter",
+                                            "role": "row"
                                           },
                                           {
                                             "actions": [
@@ -1078,8 +1054,8 @@
                                                   382.5,
                                                   20.0
                                                 ],
-                                                "name": "Save and stay",
-                                                "role": "label"
+                                                "name": "Save and close",
+                                                "role": "cell"
                                               },
                                               {
                                                 "actions": [
@@ -1092,11 +1068,12 @@
                                                   12.0
                                                 ],
                                                 "name": "Ctrl+Enter",
-                                                "role": "label"
+                                                "role": "cell"
                                               }
                                             ],
-                                            "key": "hotkey-save-and-stay",
-                                            "role": "group"
+                                            "key": "hotkey-save-and-close",
+                                            "name": "Save and close Ctrl+Enter",
+                                            "role": "row"
                                           },
                                           {
                                             "actions": [
@@ -1119,8 +1096,8 @@
                                                   352.0,
                                                   20.0
                                                 ],
-                                                "name": "Save and follow",
-                                                "role": "label"
+                                                "name": "Save, close and follow",
+                                                "role": "cell"
                                               },
                                               {
                                                 "actions": [
@@ -1133,19 +1110,22 @@
                                                   12.0
                                                 ],
                                                 "name": "Ctrl+Shift+Enter",
-                                                "role": "label"
+                                                "role": "cell"
                                               }
                                             ],
-                                            "key": "hotkey-save-and-follow",
-                                            "role": "group"
+                                            "key": "hotkey-save-close-and-follow",
+                                            "name": "Save, close and follow Ctrl+Shift+Enter",
+                                            "role": "row"
                                           }
                                         ],
                                         "key": "hotkeys-section-2",
-                                        "role": "group"
+                                        "name": "Bulk add",
+                                        "role": "row-group"
                                       }
                                     ],
                                     "key": "hotkeys-table",
-                                    "role": "group"
+                                    "name": "Keyboard shortcuts",
+                                    "role": "table"
                                   }
                                 ],
                                 "key": "settings-content",
@@ -1732,7 +1712,7 @@
       "rect": [
         24.0,
         624.0,
-        163.5,
+        148.5,
         20.0
       ],
       "role": "text",
@@ -1752,14 +1732,14 @@
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-footer/sidebar-footer/nav-settings/detail",
       "rect": [
-        193.5,
+        178.5,
         628.0,
-        14.5,
+        29.5,
         12.0
       ],
       "role": "text",
       "scale": 1.0,
-      "text": "⌘,"
+      "text": "Ctrl+,"
     },
     {
       "blur": 0.0,
@@ -11700,6 +11680,7 @@
       "focused": false,
       "inert": false,
       "key": "hotkeys-table",
+      "label": "Keyboard shortcuts",
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table",
@@ -11709,7 +11690,7 @@
         448.0,
         556.0
       ],
-      "role": "group",
+      "role": "table",
       "scale": 1.0
     },
     {
@@ -11729,7 +11710,7 @@
         448.0,
         24.0
       ],
-      "role": "group",
+      "role": "row",
       "scale": 1.0
     },
     {
@@ -11749,7 +11730,7 @@
         391.5,
         12.0
       ],
-      "role": "text",
+      "role": "columnheader",
       "scale": 1.0,
       "text": "Action"
     },
@@ -11770,7 +11751,7 @@
         44.5,
         12.0
       ],
-      "role": "text",
+      "role": "columnheader",
       "scale": 1.0,
       "text": "Shortcut"
     },
@@ -11782,6 +11763,7 @@
       "focused": false,
       "inert": false,
       "key": "hotkeys-section-0",
+      "label": "General",
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0",
@@ -11789,9 +11771,9 @@
         256.0,
         483.0,
         448.0,
-        210.0
+        242.0
       ],
-      "role": "group",
+      "role": "rowgroup",
       "scale": 1.0
     },
     {
@@ -11832,7 +11814,7 @@
         448.0,
         28.0
       ],
-      "role": "group",
+      "role": "row",
       "scale": 1.0
     },
     {
@@ -11852,7 +11834,7 @@
         402.5,
         20.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Open command palette"
     },
@@ -11873,7 +11855,7 @@
         33.5,
         12.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Ctrl+K"
     },
@@ -11894,7 +11876,7 @@
         448.0,
         28.0
       ],
-      "role": "group",
+      "role": "row",
       "scale": 1.0
     },
     {
@@ -11914,7 +11896,7 @@
         405.5,
         20.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Habits"
     },
@@ -11935,7 +11917,7 @@
         30.5,
         12.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Ctrl+1"
     },
@@ -11956,7 +11938,7 @@
         448.0,
         28.0
       ],
-      "role": "group",
+      "role": "row",
       "scale": 1.0
     },
     {
@@ -11976,7 +11958,7 @@
         403.5,
         20.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Todos"
     },
@@ -11997,7 +11979,7 @@
         32.5,
         12.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Ctrl+2"
     },
@@ -12018,7 +12000,7 @@
         448.0,
         28.0
       ],
-      "role": "group",
+      "role": "row",
       "scale": 1.0
     },
     {
@@ -12038,7 +12020,7 @@
         403.0,
         20.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Done"
     },
@@ -12059,7 +12041,7 @@
         33.0,
         12.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Ctrl+3"
     },
@@ -12080,7 +12062,7 @@
         448.0,
         28.0
       ],
-      "role": "group",
+      "role": "row",
       "scale": 1.0
     },
     {
@@ -12100,7 +12082,7 @@
         401.5,
         20.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "New habit or todo"
     },
@@ -12121,7 +12103,7 @@
         34.5,
         12.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Ctrl+N"
     },
@@ -12142,7 +12124,7 @@
         448.0,
         28.0
       ],
-      "role": "group",
+      "role": "row",
       "scale": 1.0
     },
     {
@@ -12162,7 +12144,7 @@
         406.5,
         20.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Settings"
     },
@@ -12183,7 +12165,7 @@
         29.5,
         12.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Ctrl+,"
     },
@@ -12194,17 +12176,80 @@
       "focusable": false,
       "focused": false,
       "inert": false,
+      "key": "hotkey-close-palette-or-dialog",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-close-palette-or-dialog",
+      "rect": [
+        256.0,
+        697.0,
+        448.0,
+        28.0
+      ],
+      "role": "row",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-close-palette-or-dialog/#0",
+      "rect": [
+        256.0,
+        701.0,
+        417.0,
+        20.0
+      ],
+      "role": "cell",
+      "scale": 1.0,
+      "text": "Close palette or dialog"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-close-palette-or-dialog/#1",
+      "rect": [
+        685.0,
+        705.0,
+        19.0,
+        12.0
+      ],
+      "role": "cell",
+      "scale": 1.0,
+      "text": "Esc"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
       "key": "hotkeys-section-1",
+      "label": "Palette",
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1",
       "rect": [
         256.0,
-        703.0,
+        735.0,
         448.0,
-        178.0
+        146.0
       ],
-      "role": "group",
+      "role": "rowgroup",
       "scale": 1.0
     },
     {
@@ -12220,7 +12265,7 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/#0",
       "rect": [
         256.0,
-        703.0,
+        735.0,
         448.0,
         18.0
       ],
@@ -12241,11 +12286,11 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-move-selection",
       "rect": [
         256.0,
-        725.0,
+        757.0,
         448.0,
         28.0
       ],
-      "role": "group",
+      "role": "row",
       "scale": 1.0
     },
     {
@@ -12261,11 +12306,11 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-move-selection/#0",
       "rect": [
         256.0,
-        729.0,
+        761.0,
         407.5,
         20.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Move selection"
     },
@@ -12282,11 +12327,11 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-move-selection/#1",
       "rect": [
         675.5,
-        733.0,
+        765.0,
         28.5,
         12.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "↑ / ↓"
     },
@@ -12303,11 +12348,11 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-move-by-page",
       "rect": [
         256.0,
-        757.0,
+        789.0,
         448.0,
         28.0
       ],
-      "role": "group",
+      "role": "row",
       "scale": 1.0
     },
     {
@@ -12323,11 +12368,11 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-move-by-page/#0",
       "rect": [
         256.0,
-        761.0,
+        793.0,
         328.0,
         20.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Move by page"
     },
@@ -12344,11 +12389,11 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-move-by-page/#1",
       "rect": [
         596.0,
-        765.0,
+        797.0,
         108.0,
         12.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "PageUp / PageDown"
     },
@@ -12359,17 +12404,17 @@
       "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "hotkey-first-/-last-result",
+      "key": "hotkey-first-last-result",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-first-/-last-result",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-first-last-result",
       "rect": [
         256.0,
-        789.0,
+        821.0,
         448.0,
         28.0
       ],
-      "role": "group",
+      "role": "row",
       "scale": 1.0
     },
     {
@@ -12382,14 +12427,14 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-first-/-last-result/#0",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-first-last-result/#0",
       "rect": [
         256.0,
-        793.0,
+        825.0,
         375.0,
         20.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "First / last result"
     },
@@ -12403,14 +12448,14 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-first-/-last-result/#1",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-first-last-result/#1",
       "rect": [
         643.0,
-        797.0,
+        829.0,
         61.0,
         12.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Home / End"
     },
@@ -12427,11 +12472,11 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-run-or-jump",
       "rect": [
         256.0,
-        821.0,
+        853.0,
         448.0,
         28.0
       ],
-      "role": "group",
+      "role": "row",
       "scale": 1.0
     },
     {
@@ -12447,11 +12492,11 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-run-or-jump/#0",
       "rect": [
         256.0,
-        825.0,
+        857.0,
         408.5,
         20.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Run or jump"
     },
@@ -12468,11 +12513,11 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-run-or-jump/#1",
       "rect": [
         676.5,
-        829.0,
+        861.0,
         27.5,
         12.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Enter"
     },
@@ -12483,69 +12528,8 @@
       "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "hotkey-close",
-      "loopPhase": null,
-      "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-close",
-      "rect": [
-        256.0,
-        853.0,
-        448.0,
-        28.0
-      ],
-      "role": "group",
-      "scale": 1.0
-    },
-    {
-      "blur": 0.0,
-      "color": "#eff0f2ff",
-      "fill": "#00000000",
-      "focusVisible": false,
-      "focusable": false,
-      "focused": false,
-      "inert": false,
-      "loopPhase": null,
-      "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-close/#0",
-      "rect": [
-        256.0,
-        857.0,
-        417.0,
-        20.0
-      ],
-      "role": "text",
-      "scale": 1.0,
-      "text": "Close"
-    },
-    {
-      "blur": 0.0,
-      "color": "#a2a5aaff",
-      "fill": "#00000000",
-      "focusVisible": false,
-      "focusable": false,
-      "focused": false,
-      "inert": false,
-      "loopPhase": null,
-      "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-close/#1",
-      "rect": [
-        685.0,
-        861.0,
-        19.0,
-        12.0
-      ],
-      "role": "text",
-      "scale": 1.0,
-      "text": "Esc"
-    },
-    {
-      "blur": 0.0,
-      "fill": "#00000000",
-      "focusVisible": false,
-      "focusable": false,
-      "focused": false,
-      "inert": false,
       "key": "hotkeys-section-2",
+      "label": "Bulk add",
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2",
@@ -12555,7 +12539,7 @@
         448.0,
         114.0
       ],
-      "role": "group",
+      "role": "rowgroup",
       "scale": 1.0
     },
     {
@@ -12586,17 +12570,17 @@
       "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "hotkey-new-line",
+      "key": "hotkey-add-item",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-new-line",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-add-item",
       "rect": [
         256.0,
         913.0,
         448.0,
         28.0
       ],
-      "role": "group",
+      "role": "row",
       "scale": 1.0
     },
     {
@@ -12609,16 +12593,16 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-new-line/#0",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-add-item/#0",
       "rect": [
         256.0,
         917.0,
         408.5,
         20.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
-      "text": "New line"
+      "text": "Add item"
     },
     {
       "blur": 0.0,
@@ -12630,14 +12614,14 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-new-line/#1",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-add-item/#1",
       "rect": [
         676.5,
         921.0,
         27.5,
         12.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Enter"
     },
@@ -12648,17 +12632,17 @@
       "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "hotkey-save-and-stay",
+      "key": "hotkey-save-and-close",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-save-and-stay",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-save-and-close",
       "rect": [
         256.0,
         945.0,
         448.0,
         28.0
       ],
-      "role": "group",
+      "role": "row",
       "scale": 1.0
     },
     {
@@ -12671,16 +12655,16 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-save-and-stay/#0",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-save-and-close/#0",
       "rect": [
         256.0,
         949.0,
         382.5,
         20.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
-      "text": "Save and stay"
+      "text": "Save and close"
     },
     {
       "blur": 0.0,
@@ -12692,14 +12676,14 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-save-and-stay/#1",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-save-and-close/#1",
       "rect": [
         650.5,
         953.0,
         53.5,
         12.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Ctrl+Enter"
     },
@@ -12710,17 +12694,17 @@
       "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "hotkey-save-and-follow",
+      "key": "hotkey-save-close-and-follow",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-save-and-follow",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-save-close-and-follow",
       "rect": [
         256.0,
         977.0,
         448.0,
         28.0
       ],
-      "role": "group",
+      "role": "row",
       "scale": 1.0
     },
     {
@@ -12733,16 +12717,16 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-save-and-follow/#0",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-save-close-and-follow/#0",
       "rect": [
         256.0,
         981.0,
         352.0,
         20.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
-      "text": "Save and follow"
+      "text": "Save, close and follow"
     },
     {
       "blur": 0.0,
@@ -12754,14 +12738,14 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-save-and-follow/#1",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-save-close-and-follow/#1",
       "rect": [
         620.0,
         985.0,
         84.0,
         12.0
       ],
-      "role": "text",
+      "role": "cell",
       "scale": 1.0,
       "text": "Ctrl+Shift+Enter"
     },
