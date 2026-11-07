@@ -25,25 +25,25 @@
             "children": [
               {
                 "bounds": [
-                  270.0,
-                  145.0,
-                  420.0,
-                  390.0
+                  240.0,
+                  42.0,
+                  480.0,
+                  596.0
                 ],
                 "children": [
                   {
                     "bounds": [
-                      270.0,
-                      145.0,
-                      420.0,
+                      240.0,
+                      42.0,
+                      480.0,
                       76.0
                     ],
                     "children": [
                       {
                         "bounds": [
-                          286.0,
-                          161.0,
-                          370.0,
+                          256.0,
+                          58.0,
+                          430.0,
                           20.0
                         ],
                         "name": "Settings",
@@ -51,12 +51,12 @@
                       },
                       {
                         "bounds": [
-                          286.0,
-                          185.0,
-                          370.0,
+                          256.0,
+                          82.0,
+                          430.0,
                           20.0
                         ],
-                        "name": "Appearance, theme and updates",
+                        "name": "Appearance, theme, shortcuts and updates",
                         "role": "label"
                       },
                       {
@@ -65,8 +65,8 @@
                           "focus"
                         ],
                         "bounds": [
-                          656.0,
-                          159.0,
+                          686.0,
+                          56.0,
                           20.0,
                           20.0
                         ],
@@ -83,274 +83,1088 @@
                   },
                   {
                     "bounds": [
-                      270.0,
-                      221.0,
-                      420.0,
-                      314.0
+                      240.0,
+                      118.0,
+                      480.0,
+                      520.0
                     ],
                     "children": [
                       {
                         "bounds": [
-                          270.0,
-                          221.0,
-                          420.0,
-                          314.0
+                          240.0,
+                          118.0,
+                          480.0,
+                          520.0
                         ],
                         "children": [
                           {
-                            "bounds": [
-                              286.0,
-                              221.0,
-                              388.0,
-                              20.0
+                            "actions": [
+                              "scroll-up",
+                              "scroll-down",
+                              "set-scroll-offset"
                             ],
-                            "name": "Appearance",
-                            "role": "label"
-                          },
-                          {
                             "bounds": [
-                              286.0,
-                              249.0,
-                              388.0,
-                              12.0
-                            ],
-                            "name": "System follows your desktop's light or dark setting.",
-                            "role": "label"
-                          },
-                          {
-                            "bounds": [
-                              286.0,
-                              269.0,
-                              388.0,
-                              28.0
+                              240.0,
+                              118.0,
+                              480.0,
+                              520.0
                             ],
                             "children": [
                               {
                                 "actions": [
-                                  "click",
-                                  "focus"
+                                  "scroll-into-view"
                                 ],
                                 "bounds": [
-                                  286.0,
-                                  269.0,
-                                  129.3,
-                                  28.0
-                                ],
-                                "key": "segment0",
-                                "name": "System",
-                                "position": 1,
-                                "role": "radio-button",
-                                "states": [
-                                  "checked"
-                                ]
-                              },
-                              {
-                                "actions": [
-                                  "click",
-                                  "focus"
-                                ],
-                                "bounds": [
-                                  415.3,
-                                  269.0,
-                                  129.3,
-                                  28.0
-                                ],
-                                "key": "segment1",
-                                "name": "Light",
-                                "position": 2,
-                                "role": "radio-button",
-                                "states": [
-                                  "unchecked"
-                                ]
-                              },
-                              {
-                                "actions": [
-                                  "click",
-                                  "focus"
-                                ],
-                                "bounds": [
-                                  544.7,
-                                  269.0,
-                                  129.3,
-                                  28.0
-                                ],
-                                "key": "segment2",
-                                "name": "Dark",
-                                "position": 3,
-                                "role": "radio-button",
-                                "states": [
-                                  "unchecked"
-                                ]
-                              }
-                            ],
-                            "key": "appearance-picker",
-                            "name": "Appearance",
-                            "role": "radio-group",
-                            "setSize": 3
-                          },
-                          {
-                            "bounds": [
-                              286.0,
-                              314.0,
-                              388.0,
-                              20.0
-                            ],
-                            "name": "Color theme",
-                            "role": "label"
-                          },
-                          {
-                            "bounds": [
-                              286.0,
-                              342.0,
-                              388.0,
-                              12.0
-                            ],
-                            "name": "Each theme has light and dark variants; Appearance chooses which one.",
-                            "role": "label"
-                          },
-                          {
-                            "bounds": [
-                              286.0,
-                              362.0,
-                              388.0,
-                              28.0
-                            ],
-                            "children": [
-                              {
-                                "actions": [
-                                  "click",
-                                  "focus"
-                                ],
-                                "bounds": [
-                                  286.0,
-                                  362.0,
-                                  194.0,
-                                  28.0
-                                ],
-                                "key": "segment0",
-                                "name": "Default",
-                                "position": 1,
-                                "role": "radio-button",
-                                "states": [
-                                  "checked"
-                                ]
-                              },
-                              {
-                                "actions": [
-                                  "click",
-                                  "focus"
-                                ],
-                                "bounds": [
+                                  240.0,
+                                  118.0,
                                   480.0,
-                                  362.0,
-                                  194.0,
-                                  28.0
-                                ],
-                                "key": "segment1",
-                                "name": "Tokyo Night",
-                                "position": 2,
-                                "role": "radio-button",
-                                "states": [
-                                  "unchecked"
-                                ]
-                              }
-                            ],
-                            "key": "color-theme-picker",
-                            "name": "Color theme",
-                            "role": "radio-group",
-                            "setSize": 2
-                          },
-                          {
-                            "bounds": [
-                              286.0,
-                              398.0,
-                              388.0,
-                              24.0
-                            ],
-                            "name": "The window updates immediately. Both choices are remembered in Settings.",
-                            "role": "label"
-                          },
-                          {
-                            "bounds": [
-                              286.0,
-                              430.0,
-                              388.0,
-                              89.0
-                            ],
-                            "children": [
-                              {
-                                "bounds": [
-                                  286.0,
-                                  437.0,
-                                  388.0,
-                                  20.0
-                                ],
-                                "name": "Updates",
-                                "role": "label"
-                              },
-                              {
-                                "bounds": [
-                                  286.0,
-                                  463.0,
-                                  388.0,
-                                  12.0
+                                  903.0
                                 ],
                                 "children": [
                                   {
-                                    "bounds": [
-                                      286.0,
-                                      463.0,
-                                      313.5,
-                                      12.0
+                                    "actions": [
+                                      "scroll-into-view"
                                     ],
-                                    "name": "todoist Native 0.1.0",
+                                    "bounds": [
+                                      256.0,
+                                      118.0,
+                                      448.0,
+                                      20.0
+                                    ],
+                                    "name": "Appearance",
                                     "role": "label"
                                   },
                                   {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
                                     "bounds": [
-                                      607.5,
-                                      463.0,
-                                      66.5,
+                                      256.0,
+                                      146.0,
+                                      448.0,
                                       12.0
                                     ],
-                                    "name": "linux-x86_64",
+                                    "name": "System follows your desktop's light or dark setting.",
                                     "role": "label"
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      256.0,
+                                      166.0,
+                                      448.0,
+                                      28.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "actions": [
+                                          "click",
+                                          "focus",
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          256.0,
+                                          166.0,
+                                          149.3,
+                                          28.0
+                                        ],
+                                        "key": "segment0",
+                                        "name": "System",
+                                        "position": 1,
+                                        "role": "radio-button",
+                                        "states": [
+                                          "checked"
+                                        ]
+                                      },
+                                      {
+                                        "actions": [
+                                          "click",
+                                          "focus",
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          405.3,
+                                          166.0,
+                                          149.3,
+                                          28.0
+                                        ],
+                                        "key": "segment1",
+                                        "name": "Light",
+                                        "position": 2,
+                                        "role": "radio-button",
+                                        "states": [
+                                          "unchecked"
+                                        ]
+                                      },
+                                      {
+                                        "actions": [
+                                          "click",
+                                          "focus",
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          554.7,
+                                          166.0,
+                                          149.3,
+                                          28.0
+                                        ],
+                                        "key": "segment2",
+                                        "name": "Dark",
+                                        "position": 3,
+                                        "role": "radio-button",
+                                        "states": [
+                                          "unchecked"
+                                        ]
+                                      }
+                                    ],
+                                    "key": "appearance-picker",
+                                    "name": "Appearance",
+                                    "role": "radio-group",
+                                    "setSize": 3
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      256.0,
+                                      211.0,
+                                      448.0,
+                                      20.0
+                                    ],
+                                    "name": "Color theme",
+                                    "role": "label"
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      256.0,
+                                      239.0,
+                                      448.0,
+                                      12.0
+                                    ],
+                                    "name": "Each theme has light and dark variants; Appearance chooses which one.",
+                                    "role": "label"
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      256.0,
+                                      259.0,
+                                      448.0,
+                                      28.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "actions": [
+                                          "click",
+                                          "focus",
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          256.0,
+                                          259.0,
+                                          224.0,
+                                          28.0
+                                        ],
+                                        "key": "segment0",
+                                        "name": "Default",
+                                        "position": 1,
+                                        "role": "radio-button",
+                                        "states": [
+                                          "checked"
+                                        ]
+                                      },
+                                      {
+                                        "actions": [
+                                          "click",
+                                          "focus",
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          480.0,
+                                          259.0,
+                                          224.0,
+                                          28.0
+                                        ],
+                                        "key": "segment1",
+                                        "name": "Tokyo Night",
+                                        "position": 2,
+                                        "role": "radio-button",
+                                        "states": [
+                                          "unchecked"
+                                        ]
+                                      }
+                                    ],
+                                    "key": "color-theme-picker",
+                                    "name": "Color theme",
+                                    "role": "radio-group",
+                                    "setSize": 2
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      256.0,
+                                      295.0,
+                                      448.0,
+                                      12.0
+                                    ],
+                                    "name": "The window updates immediately. Both choices are remembered in Settings.",
+                                    "role": "label"
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      256.0,
+                                      315.0,
+                                      448.0,
+                                      89.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          256.0,
+                                          322.0,
+                                          448.0,
+                                          20.0
+                                        ],
+                                        "name": "Updates",
+                                        "role": "label"
+                                      },
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          256.0,
+                                          348.0,
+                                          448.0,
+                                          12.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              348.0,
+                                              373.5,
+                                              12.0
+                                            ],
+                                            "name": "todoist Native 0.1.0",
+                                            "role": "label"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              637.5,
+                                              348.0,
+                                              66.5,
+                                              12.0
+                                            ],
+                                            "name": "linux-x86_64",
+                                            "role": "label"
+                                          }
+                                        ],
+                                        "key": "settings-version",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          256.0,
+                                          366.0,
+                                          448.0,
+                                          12.0
+                                        ],
+                                        "key": "update-status",
+                                        "name": "Updates are not configured in this build.",
+                                        "role": "label"
+                                      },
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          256.0,
+                                          384.0,
+                                          448.0,
+                                          20.0
+                                        ],
+                                        "key": "check-for-updates",
+                                        "name": "Check for updates",
+                                        "role": "button",
+                                        "states": [
+                                          "disabled"
+                                        ]
+                                      }
+                                    ],
+                                    "key": "settings-updates",
+                                    "role": "group"
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      256.0,
+                                      421.0,
+                                      448.0,
+                                      20.0
+                                    ],
+                                    "name": "Keyboard shortcuts",
+                                    "role": "label"
+                                  },
+                                  {
+                                    "actions": [
+                                      "scroll-into-view"
+                                    ],
+                                    "bounds": [
+                                      256.0,
+                                      449.0,
+                                      448.0,
+                                      556.0
+                                    ],
+                                    "children": [
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          256.0,
+                                          449.0,
+                                          448.0,
+                                          24.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              455.0,
+                                              391.5,
+                                              12.0
+                                            ],
+                                            "name": "Action",
+                                            "role": "label"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              659.5,
+                                              455.0,
+                                              44.5,
+                                              12.0
+                                            ],
+                                            "name": "Shortcut",
+                                            "role": "label"
+                                          }
+                                        ],
+                                        "key": "hotkeys-header",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          256.0,
+                                          483.0,
+                                          448.0,
+                                          210.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              483.0,
+                                              448.0,
+                                              18.0
+                                            ],
+                                            "name": "General",
+                                            "role": "label"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              505.0,
+                                              448.0,
+                                              28.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  256.0,
+                                                  509.0,
+                                                  402.5,
+                                                  20.0
+                                                ],
+                                                "name": "Open command palette",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  670.5,
+                                                  513.0,
+                                                  33.5,
+                                                  12.0
+                                                ],
+                                                "name": "Ctrl+K",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "hotkey-open-command-palette",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              537.0,
+                                              448.0,
+                                              28.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  256.0,
+                                                  541.0,
+                                                  405.5,
+                                                  20.0
+                                                ],
+                                                "name": "Habits",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  673.5,
+                                                  545.0,
+                                                  30.5,
+                                                  12.0
+                                                ],
+                                                "name": "Ctrl+1",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "hotkey-habits",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              569.0,
+                                              448.0,
+                                              28.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  256.0,
+                                                  573.0,
+                                                  403.5,
+                                                  20.0
+                                                ],
+                                                "name": "Todos",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  671.5,
+                                                  577.0,
+                                                  32.5,
+                                                  12.0
+                                                ],
+                                                "name": "Ctrl+2",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "hotkey-todos",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              601.0,
+                                              448.0,
+                                              28.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  256.0,
+                                                  605.0,
+                                                  403.0,
+                                                  20.0
+                                                ],
+                                                "name": "Done",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  671.0,
+                                                  609.0,
+                                                  33.0,
+                                                  12.0
+                                                ],
+                                                "name": "Ctrl+3",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "hotkey-done",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              633.0,
+                                              448.0,
+                                              28.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  256.0,
+                                                  637.0,
+                                                  401.5,
+                                                  20.0
+                                                ],
+                                                "name": "New habit or todo",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  669.5,
+                                                  641.0,
+                                                  34.5,
+                                                  12.0
+                                                ],
+                                                "name": "Ctrl+N",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "hotkey-new-habit-or-todo",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              665.0,
+                                              448.0,
+                                              28.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  256.0,
+                                                  669.0,
+                                                  406.5,
+                                                  20.0
+                                                ],
+                                                "name": "Settings",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  674.5,
+                                                  673.0,
+                                                  29.5,
+                                                  12.0
+                                                ],
+                                                "name": "Ctrl+,",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "hotkey-settings",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "hotkeys-section-0",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          256.0,
+                                          703.0,
+                                          448.0,
+                                          178.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              703.0,
+                                              448.0,
+                                              18.0
+                                            ],
+                                            "name": "Palette",
+                                            "role": "label"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              725.0,
+                                              448.0,
+                                              28.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  256.0,
+                                                  729.0,
+                                                  407.5,
+                                                  20.0
+                                                ],
+                                                "name": "Move selection",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  675.5,
+                                                  733.0,
+                                                  28.5,
+                                                  12.0
+                                                ],
+                                                "name": "↑ / ↓",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "hotkey-move-selection",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              757.0,
+                                              448.0,
+                                              28.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  256.0,
+                                                  761.0,
+                                                  328.0,
+                                                  20.0
+                                                ],
+                                                "name": "Move by page",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  596.0,
+                                                  765.0,
+                                                  108.0,
+                                                  12.0
+                                                ],
+                                                "name": "PageUp / PageDown",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "hotkey-move-by-page",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              789.0,
+                                              448.0,
+                                              28.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  256.0,
+                                                  793.0,
+                                                  375.0,
+                                                  20.0
+                                                ],
+                                                "name": "First / last result",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  643.0,
+                                                  797.0,
+                                                  61.0,
+                                                  12.0
+                                                ],
+                                                "name": "Home / End",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "hotkey-first-/-last-result",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              821.0,
+                                              448.0,
+                                              28.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  256.0,
+                                                  825.0,
+                                                  408.5,
+                                                  20.0
+                                                ],
+                                                "name": "Run or jump",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  676.5,
+                                                  829.0,
+                                                  27.5,
+                                                  12.0
+                                                ],
+                                                "name": "Enter",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "hotkey-run-or-jump",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              853.0,
+                                              448.0,
+                                              28.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  256.0,
+                                                  857.0,
+                                                  417.0,
+                                                  20.0
+                                                ],
+                                                "name": "Close",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  685.0,
+                                                  861.0,
+                                                  19.0,
+                                                  12.0
+                                                ],
+                                                "name": "Esc",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "hotkey-close",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "hotkeys-section-1",
+                                        "role": "group"
+                                      },
+                                      {
+                                        "actions": [
+                                          "scroll-into-view"
+                                        ],
+                                        "bounds": [
+                                          256.0,
+                                          891.0,
+                                          448.0,
+                                          114.0
+                                        ],
+                                        "children": [
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              891.0,
+                                              448.0,
+                                              18.0
+                                            ],
+                                            "name": "Bulk add",
+                                            "role": "label"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              913.0,
+                                              448.0,
+                                              28.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  256.0,
+                                                  917.0,
+                                                  408.5,
+                                                  20.0
+                                                ],
+                                                "name": "New line",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  676.5,
+                                                  921.0,
+                                                  27.5,
+                                                  12.0
+                                                ],
+                                                "name": "Enter",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "hotkey-new-line",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              945.0,
+                                              448.0,
+                                              28.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  256.0,
+                                                  949.0,
+                                                  382.5,
+                                                  20.0
+                                                ],
+                                                "name": "Save and stay",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  650.5,
+                                                  953.0,
+                                                  53.5,
+                                                  12.0
+                                                ],
+                                                "name": "Ctrl+Enter",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "hotkey-save-and-stay",
+                                            "role": "group"
+                                          },
+                                          {
+                                            "actions": [
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              256.0,
+                                              977.0,
+                                              448.0,
+                                              28.0
+                                            ],
+                                            "children": [
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  256.0,
+                                                  981.0,
+                                                  352.0,
+                                                  20.0
+                                                ],
+                                                "name": "Save and follow",
+                                                "role": "label"
+                                              },
+                                              {
+                                                "actions": [
+                                                  "scroll-into-view"
+                                                ],
+                                                "bounds": [
+                                                  620.0,
+                                                  985.0,
+                                                  84.0,
+                                                  12.0
+                                                ],
+                                                "name": "Ctrl+Shift+Enter",
+                                                "role": "label"
+                                              }
+                                            ],
+                                            "key": "hotkey-save-and-follow",
+                                            "role": "group"
+                                          }
+                                        ],
+                                        "key": "hotkeys-section-2",
+                                        "role": "group"
+                                      }
+                                    ],
+                                    "key": "hotkeys-table",
+                                    "role": "group"
                                   }
                                 ],
-                                "key": "settings-version",
+                                "key": "settings-content",
                                 "role": "group"
-                              },
-                              {
-                                "bounds": [
-                                  286.0,
-                                  481.0,
-                                  388.0,
-                                  12.0
-                                ],
-                                "key": "update-status",
-                                "name": "Updates are not configured in this build.",
-                                "role": "label"
-                              },
-                              {
-                                "bounds": [
-                                  286.0,
-                                  499.0,
-                                  388.0,
-                                  20.0
-                                ],
-                                "key": "check-for-updates",
-                                "name": "Check for updates",
-                                "role": "button",
-                                "states": [
-                                  "disabled"
-                                ]
                               }
                             ],
-                            "key": "settings-updates",
-                            "role": "group"
+                            "key": "settings-scroll",
+                            "role": "scroll-view",
+                            "scroll": [
+                              0.0,
+                              0.0,
+                              383.0
+                            ],
+                            "states": [
+                              "clips"
+                            ]
                           }
                         ],
-                        "key": "settings-body",
+                        "key": "settings-scroll-scroll-area",
                         "role": "group"
                       }
                     ],
@@ -358,7 +1172,7 @@
                     "role": "group"
                   }
                 ],
-                "description": "Appearance, theme and updates",
+                "description": "Appearance, theme, shortcuts and updates",
                 "key": "settings-dialog",
                 "name": "Settings",
                 "role": "dialog",
@@ -10057,10 +10871,10 @@
       "opacity": 1.0,
       "path": "app-root/settings-layer/settings-dialog",
       "rect": [
-        270.0,
-        145.0,
-        420.0,
-        390.0
+        240.0,
+        42.0,
+        480.0,
+        596.0
       ],
       "role": "dialog",
       "scale": 1.0
@@ -10077,9 +10891,9 @@
       "opacity": 1.0,
       "path": "app-root/settings-layer/settings-dialog/header",
       "rect": [
-        270.0,
-        145.0,
-        420.0,
+        240.0,
+        42.0,
+        480.0,
         76.0
       ],
       "role": "group",
@@ -10096,9 +10910,9 @@
       "opacity": 1.0,
       "path": "app-root/settings-layer/settings-dialog/header/#0",
       "rect": [
-        286.0,
-        161.0,
-        370.0,
+        256.0,
+        58.0,
+        430.0,
         44.0
       ],
       "role": "group",
@@ -10116,9 +10930,9 @@
       "opacity": 1.0,
       "path": "app-root/settings-layer/settings-dialog/header/#0/#0",
       "rect": [
-        286.0,
-        161.0,
-        370.0,
+        256.0,
+        58.0,
+        430.0,
         20.0
       ],
       "role": "text",
@@ -10137,14 +10951,14 @@
       "opacity": 1.0,
       "path": "app-root/settings-layer/settings-dialog/header/#0/#1",
       "rect": [
-        286.0,
-        185.0,
-        370.0,
+        256.0,
+        82.0,
+        430.0,
         20.0
       ],
       "role": "text",
       "scale": 1.0,
-      "text": "Appearance, theme and updates"
+      "text": "Appearance, theme, shortcuts and updates"
     },
     {
       "blur": 0.0,
@@ -10159,8 +10973,8 @@
       "opacity": 1.0,
       "path": "app-root/settings-layer/settings-dialog/header/close",
       "rect": [
-        656.0,
-        159.0,
+        686.0,
+        56.0,
         20.0,
         20.0
       ],
@@ -10180,8 +10994,8 @@
       "opacity": 1.0,
       "path": "app-root/settings-layer/settings-dialog/header/close/icon",
       "rect": [
-        658.0,
-        161.0,
+        688.0,
+        58.0,
         16.0,
         16.0
       ],
@@ -10200,10 +11014,10 @@
       "opacity": 1.0,
       "path": "app-root/settings-layer/settings-dialog/body",
       "rect": [
-        270.0,
-        221.0,
-        420.0,
-        314.0
+        240.0,
+        118.0,
+        480.0,
+        520.0
       ],
       "role": "group",
       "scale": 1.0
@@ -10215,15 +11029,55 @@
       "focusable": false,
       "focused": false,
       "inert": false,
-      "key": "settings-body",
+      "key": "settings-scroll-scroll-area",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area",
       "rect": [
-        270.0,
-        221.0,
-        420.0,
-        314.0
+        240.0,
+        118.0,
+        480.0,
+        520.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "settings-scroll",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll",
+      "rect": [
+        240.0,
+        118.0,
+        480.0,
+        520.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "settings-content",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content",
+      "rect": [
+        240.0,
+        118.0,
+        480.0,
+        903.0
       ],
       "role": "group",
       "scale": 1.0
@@ -10238,11 +11092,11 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/#0",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/#0",
       "rect": [
-        286.0,
-        221.0,
-        388.0,
+        256.0,
+        118.0,
+        448.0,
         20.0
       ],
       "role": "text",
@@ -10259,11 +11113,11 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/#1",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/#1",
       "rect": [
-        286.0,
-        249.0,
-        388.0,
+        256.0,
+        146.0,
+        448.0,
         12.0
       ],
       "role": "text",
@@ -10281,11 +11135,11 @@
       "label": "Appearance",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/appearance-picker",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/appearance-picker",
       "rect": [
-        286.0,
-        269.0,
-        388.0,
+        256.0,
+        166.0,
+        448.0,
         28.0
       ],
       "role": "radiogroup",
@@ -10303,11 +11157,11 @@
       "label": "System",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/appearance-picker/segment0",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/appearance-picker/segment0",
       "rect": [
-        286.0,
-        269.0,
-        129.34,
+        256.0,
+        166.0,
+        149.34,
         28.0
       ],
       "role": "radio",
@@ -10324,10 +11178,10 @@
       "key": "label",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/appearance-picker/segment0/label",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/appearance-picker/segment0/label",
       "rect": [
-        327.66,
-        276.5,
+        307.66,
+        173.5,
         46.0,
         13.0
       ],
@@ -10346,11 +11200,11 @@
       "label": "Light",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/appearance-picker/segment1",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/appearance-picker/segment1",
       "rect": [
-        415.34,
-        269.0,
-        129.34,
+        405.34,
+        166.0,
+        149.34,
         28.0
       ],
       "role": "radio",
@@ -10367,10 +11221,10 @@
       "key": "label",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/appearance-picker/segment1/label",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/appearance-picker/segment1/label",
       "rect": [
         464.75,
-        276.5,
+        173.5,
         30.5,
         13.0
       ],
@@ -10389,11 +11243,11 @@
       "label": "Dark",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/appearance-picker/segment2",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/appearance-picker/segment2",
       "rect": [
-        544.66,
-        269.0,
-        129.34,
+        554.66,
+        166.0,
+        149.34,
         28.0
       ],
       "role": "radio",
@@ -10410,10 +11264,10 @@
       "key": "label",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/appearance-picker/segment2/label",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/appearance-picker/segment2/label",
       "rect": [
-        594.84,
-        276.5,
+        614.84,
+        173.5,
         29.0,
         13.0
       ],
@@ -10430,11 +11284,11 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/#3",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/#3",
       "rect": [
-        286.0,
-        305.0,
-        388.0,
+        256.0,
+        202.0,
+        448.0,
         1.0
       ],
       "role": "separator",
@@ -10450,11 +11304,11 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/#4",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/#4",
       "rect": [
-        286.0,
-        314.0,
-        388.0,
+        256.0,
+        211.0,
+        448.0,
         20.0
       ],
       "role": "text",
@@ -10471,11 +11325,11 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/#5",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/#5",
       "rect": [
-        286.0,
-        342.0,
-        388.0,
+        256.0,
+        239.0,
+        448.0,
         12.0
       ],
       "role": "text",
@@ -10493,11 +11347,11 @@
       "label": "Color theme",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/color-theme-picker",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/color-theme-picker",
       "rect": [
-        286.0,
-        362.0,
-        388.0,
+        256.0,
+        259.0,
+        448.0,
         28.0
       ],
       "role": "radiogroup",
@@ -10515,11 +11369,11 @@
       "label": "Default",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/color-theme-picker/segment0",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/color-theme-picker/segment0",
       "rect": [
-        286.0,
-        362.0,
-        194.0,
+        256.0,
+        259.0,
+        224.0,
         28.0
       ],
       "role": "radio",
@@ -10536,10 +11390,10 @@
       "key": "label",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/color-theme-picker/segment0/label",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/color-theme-picker/segment0/label",
       "rect": [
-        360.75,
-        369.5,
+        345.75,
+        266.5,
         44.5,
         13.0
       ],
@@ -10558,11 +11412,11 @@
       "label": "Tokyo Night",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/color-theme-picker/segment1",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/color-theme-picker/segment1",
       "rect": [
         480.0,
-        362.0,
-        194.0,
+        259.0,
+        224.0,
         28.0
       ],
       "role": "radio",
@@ -10579,10 +11433,10 @@
       "key": "label",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/color-theme-picker/segment1/label",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/color-theme-picker/segment1/label",
       "rect": [
-        540.0,
-        369.5,
+        555.0,
+        266.5,
         74.0,
         13.0
       ],
@@ -10600,12 +11454,12 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/#7",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/#7",
       "rect": [
-        286.0,
-        398.0,
-        388.0,
-        24.0
+        256.0,
+        295.0,
+        448.0,
+        12.0
       ],
       "role": "text",
       "scale": 1.0,
@@ -10621,11 +11475,11 @@
       "key": "settings-updates",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/settings-updates",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/settings-updates",
       "rect": [
-        286.0,
-        430.0,
-        388.0,
+        256.0,
+        315.0,
+        448.0,
         89.0
       ],
       "role": "group",
@@ -10640,11 +11494,11 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/settings-updates/#0",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/settings-updates/#0",
       "rect": [
-        286.0,
-        430.0,
-        388.0,
+        256.0,
+        315.0,
+        448.0,
         1.0
       ],
       "role": "separator",
@@ -10660,11 +11514,11 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/settings-updates/#1",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/settings-updates/#1",
       "rect": [
-        286.0,
-        437.0,
-        388.0,
+        256.0,
+        322.0,
+        448.0,
         20.0
       ],
       "role": "text",
@@ -10681,11 +11535,11 @@
       "key": "settings-version",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/settings-updates/settings-version",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/settings-updates/settings-version",
       "rect": [
-        286.0,
-        463.0,
-        388.0,
+        256.0,
+        348.0,
+        448.0,
         12.0
       ],
       "role": "group",
@@ -10701,11 +11555,11 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/settings-updates/settings-version/#0",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/settings-updates/settings-version/#0",
       "rect": [
-        286.0,
-        463.0,
-        313.5,
+        256.0,
+        348.0,
+        373.5,
         12.0
       ],
       "role": "text",
@@ -10722,10 +11576,10 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/settings-updates/settings-version/#1",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/settings-updates/settings-version/#1",
       "rect": [
-        607.5,
-        463.0,
+        637.5,
+        348.0,
         66.5,
         12.0
       ],
@@ -10744,11 +11598,11 @@
       "key": "update-status",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/settings-updates/update-status",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/settings-updates/update-status",
       "rect": [
-        286.0,
-        481.0,
-        388.0,
+        256.0,
+        366.0,
+        448.0,
         12.0
       ],
       "role": "text",
@@ -10766,11 +11620,11 @@
       "label": "Check for updates",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/settings-updates/check-for-updates",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/settings-updates/check-for-updates",
       "rect": [
-        286.0,
-        499.0,
-        388.0,
+        256.0,
+        384.0,
+        448.0,
         20.0
       ],
       "role": "button",
@@ -10787,16 +11641,1207 @@
       "key": "label",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/settings-updates/check-for-updates/label",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/settings-updates/check-for-updates/label",
       "rect": [
         431.5,
-        503.0,
+        388.0,
         97.0,
         12.0
       ],
       "role": "text",
       "scale": 1.0,
       "text": "Check for updates"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#ffffff0d",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/#9",
+      "rect": [
+        256.0,
+        412.0,
+        448.0,
+        1.0
+      ],
+      "role": "separator",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/#10",
+      "rect": [
+        256.0,
+        421.0,
+        448.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Keyboard shortcuts"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkeys-table",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table",
+      "rect": [
+        256.0,
+        449.0,
+        448.0,
+        556.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkeys-header",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-header",
+      "rect": [
+        256.0,
+        449.0,
+        448.0,
+        24.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aacc",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-header/#0",
+      "rect": [
+        256.0,
+        455.0,
+        391.5,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Action"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aacc",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-header/#1",
+      "rect": [
+        659.5,
+        455.0,
+        44.5,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Shortcut"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkeys-section-0",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0",
+      "rect": [
+        256.0,
+        483.0,
+        448.0,
+        210.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aacc",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/#0",
+      "rect": [
+        256.0,
+        483.0,
+        448.0,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "General"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkey-open-command-palette",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-open-command-palette",
+      "rect": [
+        256.0,
+        505.0,
+        448.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-open-command-palette/#0",
+      "rect": [
+        256.0,
+        509.0,
+        402.5,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Open command palette"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-open-command-palette/#1",
+      "rect": [
+        670.5,
+        513.0,
+        33.5,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Ctrl+K"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkey-habits",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-habits",
+      "rect": [
+        256.0,
+        537.0,
+        448.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-habits/#0",
+      "rect": [
+        256.0,
+        541.0,
+        405.5,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Habits"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-habits/#1",
+      "rect": [
+        673.5,
+        545.0,
+        30.5,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Ctrl+1"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkey-todos",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-todos",
+      "rect": [
+        256.0,
+        569.0,
+        448.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-todos/#0",
+      "rect": [
+        256.0,
+        573.0,
+        403.5,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Todos"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-todos/#1",
+      "rect": [
+        671.5,
+        577.0,
+        32.5,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Ctrl+2"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkey-done",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-done",
+      "rect": [
+        256.0,
+        601.0,
+        448.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-done/#0",
+      "rect": [
+        256.0,
+        605.0,
+        403.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Done"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-done/#1",
+      "rect": [
+        671.0,
+        609.0,
+        33.0,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Ctrl+3"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkey-new-habit-or-todo",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-new-habit-or-todo",
+      "rect": [
+        256.0,
+        633.0,
+        448.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-new-habit-or-todo/#0",
+      "rect": [
+        256.0,
+        637.0,
+        401.5,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "New habit or todo"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-new-habit-or-todo/#1",
+      "rect": [
+        669.5,
+        641.0,
+        34.5,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Ctrl+N"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkey-settings",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-settings",
+      "rect": [
+        256.0,
+        665.0,
+        448.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-settings/#0",
+      "rect": [
+        256.0,
+        669.0,
+        406.5,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Settings"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-0/hotkey-settings/#1",
+      "rect": [
+        674.5,
+        673.0,
+        29.5,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Ctrl+,"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkeys-section-1",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1",
+      "rect": [
+        256.0,
+        703.0,
+        448.0,
+        178.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aacc",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/#0",
+      "rect": [
+        256.0,
+        703.0,
+        448.0,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Palette"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkey-move-selection",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-move-selection",
+      "rect": [
+        256.0,
+        725.0,
+        448.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-move-selection/#0",
+      "rect": [
+        256.0,
+        729.0,
+        407.5,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Move selection"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-move-selection/#1",
+      "rect": [
+        675.5,
+        733.0,
+        28.5,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "↑ / ↓"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkey-move-by-page",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-move-by-page",
+      "rect": [
+        256.0,
+        757.0,
+        448.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-move-by-page/#0",
+      "rect": [
+        256.0,
+        761.0,
+        328.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Move by page"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-move-by-page/#1",
+      "rect": [
+        596.0,
+        765.0,
+        108.0,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "PageUp / PageDown"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkey-first-/-last-result",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-first-/-last-result",
+      "rect": [
+        256.0,
+        789.0,
+        448.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-first-/-last-result/#0",
+      "rect": [
+        256.0,
+        793.0,
+        375.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "First / last result"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-first-/-last-result/#1",
+      "rect": [
+        643.0,
+        797.0,
+        61.0,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Home / End"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkey-run-or-jump",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-run-or-jump",
+      "rect": [
+        256.0,
+        821.0,
+        448.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-run-or-jump/#0",
+      "rect": [
+        256.0,
+        825.0,
+        408.5,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Run or jump"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-run-or-jump/#1",
+      "rect": [
+        676.5,
+        829.0,
+        27.5,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Enter"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkey-close",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-close",
+      "rect": [
+        256.0,
+        853.0,
+        448.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-close/#0",
+      "rect": [
+        256.0,
+        857.0,
+        417.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Close"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-1/hotkey-close/#1",
+      "rect": [
+        685.0,
+        861.0,
+        19.0,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Esc"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkeys-section-2",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2",
+      "rect": [
+        256.0,
+        891.0,
+        448.0,
+        114.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aacc",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/#0",
+      "rect": [
+        256.0,
+        891.0,
+        448.0,
+        18.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Bulk add"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkey-new-line",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-new-line",
+      "rect": [
+        256.0,
+        913.0,
+        448.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-new-line/#0",
+      "rect": [
+        256.0,
+        917.0,
+        408.5,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "New line"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-new-line/#1",
+      "rect": [
+        676.5,
+        921.0,
+        27.5,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Enter"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkey-save-and-stay",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-save-and-stay",
+      "rect": [
+        256.0,
+        945.0,
+        448.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-save-and-stay/#0",
+      "rect": [
+        256.0,
+        949.0,
+        382.5,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Save and stay"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-save-and-stay/#1",
+      "rect": [
+        650.5,
+        953.0,
+        53.5,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Ctrl+Enter"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "hotkey-save-and-follow",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-save-and-follow",
+      "rect": [
+        256.0,
+        977.0,
+        448.0,
+        28.0
+      ],
+      "role": "group",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-save-and-follow/#0",
+      "rect": [
+        256.0,
+        981.0,
+        352.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Save and follow"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/settings-scroll/settings-content/hotkeys-table/hotkeys-section-2/hotkey-save-and-follow/#1",
+      "rect": [
+        620.0,
+        985.0,
+        84.0,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Ctrl+Shift+Enter"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "scroll-bar",
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/scroll-bar",
+      "rect": [
+        706.0,
+        120.0,
+        14.0,
+        516.0
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "target": [
+        240.0,
+        118.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "thumb-slot",
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/scroll-bar/thumb-slot",
+      "rect": [
+        708.0,
+        120.0,
+        10.0,
+        297.14
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "target": [
+        240.0,
+        118.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "blur": 0.0,
+      "fill": "#ffffff0d",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "thumb",
+      "loopPhase": null,
+      "opacity": 0.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-scroll-scroll-area/scroll-bar/thumb-slot/thumb",
+      "rect": [
+        712.0,
+        120.0,
+        6.0,
+        297.14
+      ],
+      "role": "group",
+      "scale": 1.0,
+      "target": [
+        240.0,
+        118.0,
+        0.0,
+        0.0
+      ]
     }
   ],
   "reduced_motion": false,

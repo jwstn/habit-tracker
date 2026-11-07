@@ -1,7 +1,7 @@
-//! The Settings dialog: separate appearance and colour-theme pickers.
+//! The Settings dialog: appearance, colour theme, updates and keyboard shortcuts.
 
 use rune::tok::motion;
-use rune::{El, Tx, col, text};
+use rune::{El, ScrollSpec, Tx, col, text};
 use rune_kit::{Dialog, Divider, Kit, SegmentedControl};
 
 use crate::app::{AppState, Msg, update};
@@ -35,8 +35,8 @@ fn settings_body(s: &AppState, k: &Kit) -> El {
         .build(k)
         .key("color-theme-picker");
 
-    col()
-        .key("settings-body")
+    let content = col()
+        .key("settings-content")
         .w_full()
         .px(16.0)
         .pb(16.0)
@@ -69,14 +69,33 @@ fn settings_body(s: &AppState, k: &Kit) -> El {
                 .wrap(),
         )
         .child(super::update::settings_section(s, k))
+        .child(Divider::horizontal().build(k))
+        .child(
+            text("Keyboard shortcuts")
+                .font(k.ty.ui_medium)
+                .color(k.c.text_base),
+        )
+        .child(super::hotkeys::table(k));
+
+    k.scroll_bar(
+        col()
+            .key("settings-scroll")
+            .w_full()
+            .h(520.0)
+            .min_h(0.0)
+            .scroll(ScrollSpec {
+                stick_bottom: false,
+            })
+            .child(content),
+    )
 }
 
 /// Appends the modal overlay to `layer` when Settings is open.
 pub fn dialog(s: &AppState, k: &Kit, layer: &mut Vec<El>) {
     Dialog::new("settings", "Settings")
-        .description("Appearance, theme and updates")
+        .description("Appearance, theme, shortcuts and updates")
         .open(s.settings_open)
-        .width(420.0)
+        .width(480.0)
         .fit()
         .on_close(|s: &mut AppState| update(s, Msg::CloseSettings))
         .child(settings_body(s, k))

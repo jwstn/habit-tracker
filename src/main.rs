@@ -253,6 +253,11 @@ fn scene_palette_search(s: &mut AppState) {
     s.palette.query.text = "rea".into();
 }
 
+fn scene_hotkeys(s: &mut AppState) {
+    populate(s);
+    s.hotkeys_open = true;
+}
+
 fn sample_release() -> Release {
     Release {
         version: "0.2.0".parse().expect("a valid snapshot version"),
@@ -311,6 +316,7 @@ const SCENES: &[Scene] = &[
     ("palette", scene_palette),
     ("palette-bulk", scene_palette_bulk),
     ("palette-search", scene_palette_search),
+    ("hotkeys", scene_hotkeys),
     ("update-available", scene_update_available),
     ("update-downloading", scene_update_downloading),
     ("update-settings", scene_update_settings),
@@ -902,5 +908,47 @@ mod tests {
 
         assert_eq!(rt.state.settings.appearance, Appearance::Dark);
         assert!(!rt.state.palette.open);
+    }
+
+    #[test]
+    fn settings_and_palette_show_the_hotkeys_table() {
+        let mut rt = runtime(base());
+        click(&mut rt, "nav-settings");
+        settle(&mut rt);
+        let tree = rt.accessibility_json();
+        assert!(find_key(&tree, "hotkeys-table").is_some());
+        assert!(find_text(&tree, "Open command palette").is_some());
+
+        rt.key(KeyEvent {
+            key: Key::Escape,
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+        assert!(!rt.state.settings_open);
+
+        rt.key(KeyEvent {
+            key: Key::Command('k'),
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+        type_into(&mut rt, "palette-input", "keyboard");
+        settle(&mut rt);
+        rt.key(KeyEvent {
+            key: Key::Enter,
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+
+        assert!(rt.state.hotkeys_open);
+        let tree = rt.accessibility_json();
+        assert!(find_key(&tree, "hotkeys-dialog").is_some());
+        assert!(find_key(&tree, "hotkeys-table").is_some());
+
+        rt.key(KeyEvent {
+            key: Key::Escape,
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+        assert!(!rt.state.hotkeys_open);
     }
 }

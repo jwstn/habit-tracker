@@ -85,6 +85,8 @@ pub struct AppState {
     pub storage_error: Option<String>,
     /// The Cmd/Ctrl+K command palette.
     pub palette: PaletteState,
+    /// The keyboard shortcuts dialog.
+    pub hotkeys_open: bool,
     /// A key the next poll should scroll into view after a follow action.
     pub pending_reveal: Option<String>,
     /// Epoch milliseconds of the next local midnight the poll is waiting for.
@@ -124,6 +126,7 @@ pub enum Msg {
     PaletteChoose(usize),
     PaletteRun,
     PaletteBulkNewline,
+    CloseHotkeys,
     SubmitBulk { follow: bool },
     Update(UpdateMsg),
 }
@@ -165,6 +168,7 @@ pub fn init(store: Store, today: Date, clock: Clock) -> AppState {
         error,
         storage_error: None,
         palette: PaletteState::default(),
+        hotkeys_open: false,
         pending_reveal: None,
         next_midnight_ms: None,
         update: UpdateState::initial(),
@@ -487,9 +491,11 @@ pub fn update(state: &mut AppState, msg: Msg) {
 
         Msg::OpenSettings => {
             state.palette.close();
+            state.hotkeys_open = false;
             state.settings_open = true;
         }
         Msg::CloseSettings => state.settings_open = false,
+        Msg::CloseHotkeys => state.hotkeys_open = false,
         Msg::TodayChanged(today) => state.today = today,
         Msg::ArmMidnight(next) => state.next_midnight_ms = next,
 
@@ -499,12 +505,14 @@ pub fn update(state: &mut AppState, msg: Msg) {
                 state.palette.close();
             } else {
                 state.settings_open = false;
+                state.hotkeys_open = false;
                 state.palette.open_commands();
                 reveal_palette_selection(state);
             }
         }
         Msg::BulkAddForRoute => {
             state.settings_open = false;
+            state.hotkeys_open = false;
             let mode = match state.route {
                 Route::Habits => PaletteMode::BulkHabits,
                 Route::Todos | Route::Done => PaletteMode::BulkTodos,
@@ -587,6 +595,11 @@ fn run_palette_action(state: &mut AppState, action: PaletteAction) {
         PaletteAction::CheckUpdates => {
             state.palette.close();
             state.check_for_updates(true);
+        }
+        PaletteAction::OpenHotkeys => {
+            state.palette.close();
+            state.settings_open = false;
+            state.hotkeys_open = true;
         }
         PaletteAction::Search(mode) => {
             state.palette.enter_search(mode);
@@ -1311,6 +1324,21 @@ mod tests {
                 .as_deref()
                 .is_some_and(|error| error.contains("100 lines"))
         );
+    }
+
+    #[test]
+    fn palette_opens_the_keyboard_shortcuts_dialog() {
+        let mut state = base();
+        update(&mut state, Msg::TogglePalette);
+        state.palette.query.text = "keyboard".into();
+        update(&mut state, Msg::PaletteQueryChanged);
+        update(&mut state, Msg::PaletteRun);
+
+        assert!(state.hotkeys_open);
+        assert!(!state.palette.open);
+
+        update(&mut state, Msg::CloseHotkeys);
+        assert!(!state.hotkeys_open);
     }
 
     #[test]

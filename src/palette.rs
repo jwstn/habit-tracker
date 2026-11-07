@@ -5,24 +5,7 @@ use rune::TextEdit;
 use crate::app::{AppState, Route};
 use crate::date;
 use crate::domain::{Appearance, ColorTheme, active_todos, completed_todos};
-
-#[cfg(target_os = "macos")]
-mod shortcuts {
-    pub const ONE: &str = "⌘1";
-    pub const TWO: &str = "⌘2";
-    pub const THREE: &str = "⌘3";
-    pub const NEW: &str = "⌘N";
-    pub const SETTINGS: &str = "⌘,";
-}
-
-#[cfg(not(target_os = "macos"))]
-mod shortcuts {
-    pub const ONE: &str = "Ctrl+1";
-    pub const TWO: &str = "Ctrl+2";
-    pub const THREE: &str = "Ctrl+3";
-    pub const NEW: &str = "Ctrl+N";
-    pub const SETTINGS: &str = "Ctrl+,";
-}
+use crate::hotkeys;
 
 /// What the palette is currently showing.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
@@ -80,6 +63,7 @@ pub enum PaletteAction {
     SetAppearance(Appearance),
     SetColorTheme(ColorTheme),
     CheckUpdates,
+    OpenHotkeys,
     Search(PaletteMode),
     JumpHabit(String),
     JumpTodo(String),
@@ -180,29 +164,29 @@ pub fn items(state: &AppState) -> Vec<PaletteItem> {
 
 fn command_items(state: &AppState) -> Vec<PaletteItem> {
     let query = state.palette.query.text.trim().to_lowercase();
-    let new_habit_shortcut = (state.route == Route::Habits).then_some(shortcuts::NEW);
-    let new_todo_shortcut = (state.route != Route::Habits).then_some(shortcuts::NEW);
+    let new_habit_shortcut = (state.route == Route::Habits).then_some(hotkeys::NEW);
+    let new_todo_shortcut = (state.route != Route::Habits).then_some(hotkeys::NEW);
 
     let mut items = vec![
         command(
             "nav-habits",
             "Navigation",
             "Habits",
-            Some(shortcuts::ONE),
+            Some(hotkeys::HABITS),
             PaletteAction::Navigate(Route::Habits),
         ),
         command(
             "nav-todos",
             "Navigation",
             "Todos",
-            Some(shortcuts::TWO),
+            Some(hotkeys::TODOS),
             PaletteAction::Navigate(Route::Todos),
         ),
         command(
             "nav-done",
             "Navigation",
             "Done",
-            Some(shortcuts::THREE),
+            Some(hotkeys::DONE),
             PaletteAction::Navigate(Route::Done),
         ),
         command(
@@ -244,7 +228,7 @@ fn command_items(state: &AppState) -> Vec<PaletteItem> {
             "open-settings",
             "Settings",
             "Open Settings",
-            Some(shortcuts::SETTINGS),
+            Some(hotkeys::SETTINGS),
             PaletteAction::OpenSettings,
         ),
     ];
@@ -273,6 +257,13 @@ fn command_items(state: &AppState) -> Vec<PaletteItem> {
         "Check for updates",
         None,
         PaletteAction::CheckUpdates,
+    ));
+    items.push(command(
+        "keyboard-shortcuts",
+        "Help",
+        "Keyboard shortcuts",
+        None,
+        PaletteAction::OpenHotkeys,
     ));
 
     if query.is_empty() {
@@ -476,7 +467,7 @@ mod tests {
         }
         assert_eq!(
             groups,
-            ["Navigation", "Create", "Search", "Settings"],
+            ["Navigation", "Create", "Search", "Settings", "Help"],
             "group order is stable"
         );
     }
