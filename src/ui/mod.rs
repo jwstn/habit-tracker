@@ -6,6 +6,7 @@
 
 pub mod done;
 pub mod habits;
+pub mod palette;
 pub mod settings;
 pub mod shell;
 pub mod todos;
@@ -99,6 +100,7 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
 
     let mut layer = Vec::new();
     settings::dialog(s, &k, &mut layer);
+    palette::dialog(s, &k, &mut layer);
 
     rune_kit::root(shell, layer)
         .key("app-root")

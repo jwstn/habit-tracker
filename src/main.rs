@@ -12,6 +12,7 @@ use rune::{AppSpec, KeyEvent, Tx};
 
 use rune_native_app::app::{self, AppState, Clock, Msg, Route, update};
 use rune_native_app::domain::{Appearance, ColorTheme, Habit, Todo};
+use rune_native_app::palette::PaletteMode;
 use rune_native_app::store::Store;
 use rune_native_app::update::{Artifact, InstallKind, Release, UpdateState};
 use rune_native_app::{date, ui};
@@ -35,6 +36,11 @@ fn poll(s: &mut AppState, _clock: f64, tx: &mut Tx) -> bool {
     let now = s.now_ms();
     let mut changed = false;
 
+    if let Some(key) = s.pending_reveal.take() {
+        tx.scroll_center(key);
+        changed = true;
+    }
+
     if s.next_midnight_ms.is_some_and(|next| now >= next) {
         changed = s.refresh_today();
         update(s, Msg::ArmMidnight(None));
@@ -54,8 +60,28 @@ fn setup(s: &mut AppState, waker: rune::Waker) {
     s.start_updater(waker);
 }
 
-/// Cmd+, opens Settings; the modal handles Escape.
+/// Global hotkeys. The palette and Settings modals handle Escape themselves.
 fn on_key(s: &mut AppState, event: &KeyEvent, _tx: &mut Tx) -> bool {
+    if event.is_command('k') {
+        update(s, Msg::TogglePalette);
+        return true;
+    }
+    if event.is_command('1') {
+        update(s, Msg::Navigate(Route::Habits));
+        return true;
+    }
+    if event.is_command('2') {
+        update(s, Msg::Navigate(Route::Todos));
+        return true;
+    }
+    if event.is_command('3') {
+        update(s, Msg::Navigate(Route::Done));
+        return true;
+    }
+    if event.is_command('n') {
+        update(s, Msg::NewForRoute);
+        return true;
+    }
     if event.is_command(',') {
         update(s, Msg::OpenSettings);
         return true;
@@ -209,6 +235,24 @@ fn scene_tokyo_night_settings(s: &mut AppState) {
     s.settings_open = true;
 }
 
+fn scene_palette(s: &mut AppState) {
+    populate(s);
+    s.palette.open_commands();
+}
+
+fn scene_palette_bulk(s: &mut AppState) {
+    populate(s);
+    s.palette.open_bulk(PaletteMode::BulkTodos);
+    s.palette.bulk.text = "Renew passport\nDraft Q4 goals\nPick up dry cleaning".into();
+}
+
+fn scene_palette_search(s: &mut AppState) {
+    populate(s);
+    s.palette.open_commands();
+    s.palette.enter_search(PaletteMode::SearchHabits);
+    s.palette.query.text = "rea".into();
+}
+
 fn sample_release() -> Release {
     Release {
         version: "0.2.0".parse().expect("a valid snapshot version"),
@@ -264,6 +308,9 @@ const SCENES: &[Scene] = &[
     ("tokyo-night", scene_tokyo_night),
     ("tokyo-night-light", scene_tokyo_night_light),
     ("tokyo-night-settings", scene_tokyo_night_settings),
+    ("palette", scene_palette),
+    ("palette-bulk", scene_palette_bulk),
+    ("palette-search", scene_palette_search),
     ("update-available", scene_update_available),
     ("update-downloading", scene_update_downloading),
     ("update-settings", scene_update_settings),
@@ -288,6 +335,7 @@ mod tests {
     use rune::{Env, Key, KeyEvent, Mods, Runtime};
     use serde_json::Value;
 
+    use rune_native_app::palette::PaletteMode;
     use rune_native_app::theme;
 
     fn date(key: &str) -> Date {
@@ -349,6 +397,16 @@ mod tests {
 
     fn type_into(rt: &mut Runtime<AppState>, key: &str, text: &str) {
         click(rt, key);
+        for ch in text.chars() {
+            rt.key(KeyEvent {
+                key: Key::Text(ch.to_string()),
+                mods: Mods::default(),
+            });
+            rt.frame(0.0);
+        }
+    }
+
+    fn type_focused(rt: &mut Runtime<AppState>, text: &str) {
         for ch in text.chars() {
             rt.key(KeyEvent {
                 key: Key::Text(ch.to_string()),
@@ -688,5 +746,160 @@ mod tests {
         click(&mut rt, "nav-done");
         settle(&mut rt);
         assert!(find_text(&rt.accessibility_json(), "Nothing completed yet.").is_some());
+    }
+
+    #[test]
+    fn command_k_opens_the_palette_and_escape_closes_it() {
+        let mut rt = runtime(base());
+        rt.key(KeyEvent {
+            key: Key::Command('k'),
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+
+        assert!(rt.state.palette.open);
+        let tree = rt.accessibility_json();
+        assert!(find_key(&tree, "palette-dialog").is_some());
+        assert!(find_key(&tree, "palette-input").is_some());
+        assert!(find_role_name(&tree, "list-box", "Commands").is_some());
+        assert!(
+            find_key(&tree, "nav-habits").is_none(),
+            "the background leaves the accessibility tree"
+        );
+
+        rt.key(KeyEvent {
+            key: Key::Escape,
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+        assert!(!rt.state.palette.open);
+    }
+
+    #[test]
+    fn palette_arrows_and_enter_navigate() {
+        let mut rt = runtime(base());
+        rt.key(KeyEvent {
+            key: Key::Command('k'),
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+
+        rt.key(KeyEvent {
+            key: Key::Down,
+            mods: Mods::default(),
+        });
+        rt.key(KeyEvent {
+            key: Key::Down,
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+        rt.key(KeyEvent {
+            key: Key::Enter,
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+
+        assert_eq!(rt.state.route, Route::Done);
+        assert!(!rt.state.palette.open);
+    }
+
+    #[test]
+    fn command_1_2_3_switch_views() {
+        let mut rt = runtime(base());
+        for (key, route) in [
+            ('2', Route::Todos),
+            ('3', Route::Done),
+            ('1', Route::Habits),
+        ] {
+            rt.key(KeyEvent {
+                key: Key::Command(key),
+                mods: Mods::default(),
+            });
+            settle(&mut rt);
+            assert_eq!(rt.state.route, route);
+        }
+    }
+
+    #[test]
+    fn command_n_opens_bulk_and_ctrl_enter_stays() {
+        let mut rt = runtime(base());
+        rt.key(KeyEvent {
+            key: Key::Command('n'),
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+        assert!(rt.state.palette.open);
+        assert_eq!(rt.state.palette.mode, PaletteMode::BulkHabits);
+
+        type_into(&mut rt, "palette-bulk-input", "Read");
+        rt.key(KeyEvent {
+            key: Key::Enter,
+            mods: Mods::default(),
+        });
+        rt.frame(0.0);
+        type_focused(&mut rt, "Walk");
+        rt.key(KeyEvent {
+            key: Key::Enter,
+            mods: Mods {
+                ctrl: true,
+                ..Mods::default()
+            },
+        });
+        settle(&mut rt);
+
+        assert_eq!(rt.state.habits.len(), 2);
+        assert!(rt.state.palette.open);
+        assert_eq!(rt.state.palette.bulk.text, "");
+    }
+
+    #[test]
+    fn palette_search_jumps_to_a_habit() {
+        let mut rt = runtime(state_with_habit(&[]));
+        rt.key(KeyEvent {
+            key: Key::Command('k'),
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+
+        type_into(&mut rt, "palette-input", "search habits");
+        settle(&mut rt);
+        rt.key(KeyEvent {
+            key: Key::Enter,
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+        assert_eq!(rt.state.palette.mode, PaletteMode::SearchHabits);
+
+        type_into(&mut rt, "palette-input", "rea");
+        settle(&mut rt);
+        rt.key(KeyEvent {
+            key: Key::Enter,
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+
+        assert_eq!(rt.state.route, Route::Habits);
+        assert!(!rt.state.palette.open);
+    }
+
+    #[test]
+    fn palette_theme_command_applies_and_closes() {
+        let mut rt = runtime(base());
+        rt.key(KeyEvent {
+            key: Key::Command('k'),
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+
+        type_into(&mut rt, "palette-input", "appearance: dark");
+        settle(&mut rt);
+        rt.key(KeyEvent {
+            key: Key::Enter,
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+
+        assert_eq!(rt.state.settings.appearance, Appearance::Dark);
+        assert!(!rt.state.palette.open);
     }
 }

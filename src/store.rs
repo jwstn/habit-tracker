@@ -251,18 +251,24 @@ impl Store {
 
     /// Inserts a habit and all of its completions atomically.
     pub fn create_habit(&mut self, habit: &Habit) -> Result<(), StoreError> {
+        self.create_habits(std::slice::from_ref(habit))
+    }
+
+    /// Inserts several habits and their completions in one transaction.
+    pub fn create_habits(&mut self, habits: &[Habit]) -> Result<(), StoreError> {
         let tx = self
             .conn
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
-        tx.execute(
-            "INSERT INTO habits (id, title, created_at) VALUES (?1, ?2, ?3)",
-            params![habit.id, habit.title, habit.created_at],
-        )?;
         {
-            let mut stmt =
+            let mut habit_stmt =
+                tx.prepare("INSERT INTO habits (id, title, created_at) VALUES (?1, ?2, ?3)")?;
+            let mut completion_stmt =
                 tx.prepare("INSERT INTO habit_completions (habit_id, date) VALUES (?1, ?2)")?;
-            for date in &habit.completions {
-                stmt.execute(params![habit.id, date.to_string()])?;
+            for habit in habits {
+                habit_stmt.execute(params![habit.id, habit.title, habit.created_at])?;
+                for date in &habit.completions {
+                    completion_stmt.execute(params![habit.id, date.to_string()])?;
+                }
             }
         }
         tx.commit()?;
@@ -307,13 +313,27 @@ impl Store {
 
     /// Inserts a todo in the state it was given.
     pub fn create_todo(&mut self, todo: &Todo) -> Result<(), StoreError> {
+        self.create_todos(std::slice::from_ref(todo))
+    }
+
+    /// Inserts several todos in one transaction.
+    pub fn create_todos(&mut self, todos: &[Todo]) -> Result<(), StoreError> {
         let tx = self
             .conn
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
-        tx.execute(
-            "INSERT INTO todos (id, title, created_at, completed_at) VALUES (?1, ?2, ?3, ?4)",
-            params![todo.id, todo.title, todo.created_at, todo.completed_at],
-        )?;
+        {
+            let mut stmt = tx.prepare(
+                "INSERT INTO todos (id, title, created_at, completed_at) VALUES (?1, ?2, ?3, ?4)",
+            )?;
+            for todo in todos {
+                stmt.execute(params![
+                    todo.id,
+                    todo.title,
+                    todo.created_at,
+                    todo.completed_at
+                ])?;
+            }
+        }
         tx.commit()?;
         Ok(())
     }

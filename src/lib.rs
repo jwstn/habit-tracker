@@ -3,6 +3,7 @@
 pub mod app;
 pub mod date;
 pub mod domain;
+pub mod palette;
 pub mod store;
 pub mod theme;
 pub mod ui;

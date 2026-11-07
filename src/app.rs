@@ -15,6 +15,7 @@ use rune::{TextEdit, Tx};
 use uuid::Uuid;
 
 use crate::domain::{Appearance, ColorTheme, Habit, Settings, Todo};
+use crate::palette::{self, PaletteAction, PaletteMode, PaletteState};
 use crate::store::{Store, StoreError};
 use crate::update::{self, UpdateEvent, UpdateService, UpdateState};
 
@@ -82,6 +83,10 @@ pub struct AppState {
     pub error: Option<String>,
     /// A failure to open the on-disk database. Kept until the app is restarted.
     pub storage_error: Option<String>,
+    /// The Cmd/Ctrl+K command palette.
+    pub palette: PaletteState,
+    /// A key the next poll should scroll into view after a follow action.
+    pub pending_reveal: Option<String>,
     /// Epoch milliseconds of the next local midnight the poll is waiting for.
     pub next_midnight_ms: Option<i64>,
     /// What the updater is doing, and what the banner and Settings show.
@@ -110,6 +115,17 @@ pub enum Msg {
     CloseSettings,
     TodayChanged(Date),
     ArmMidnight(Option<i64>),
+    OpenPalette,
+    ClosePalette,
+    TogglePalette,
+    NewForRoute,
+    PaletteQueryChanged,
+    PaletteMove(i32),
+    PaletteHover(usize),
+    PaletteChoose(usize),
+    PaletteRun,
+    PaletteAction(PaletteAction),
+    SubmitBulk { follow: bool },
     Update(UpdateMsg),
 }
 
@@ -149,6 +165,8 @@ pub fn init(store: Store, today: Date, clock: Clock) -> AppState {
         settings_open: false,
         error,
         storage_error: None,
+        palette: PaletteState::default(),
+        pending_reveal: None,
         next_midnight_ms: None,
         update: UpdateState::initial(),
         last_update_check_ms: None,
@@ -380,7 +398,10 @@ impl AppState {
 /// happens first, and memory changes only when it returns `Ok`.
 pub fn update(state: &mut AppState, msg: Msg) {
     match msg {
-        Msg::Navigate(route) => state.route = route,
+        Msg::Navigate(route) => {
+            state.route = route;
+            state.palette.close();
+        }
 
         Msg::SubmitHabit => {
             let title = state.habit_input.text.trim().to_owned();
@@ -465,12 +486,207 @@ pub fn update(state: &mut AppState, msg: Msg) {
             }
         }
 
-        Msg::OpenSettings => state.settings_open = true,
+        Msg::OpenSettings => {
+            state.palette.close();
+            state.settings_open = true;
+        }
         Msg::CloseSettings => state.settings_open = false,
         Msg::TodayChanged(today) => state.today = today,
         Msg::ArmMidnight(next) => state.next_midnight_ms = next,
 
+        Msg::OpenPalette => {
+            state.settings_open = false;
+            state.palette.open_commands();
+            reveal_palette_selection(state);
+        }
+        Msg::ClosePalette => state.palette.close(),
+        Msg::TogglePalette => {
+            if state.palette.open {
+                state.palette.close();
+            } else {
+                state.settings_open = false;
+                state.palette.open_commands();
+                reveal_palette_selection(state);
+            }
+        }
+        Msg::NewForRoute => {
+            state.settings_open = false;
+            let mode = match state.route {
+                Route::Habits => PaletteMode::BulkHabits,
+                Route::Todos | Route::Done => PaletteMode::BulkTodos,
+            };
+            state.palette.open_bulk(mode);
+        }
+        Msg::PaletteQueryChanged => {
+            state.palette.selected = 0;
+            reveal_palette_selection(state);
+        }
+        Msg::PaletteMove(delta) => {
+            let len = palette::items(state).len();
+            if len == 0 {
+                state.palette.selected = 0;
+            } else {
+                let next = state.palette.selected as i32 + delta;
+                state.palette.selected = next.clamp(0, len as i32 - 1) as usize;
+            }
+            reveal_palette_selection(state);
+        }
+        Msg::PaletteHover(index) => {
+            if index < palette::items(state).len() {
+                state.palette.selected = index;
+                reveal_palette_selection(state);
+            }
+        }
+        Msg::PaletteChoose(index) => {
+            if let Some(action) = palette::items(state)
+                .get(index)
+                .map(|item| item.action.clone())
+            {
+                run_palette_action(state, action);
+            }
+        }
+        Msg::PaletteRun => {
+            if let Some(action) = palette::items(state)
+                .get(state.palette.selected)
+                .map(|item| item.action.clone())
+            {
+                run_palette_action(state, action);
+            }
+        }
+        Msg::PaletteAction(action) => run_palette_action(state, action),
+        Msg::SubmitBulk { follow } => submit_bulk(state, follow),
+
         Msg::Update(msg) => apply_update(state, msg),
+    }
+}
+
+fn reveal_palette_selection(state: &mut AppState) {
+    state.pending_reveal = palette::items(state)
+        .get(state.palette.selected)
+        .map(|item| format!("palette-{}", item.key));
+}
+
+fn run_palette_action(state: &mut AppState, action: PaletteAction) {
+    match action {
+        PaletteAction::Navigate(route) => {
+            state.palette.close();
+            state.route = route;
+        }
+        PaletteAction::OpenBulk(mode) => state.palette.open_bulk(mode),
+        PaletteAction::OpenSettings => {
+            state.palette.close();
+            state.settings_open = true;
+        }
+        PaletteAction::SetAppearance(appearance) => {
+            let result = state.store.set_appearance(appearance);
+            if record_write(state, result) {
+                state.settings.appearance = appearance;
+                state.palette.close();
+            }
+        }
+        PaletteAction::SetColorTheme(color_theme) => {
+            let result = state.store.set_color_theme(color_theme);
+            if record_write(state, result) {
+                state.settings.color_theme = color_theme;
+                state.palette.close();
+            }
+        }
+        PaletteAction::CheckUpdates => {
+            state.palette.close();
+            state.check_for_updates(true);
+        }
+        PaletteAction::Search(mode) => {
+            state.palette.enter_search(mode);
+            reveal_palette_selection(state);
+        }
+        PaletteAction::JumpHabit(id) => {
+            state.palette.close();
+            state.route = Route::Habits;
+            state.pending_reveal = Some(format!("habit-{id}"));
+        }
+        PaletteAction::JumpTodo(id) => {
+            state.palette.close();
+            state.route = Route::Todos;
+            state.pending_reveal = Some(format!("todo-{id}"));
+        }
+        PaletteAction::JumpDone(id) => {
+            state.palette.close();
+            state.route = Route::Done;
+            state.pending_reveal = Some(format!("done-{id}"));
+        }
+    }
+}
+
+fn submit_bulk(state: &mut AppState, follow: bool) {
+    let is_habits = match state.palette.mode {
+        PaletteMode::BulkHabits => true,
+        PaletteMode::BulkTodos => false,
+        _ => return,
+    };
+
+    let lines: Vec<String> = state
+        .palette
+        .bulk
+        .text
+        .lines()
+        .map(str::trim)
+        .filter(|line| !line.is_empty())
+        .take(100)
+        .map(str::to_owned)
+        .collect();
+    if lines.is_empty() {
+        return;
+    }
+
+    let now = state.clock.now_ms();
+    let count = lines.len();
+
+    if is_habits {
+        let habits: Vec<Habit> = lines
+            .into_iter()
+            .enumerate()
+            .map(|(index, title)| {
+                Habit::new(
+                    Uuid::new_v4().to_string(),
+                    title,
+                    now + (count - 1 - index) as i64,
+                )
+            })
+            .collect();
+        let first_key = format!("habit-{}", habits[0].id);
+        let result = state.store.create_habits(&habits);
+        if record_write(state, result) {
+            state.palette.bulk.text.clear();
+            state.habits.splice(0..0, habits);
+            if follow {
+                state.palette.close();
+                state.route = Route::Habits;
+                state.pending_reveal = Some(first_key);
+            }
+        }
+    } else {
+        let todos: Vec<Todo> = lines
+            .into_iter()
+            .enumerate()
+            .map(|(index, title)| {
+                Todo::new(
+                    Uuid::new_v4().to_string(),
+                    title,
+                    now + (count - 1 - index) as i64,
+                )
+            })
+            .collect();
+        let first_key = format!("todo-{}", todos[0].id);
+        let result = state.store.create_todos(&todos);
+        if record_write(state, result) {
+            state.palette.bulk.text.clear();
+            state.todos.splice(0..0, todos);
+            if follow {
+                state.palette.close();
+                state.route = Route::Todos;
+                state.pending_reveal = Some(first_key);
+            }
+        }
     }
 }
 
@@ -926,5 +1142,175 @@ mod tests {
             state.next_midnight_ms.unwrap() - now,
             delay.as_millis() as i64
         );
+    }
+
+    #[test]
+    fn palette_opens_filters_and_runs_settings() {
+        let mut state = base();
+        update(&mut state, Msg::OpenPalette);
+        assert!(state.palette.open);
+
+        state.palette.query.text = "settings".into();
+        update(&mut state, Msg::PaletteQueryChanged);
+        update(&mut state, Msg::PaletteRun);
+
+        assert!(state.settings_open);
+        assert!(!state.palette.open);
+    }
+
+    #[test]
+    fn palette_arrow_navigation_runs_a_command() {
+        let mut state = base();
+        update(&mut state, Msg::OpenPalette);
+        update(&mut state, Msg::PaletteMove(2));
+        update(&mut state, Msg::PaletteRun);
+
+        assert_eq!(state.route, Route::Done);
+        assert!(!state.palette.open);
+    }
+
+    #[test]
+    fn palette_move_clamps_to_the_results() {
+        let mut state = base();
+        update(&mut state, Msg::OpenPalette);
+
+        update(&mut state, Msg::PaletteMove(-5));
+        assert_eq!(state.palette.selected, 0);
+
+        update(&mut state, Msg::PaletteMove(999));
+        let len = crate::palette::items(&state).len();
+        assert_eq!(state.palette.selected, len - 1);
+    }
+
+    #[test]
+    fn palette_toggle_closes_settings_and_opens_commands() {
+        let mut state = base();
+        update(&mut state, Msg::OpenSettings);
+        update(&mut state, Msg::TogglePalette);
+
+        assert!(state.palette.open);
+        assert!(!state.settings_open);
+
+        update(&mut state, Msg::TogglePalette);
+        assert!(!state.palette.open);
+    }
+
+    #[test]
+    fn new_for_route_opens_the_right_bulk_mode() {
+        let mut state = base();
+        update(&mut state, Msg::NewForRoute);
+        assert!(state.palette.open);
+        assert_eq!(state.palette.mode, PaletteMode::BulkHabits);
+
+        update(&mut state, Msg::ClosePalette);
+        update(&mut state, Msg::Navigate(Route::Todos));
+        update(&mut state, Msg::NewForRoute);
+        assert_eq!(state.palette.mode, PaletteMode::BulkTodos);
+
+        update(&mut state, Msg::ClosePalette);
+        update(&mut state, Msg::Navigate(Route::Done));
+        update(&mut state, Msg::NewForRoute);
+        assert_eq!(state.palette.mode, PaletteMode::BulkTodos);
+    }
+
+    #[test]
+    fn bulk_habits_stay_and_persist_in_line_order() {
+        let mut state = base();
+        update(&mut state, Msg::NewForRoute);
+        state.palette.bulk.text = "Read\nWalk\nMeditate".into();
+
+        update(&mut state, Msg::SubmitBulk { follow: false });
+
+        assert!(state.palette.open);
+        assert_eq!(state.palette.bulk.text, "");
+        assert_eq!(
+            state
+                .habits
+                .iter()
+                .map(|habit| habit.title.as_str())
+                .collect::<Vec<_>>(),
+            ["Read", "Walk", "Meditate"]
+        );
+        let stored: Vec<String> = state
+            .store
+            .load()
+            .unwrap()
+            .habits
+            .into_iter()
+            .map(|habit| habit.title)
+            .collect();
+        assert_eq!(stored, ["Read", "Walk", "Meditate"]);
+        assert!(state.pending_reveal.is_none());
+    }
+
+    #[test]
+    fn bulk_todos_follow_closes_and_sets_pending_reveal() {
+        let mut state = base();
+        update(&mut state, Msg::Navigate(Route::Todos));
+        update(&mut state, Msg::NewForRoute);
+        state.palette.bulk.text = "Renew passport\nDraft Q4 goals".into();
+
+        update(&mut state, Msg::SubmitBulk { follow: true });
+
+        assert!(!state.palette.open);
+        assert_eq!(state.route, Route::Todos);
+        assert_eq!(state.todos.len(), 2);
+        assert!(
+            state
+                .pending_reveal
+                .as_deref()
+                .unwrap()
+                .starts_with("todo-")
+        );
+        assert_eq!(state.store.load().unwrap().todos.len(), 2);
+    }
+
+    #[test]
+    fn palette_search_habits_and_completed_todos() {
+        let mut state = state_with_habit(&[]);
+        update(&mut state, Msg::OpenPalette);
+        run_palette_action(&mut state, PaletteAction::Search(PaletteMode::SearchHabits));
+        assert_eq!(state.palette.mode, PaletteMode::SearchHabits);
+        assert_eq!(state.palette.query.text, "");
+
+        state.palette.query.text = "rea".into();
+        update(&mut state, Msg::PaletteQueryChanged);
+        update(&mut state, Msg::PaletteRun);
+
+        assert_eq!(state.route, Route::Habits);
+        assert_eq!(state.pending_reveal.as_deref(), Some("habit-habit-1"));
+        assert!(!state.palette.open);
+
+        let mut state = state_with_todo();
+        update(&mut state, Msg::CompleteTodo("todo-1".into()));
+        update(&mut state, Msg::OpenPalette);
+        run_palette_action(&mut state, PaletteAction::Search(PaletteMode::SearchDone));
+        state.palette.query.text = "ship".into();
+        update(&mut state, Msg::PaletteQueryChanged);
+        update(&mut state, Msg::PaletteRun);
+
+        assert_eq!(state.route, Route::Done);
+        assert_eq!(state.pending_reveal.as_deref(), Some("done-todo-1"));
+    }
+
+    #[test]
+    fn palette_theme_commands_persist() {
+        let mut state = base();
+        update(&mut state, Msg::OpenPalette);
+        run_palette_action(&mut state, PaletteAction::SetAppearance(Appearance::Dark));
+        assert_eq!(state.settings.appearance, Appearance::Dark);
+        assert!(!state.palette.open);
+
+        update(&mut state, Msg::OpenPalette);
+        run_palette_action(
+            &mut state,
+            PaletteAction::SetColorTheme(ColorTheme::TokyoNight),
+        );
+        assert_eq!(state.settings.color_theme, ColorTheme::TokyoNight);
+        assert!(!state.palette.open);
+
+        let stored = state.store.load().unwrap().settings;
+        assert_eq!(stored.appearance, Appearance::Dark);
+        assert_eq!(stored.color_theme, ColorTheme::TokyoNight);
     }
 }

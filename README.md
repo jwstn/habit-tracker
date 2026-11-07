@@ -8,6 +8,7 @@ a GPU-rendered Rust UI framework. It is a desktop port of the
 - **Todos** — add, complete, and see the active list newest-first
 - **Done** — completed todos newest-first with completion dates
 - **Settings** — Appearance (System / Light / Dark) and Color theme (Default / Tokyo Night), applied live and persisted
+- **Command palette** — `Cmd/Ctrl+K` navigation, bulk add, search and settings commands
 - **SQLite** — habits, completions, todos and settings in one local database
 
 ## Run
@@ -66,6 +67,19 @@ Launch `todoist-native` or **todoist** from the app menu.
 ### Fedora RPM
 
 See [docs/RELEASING.md](docs/RELEASING.md) for the `cargo-generate-rpm` flow.
+
+## Keyboard
+
+| Keys | Action |
+| --- | --- |
+| `Cmd/Ctrl+K` | Open or close the command palette |
+| `Cmd/Ctrl+1/2/3` | Habits / Todos / Done |
+| `Cmd/Ctrl+N` | New habit or todo bulk add for the current view |
+| `Cmd/Ctrl+,` | Settings |
+| `↑/↓`, `Enter`, `Esc` | Move, run and close the palette |
+| `Enter` in bulk add | Insert a new line |
+| `Ctrl+Enter` in bulk add | Save and stay |
+| `Cmd/Ctrl+Shift+Enter` in bulk add | Save and follow the new items |
 
 ## Headless checks
 
