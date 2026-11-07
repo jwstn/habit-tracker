@@ -227,7 +227,7 @@ fn note_summary(notes: Option<&str>) -> Option<String> {
         .map(str::trim)
         .find(|line| !line.is_empty())?;
     let mut summary: String = line.chars().take(120).collect();
-    if line.chars().count() > 120 {
+    if summary.len() < line.len() {
         summary.push('…');
     }
     Some(summary)
@@ -246,17 +246,18 @@ fn human_bytes(bytes: u64) -> String {
 
 /// The Settings section: current version, status, and the manual check.
 pub fn settings_section(s: &AppState, k: &Kit) -> El {
-    let busy = s.update.is_busy();
     let check_disabled = !s.update.can_request_check();
     let status_color = match &s.update {
         UpdateState::Failed { .. } => k.c.danger.fg,
         UpdateState::UpToDate { .. } => k.c.success.fg,
         _ => k.c.text_muted,
     };
-    let button_label = if busy {
-        "Checking…"
-    } else {
-        "Check for updates"
+    let button_label = match &s.update {
+        UpdateState::Checking { .. } => "Checking…",
+        UpdateState::Downloading { .. } => "Downloading…",
+        UpdateState::Verifying { .. } => "Verifying…",
+        UpdateState::Installing { .. } => "Installing…",
+        _ => "Check for updates",
     };
 
     col()

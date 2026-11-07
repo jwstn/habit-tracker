@@ -529,8 +529,9 @@ pub fn update(state: &mut AppState, msg: Msg) {
             if len == 0 {
                 state.palette.selected = 0;
             } else {
-                let next = state.palette.selected as i32 + delta;
-                state.palette.selected = next.clamp(0, len as i32 - 1) as usize;
+                // Wide arithmetic: `delta` can be `i32::MIN`/`i32::MAX` for Home/End.
+                let next = state.palette.selected as i64 + delta as i64;
+                state.palette.selected = next.clamp(0, len as i64 - 1) as usize;
             }
             reveal_palette_selection(state);
         }
@@ -548,8 +549,9 @@ pub fn update(state: &mut AppState, msg: Msg) {
             }
         }
         Msg::PaletteRun => {
-            if let Some(action) = palette::items(state)
-                .get(state.palette.selected)
+            let items = palette::items(state);
+            if let Some(action) = items
+                .get(state.palette.selected_index(items.len()))
                 .map(|item| item.action.clone())
             {
                 run_palette_action(state, action);
@@ -570,23 +572,17 @@ pub fn update(state: &mut AppState, msg: Msg) {
 }
 
 fn reveal_palette_selection(state: &mut AppState) {
-    state.pending_reveal = palette::items(state)
-        .get(state.palette.selected)
+    let items = palette::items(state);
+    state.pending_reveal = items
+        .get(state.palette.selected_index(items.len()))
         .map(PaletteItem::row_key);
 }
 
 fn run_palette_action(state: &mut AppState, action: PaletteAction) {
     match action {
-        PaletteAction::Navigate(route) => {
-            state.palette.close();
-            state.route = route;
-        }
+        PaletteAction::Navigate(route) => update(state, Msg::Navigate(route)),
         PaletteAction::OpenBulk(mode) => state.palette.open_bulk(mode),
-        PaletteAction::OpenSettings => {
-            state.palette.close();
-            state.hotkeys_open = false;
-            state.settings_open = true;
-        }
+        PaletteAction::OpenSettings => update(state, Msg::OpenSettings),
         PaletteAction::SetAppearance(appearance) => {
             let result = state.store.set_appearance(appearance);
             if record_write(state, result) {
@@ -1190,6 +1186,21 @@ mod tests {
         update(&mut state, Msg::PaletteMove(999));
         let len = crate::palette::items(&state).len();
         assert_eq!(state.palette.selected, len - 1);
+    }
+
+    #[test]
+    fn palette_home_and_end_do_not_overflow_the_selection() {
+        let mut state = base();
+        update(&mut state, Msg::TogglePalette);
+        let len = crate::palette::items(&state).len();
+
+        // `End` after a move used to overflow `i32` and panic on debug builds.
+        update(&mut state, Msg::PaletteMove(1));
+        update(&mut state, Msg::PaletteMove(i32::MAX));
+        assert_eq!(state.palette.selected, len - 1);
+
+        update(&mut state, Msg::PaletteMove(i32::MIN));
+        assert_eq!(state.palette.selected, 0);
     }
 
     #[test]

@@ -4,7 +4,7 @@ use rune::{El, TextStyle, Tx, col, el, row, text};
 use rune_kit::{Button, ButtonVariant, ControlSize, Kit, TextInput};
 
 use crate::app::{AppState, Msg, update};
-use crate::date::{GRAPH_WEEKS, build_graph};
+use crate::date::{GRAPH_WEEKS, Graph, build_graph};
 use crate::domain::Habit;
 use crate::ui::{empty_state, full_date, page_header, scroll_list, short_date};
 
@@ -13,9 +13,8 @@ fn submit_habit(s: &mut AppState) {
     update(s, Msg::SubmitHabit);
 }
 
-fn habit_graph(s: &AppState, habit: &Habit, k: &Kit) -> El {
+fn habit_graph(s: &AppState, weeks: &Graph, habit: &Habit, k: &Kit) -> El {
     let c = &k.c;
-    let weeks = build_graph(s.today);
 
     let labels = col()
         .key("weekday-labels")
@@ -43,7 +42,7 @@ fn habit_graph(s: &AppState, habit: &Habit, k: &Kit) -> El {
         .gaps(3.0, 3.0);
 
     for day_of_week in 0..7 {
-        for week in &weeks {
+        for week in weeks {
             let day = week[day_of_week];
             let done = habit.is_completed(day.date);
             let mut cell = el()
@@ -119,7 +118,7 @@ fn habit_graph(s: &AppState, habit: &Habit, k: &Kit) -> El {
         )
 }
 
-fn habit_card(s: &AppState, habit: &Habit, k: &Kit) -> El {
+fn habit_card(s: &AppState, weeks: &Graph, habit: &Habit, k: &Kit) -> El {
     let c = &k.c;
     let id = habit.id.clone();
     let title = habit.title.clone();
@@ -186,7 +185,7 @@ fn habit_card(s: &AppState, habit: &Habit, k: &Kit) -> El {
         .border(1.0, c.border_muted)
         .hover_group()
         .child(info)
-        .child(habit_graph(s, habit, k))
+        .child(habit_graph(s, weeks, habit, k))
 }
 
 /// Builds the Habits view.
@@ -230,9 +229,10 @@ pub fn view(s: &AppState, k: &Kit) -> El {
             "No habits yet. Add your first one above.",
         )]
     } else {
+        let weeks = build_graph(s.today);
         s.habits
             .iter()
-            .map(|habit| habit_card(s, habit, k))
+            .map(|habit| habit_card(s, &weeks, habit, k))
             .collect()
     };
 

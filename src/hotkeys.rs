@@ -25,6 +25,43 @@ mod labels {
 
 pub use labels::{DONE, FOLLOW, HABITS, NEW, PALETTE, SETTINGS, TODOS};
 
+use rune::{Key, KeyEvent};
+
+/// What Enter means in an open bulk-add panel.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BulkEnter {
+    /// Save, close and follow the new items.
+    Follow,
+    /// Save and close.
+    Save,
+    /// Swallow a modifier chord that is not part of the bulk-add contract.
+    Consume,
+    /// Add another empty item input.
+    AddItem,
+    /// Not a bulk-add key.
+    None,
+}
+
+/// Classifies Enter and its modifiers in a bulk-add panel. Both the app-level key
+/// handler and the focused input use this so the contract lives in one place.
+pub fn bulk_enter(event: &KeyEvent) -> BulkEnter {
+    if event.key != Key::Enter {
+        return BulkEnter::None;
+    }
+    let mods = event.mods;
+    if mods.cmd && mods.shift {
+        BulkEnter::Follow
+    } else if mods.ctrl && !mods.shift {
+        BulkEnter::Save
+    } else if mods.cmd && !mods.shift {
+        BulkEnter::Consume
+    } else if !mods.cmd && !mods.ctrl && !mods.alt {
+        BulkEnter::AddItem
+    } else {
+        BulkEnter::None
+    }
+}
+
 pub const MOVE: &str = "↑ / ↓";
 pub const PAGE: &str = "PageUp / PageDown";
 pub const FIRST_LAST: &str = "Home / End";

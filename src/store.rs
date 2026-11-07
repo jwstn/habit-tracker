@@ -227,22 +227,14 @@ impl Store {
             [],
             |row| Ok((row.get(0)?, row.get(1)?)),
         )?;
-        let appearance = match Appearance::from_str(&appearance_value) {
-            Some(appearance) => appearance,
-            None => {
-                return Err(StoreError::InvalidAppearance {
-                    value: appearance_value,
-                });
-            }
-        };
-        let color_theme = match ColorTheme::from_str(&color_theme_value) {
-            Some(color_theme) => color_theme,
-            None => {
-                return Err(StoreError::InvalidColorTheme {
-                    value: color_theme_value,
-                });
-            }
-        };
+        let appearance =
+            Appearance::from_str(&appearance_value).ok_or(StoreError::InvalidAppearance {
+                value: appearance_value,
+            })?;
+        let color_theme =
+            ColorTheme::from_str(&color_theme_value).ok_or(StoreError::InvalidColorTheme {
+                value: color_theme_value,
+            })?;
         Ok(Settings {
             appearance,
             color_theme,
@@ -277,11 +269,8 @@ impl Store {
 
     /// Deletes a habit; its completions cascade.
     pub fn delete_habit(&mut self, id: &str) -> Result<(), StoreError> {
-        let tx = self
-            .conn
-            .transaction_with_behavior(TransactionBehavior::Immediate)?;
-        tx.execute("DELETE FROM habits WHERE id = ?1", [id])?;
-        tx.commit()?;
+        self.conn
+            .execute("DELETE FROM habits WHERE id = ?1", [id])?;
         Ok(())
     }
 
@@ -293,21 +282,18 @@ impl Store {
         date: Date,
         done: bool,
     ) -> Result<(), StoreError> {
-        let tx = self
-            .conn
-            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let date = date.to_string();
         if done {
-            tx.execute(
+            self.conn.execute(
                 "INSERT OR IGNORE INTO habit_completions (habit_id, date) VALUES (?1, ?2)",
-                params![habit_id, date.to_string()],
+                params![habit_id, date],
             )?;
         } else {
-            tx.execute(
+            self.conn.execute(
                 "DELETE FROM habit_completions WHERE habit_id = ?1 AND date = ?2",
-                params![habit_id, date.to_string()],
+                params![habit_id, date],
             )?;
         }
-        tx.commit()?;
         Ok(())
     }
 
@@ -341,40 +327,28 @@ impl Store {
     /// Marks a todo done at `completed_at`. Already-done todos keep their first
     /// timestamp, and an unknown id is a no-op.
     pub fn complete_todo(&mut self, id: &str, completed_at: i64) -> Result<(), StoreError> {
-        let tx = self
-            .conn
-            .transaction_with_behavior(TransactionBehavior::Immediate)?;
-        tx.execute(
+        self.conn.execute(
             "UPDATE todos SET completed_at = ?1 WHERE id = ?2 AND completed_at IS NULL",
             params![completed_at, id],
         )?;
-        tx.commit()?;
         Ok(())
     }
 
     /// Replaces the persisted appearance choice.
     pub fn set_appearance(&mut self, appearance: Appearance) -> Result<(), StoreError> {
-        let tx = self
-            .conn
-            .transaction_with_behavior(TransactionBehavior::Immediate)?;
-        tx.execute(
+        self.conn.execute(
             "UPDATE settings SET appearance = ?1 WHERE id = 1",
             [appearance.as_str()],
         )?;
-        tx.commit()?;
         Ok(())
     }
 
     /// Replaces the persisted colour theme.
     pub fn set_color_theme(&mut self, color_theme: ColorTheme) -> Result<(), StoreError> {
-        let tx = self
-            .conn
-            .transaction_with_behavior(TransactionBehavior::Immediate)?;
-        tx.execute(
+        self.conn.execute(
             "UPDATE settings SET color_theme = ?1 WHERE id = 1",
             [color_theme.as_str()],
         )?;
-        tx.commit()?;
         Ok(())
     }
 }

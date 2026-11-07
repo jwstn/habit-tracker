@@ -36,10 +36,10 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
 
     let mut banners = Vec::new();
     if let Some(error) = &s.storage_error {
-        banners.push(error_banner(&k, error));
+        banners.push(error_banner(&k, "storage-error-banner", error));
     }
     if let Some(error) = &s.error {
-        banners.push(error_banner(&k, error));
+        banners.push(error_banner(&k, "error-banner", error));
     }
     if let Some(banner) = update::banner(s, &k) {
         banners.push(banner);
@@ -200,9 +200,9 @@ pub(crate) fn empty_state(k: &Kit, key: &str, mark: &str, message: &str) -> El {
 }
 
 /// A visible, dismiss-free banner for a failed read or write.
-fn error_banner(k: &Kit, message: &str) -> El {
+fn error_banner(k: &Kit, key: &str, message: &str) -> El {
     row()
-        .key("error-banner")
+        .key(key)
         .w_full()
         .gap(10.0)
         .center_y()

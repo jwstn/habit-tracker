@@ -8,14 +8,14 @@
 
 use jiff::Span;
 use jiff::civil::Date;
-use rune::{AppSpec, Key, KeyEvent, Tx};
+use rune::{AppSpec, KeyEvent, Tx};
 
 use rune_native_app::app::{self, AppState, Clock, Msg, Route, update};
 use rune_native_app::domain::{Appearance, ColorTheme, Habit, Todo};
 use rune_native_app::palette::PaletteMode;
 use rune_native_app::store::Store;
 use rune_native_app::update::{Artifact, InstallKind, Release, UpdateState};
-use rune_native_app::{date, ui};
+use rune_native_app::{date, hotkeys, ui};
 
 /// Opens the real database, falling back to memory with a visible banner if it cannot.
 fn init() -> AppState {
@@ -42,7 +42,7 @@ fn poll(s: &mut AppState, _clock: f64, tx: &mut Tx) -> bool {
     }
 
     if s.next_midnight_ms.is_some_and(|next| now >= next) {
-        changed = s.refresh_today();
+        changed |= s.refresh_today();
         update(s, Msg::ArmMidnight(None));
     }
 
@@ -62,16 +62,17 @@ fn setup(s: &mut AppState, waker: rune::Waker) {
 
 /// Global hotkeys. The palette, Settings and keyboard shortcuts dialogs handle Escape themselves.
 fn on_key(s: &mut AppState, event: &KeyEvent, _tx: &mut Tx) -> bool {
-    if s.palette.open && s.palette.mode.is_bulk() && event.key == Key::Enter {
-        let follow = event.mods.cmd && event.mods.shift;
-        let submit = event.mods.ctrl && !event.mods.shift;
-        if follow {
-            update(s, Msg::SubmitBulk { follow: true });
-            return true;
-        }
-        if submit {
-            update(s, Msg::SubmitBulk { follow: false });
-            return true;
+    if s.palette.open && s.palette.mode.is_bulk() {
+        match hotkeys::bulk_enter(event) {
+            hotkeys::BulkEnter::Follow => {
+                update(s, Msg::SubmitBulk { follow: true });
+                return true;
+            }
+            hotkeys::BulkEnter::Save => {
+                update(s, Msg::SubmitBulk { follow: false });
+                return true;
+            }
+            _ => {}
         }
     }
     if event.is_command('k') {
@@ -733,6 +734,21 @@ mod tests {
         let tree = rt.accessibility_json();
 
         assert!(find_key(&tree, "error-banner").is_some());
+        assert!(find_text(&tree, "the disk is full").is_some());
+    }
+
+    #[test]
+    fn a_storage_error_and_a_write_error_get_distinct_banners() {
+        let mut state = base();
+        state.storage_error = Some("the data directory is unavailable".into());
+        state.error = Some("the disk is full".into());
+
+        let rt = runtime(state);
+        let tree = rt.accessibility_json();
+
+        assert!(find_key(&tree, "storage-error-banner").is_some());
+        assert!(find_key(&tree, "error-banner").is_some());
+        assert!(find_text(&tree, "the data directory is unavailable").is_some());
         assert!(find_text(&tree, "the disk is full").is_some());
     }
 

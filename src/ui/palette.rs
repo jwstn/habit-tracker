@@ -193,7 +193,7 @@ fn item_row(
         .or_else(|| item.shortcut.map(str::to_owned))
         .unwrap_or_default();
 
-    let mut row = row()
+    let mut element = row()
         .key(item.row_key())
         .w_full()
         .h(if item.detail.is_some() { 38.0 } else { 30.0 })
@@ -208,7 +208,7 @@ fn item_row(
         .on_press(move |s: &mut AppState| update(s, Msg::PaletteChoose(index)));
 
     if is_selected {
-        row = row.fill(k.c.layer_02);
+        element = element.fill(k.c.layer_02);
     }
 
     let content = if let Some(detail) = &item.detail {
@@ -241,7 +241,7 @@ fn item_row(
         )
     };
 
-    row.child(content).child(
+    element.child(content).child(
         text(item.shortcut.unwrap_or_default().to_owned())
             .font(k.ty.small)
             .color(k.c.text_faint)
@@ -371,24 +371,20 @@ fn bulk_body(s: &AppState, k: &Kit) -> El {
 }
 
 fn bulk_key(s: &mut AppState, event: &KeyEvent) -> bool {
-    if event.key != Key::Enter {
-        return false;
-    }
-    let follow = event.mods.cmd && event.mods.shift;
-    let submit = event.mods.ctrl && !event.mods.shift;
-    if follow {
-        update(s, Msg::SubmitBulk { follow: true });
-        true
-    } else if submit {
-        update(s, Msg::SubmitBulk { follow: false });
-        true
-    } else if event.mods.cmd && !event.mods.shift {
-        // Cmd+Enter alone is not part of the bulk-add contract.
-        true
-    } else if !event.mods.cmd && !event.mods.ctrl && !event.mods.alt {
-        update(s, Msg::BulkAddRow);
-        true
-    } else {
-        false
+    match hotkeys::bulk_enter(event) {
+        hotkeys::BulkEnter::Follow => {
+            update(s, Msg::SubmitBulk { follow: true });
+            true
+        }
+        hotkeys::BulkEnter::Save => {
+            update(s, Msg::SubmitBulk { follow: false });
+            true
+        }
+        hotkeys::BulkEnter::AddItem => {
+            update(s, Msg::BulkAddRow);
+            true
+        }
+        hotkeys::BulkEnter::Consume => true,
+        hotkeys::BulkEnter::None => false,
     }
 }
