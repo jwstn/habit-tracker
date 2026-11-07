@@ -78,8 +78,8 @@ See [docs/RELEASING.md](docs/RELEASING.md) for the `cargo-generate-rpm` flow.
 | `Cmd/Ctrl+,` | Settings |
 | `↑/↓`, `Enter`, `Esc` | Move, run and close the palette |
 | `Enter` in bulk add | Insert a new line |
-| `Ctrl+Enter` in bulk add | Save and stay |
-| `Cmd/Ctrl+Shift+Enter` in bulk add | Save and follow the new items |
+| `Ctrl+Enter` in bulk add | Save and close |
+| `Cmd/Ctrl+Shift+Enter` in bulk add | Save, close and follow the new items |
 
 ## Headless checks
 

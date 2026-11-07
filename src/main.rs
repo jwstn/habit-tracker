@@ -822,7 +822,7 @@ mod tests {
     }
 
     #[test]
-    fn command_n_opens_bulk_and_ctrl_enter_stays() {
+    fn command_n_opens_bulk_and_ctrl_enter_closes() {
         let mut rt = runtime(base());
         rt.key(KeyEvent {
             key: Key::Command('n'),
@@ -849,8 +849,64 @@ mod tests {
         settle(&mut rt);
 
         assert_eq!(rt.state.habits.len(), 2);
-        assert!(rt.state.palette.open);
+        assert!(!rt.state.palette.open);
         assert_eq!(rt.state.palette.bulk.text, "");
+    }
+
+    #[test]
+    fn bulk_ctrl_shift_enter_closes_and_follows() {
+        let mut rt = runtime(base());
+        rt.key(KeyEvent {
+            key: Key::Command('n'),
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+
+        type_into(&mut rt, "palette-bulk-input", "Read");
+        rt.key(KeyEvent {
+            key: Key::Enter,
+            mods: Mods {
+                cmd: true,
+                shift: true,
+                ..Mods::default()
+            },
+        });
+        settle(&mut rt);
+
+        assert_eq!(rt.state.habits.len(), 1);
+        assert!(!rt.state.palette.open);
+    }
+
+    #[test]
+    fn bulk_save_buttons_close_and_follow() {
+        let mut rt = runtime(base());
+        rt.key(KeyEvent {
+            key: Key::Command('n'),
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+
+        type_into(&mut rt, "palette-bulk-input", "Read");
+        click(&mut rt, "bulk-save");
+        settle(&mut rt);
+
+        assert_eq!(rt.state.habits.len(), 1);
+        assert!(!rt.state.palette.open);
+
+        click(&mut rt, "nav-done");
+        settle(&mut rt);
+        rt.key(KeyEvent {
+            key: Key::Command('n'),
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+        type_into(&mut rt, "palette-bulk-input", "Ship it");
+        click(&mut rt, "bulk-save-follow");
+        settle(&mut rt);
+
+        assert_eq!(rt.state.todos.len(), 1);
+        assert_eq!(rt.state.route, Route::Todos);
+        assert!(!rt.state.palette.open);
     }
 
     #[test]

@@ -1,7 +1,7 @@
 //! The Cmd/Ctrl+K command palette and its bulk-add panels.
 
 use rune::{El, Key, KeyEvent, LiveRegion, ScrollSpec, Tx, col, el, row, text};
-use rune_kit::{Dialog, Kit, TextArea, TextInput};
+use rune_kit::{Button, ButtonVariant, ControlSize, Dialog, Kit, TextArea, TextInput};
 
 use crate::app::{AppState, Msg, update};
 use crate::palette::{self, PaletteItem, PaletteMode};
@@ -317,8 +317,34 @@ fn bulk_body(s: &AppState, k: &Kit) -> El {
         .child(text(placeholder).font(k.ty.small).color(k.c.text_muted))
         .child(input)
         .child(
-            text("↵ new line · Ctrl+Enter save & stay · Cmd/Ctrl+Shift+Enter save & follow")
-                .font(k.ty.small)
-                .color(k.c.text_faint),
+            row()
+                .key("bulk-footer")
+                .w_full()
+                .gap(8.0)
+                .center_y()
+                .child(el().grow(1.0))
+                .child(
+                    Button::new("Save")
+                        .variant(ButtonVariant::Submit)
+                        .control_size(ControlSize::Small)
+                        .on_press(|s: &mut AppState| update(s, Msg::SubmitBulk { follow: false }))
+                        .build(k)
+                        .key("bulk-save"),
+                )
+                .child(
+                    Button::new("Save & follow")
+                        .variant(ButtonVariant::Neutral)
+                        .control_size(ControlSize::Small)
+                        .on_press(|s: &mut AppState| update(s, Msg::SubmitBulk { follow: true }))
+                        .build(k)
+                        .key("bulk-save-follow"),
+                ),
+        )
+        .child(
+            text(
+                "↵ new line · Ctrl+Enter save & close · Cmd/Ctrl+Shift+Enter save, close & follow",
+            )
+            .font(k.ty.small)
+            .color(k.c.text_faint),
         )
 }
