@@ -52,10 +52,6 @@ _Avoid_: batch entry, quick add
 Closing the palette and navigating to the created or selected item.
 _Avoid_: jump, open
 
-**Stay**:
-Keeping the bulk-add panel open after saving so another batch can be entered.
-_Avoid_: remain, keep open
-
 **Tracker data**:
 The Habits and Todos owned by the local user. Persisted locally; no account or sync.
 _Avoid_: database, state

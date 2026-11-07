@@ -8,7 +8,7 @@
 
 use jiff::Span;
 use jiff::civil::Date;
-use rune::{AppSpec, KeyEvent, Tx};
+use rune::{AppSpec, Key, KeyEvent, Tx};
 
 use rune_native_app::app::{self, AppState, Clock, Msg, Route, update};
 use rune_native_app::domain::{Appearance, ColorTheme, Habit, Todo};
@@ -62,6 +62,18 @@ fn setup(s: &mut AppState, waker: rune::Waker) {
 
 /// Global hotkeys. The palette and Settings modals handle Escape themselves.
 fn on_key(s: &mut AppState, event: &KeyEvent, _tx: &mut Tx) -> bool {
+    if s.palette.open && s.palette.mode.is_bulk() && event.key == Key::Enter {
+        let follow = event.mods.cmd && event.mods.shift;
+        let submit = event.mods.ctrl && !event.mods.shift;
+        if follow {
+            update(s, Msg::SubmitBulk { follow: true });
+            return true;
+        }
+        if submit {
+            update(s, Msg::SubmitBulk { follow: false });
+            return true;
+        }
+    }
     if event.is_command('k') {
         update(s, Msg::TogglePalette);
         return true;
@@ -875,6 +887,24 @@ mod tests {
 
         assert_eq!(rt.state.habits.len(), 1);
         assert!(!rt.state.palette.open);
+    }
+
+    #[test]
+    fn bulk_habits_follow_sets_pending_reveal() {
+        let mut state = base();
+        update(&mut state, Msg::BulkAddForRoute);
+        state.palette.bulk.text = "Read".into();
+
+        update(&mut state, Msg::SubmitBulk { follow: true });
+
+        assert!(!state.palette.open);
+        assert_eq!(state.route, Route::Habits);
+        assert!(
+            state
+                .pending_reveal
+                .as_deref()
+                .is_some_and(|key| key.starts_with("habit-"))
+        );
     }
 
     #[test]
