@@ -33,6 +33,40 @@ sudo apt-get install build-essential libxkbcommon-dev libwayland-dev
 sudo pacman -S gcc libxkbcommon wayland
 ```
 
+## Install locally
+
+### User-local install (no root)
+
+```sh
+cargo build --release
+
+install -Dm755 target/release/todoist-native ~/.local/bin/todoist-native
+install -Dm644 packaging/com.todoist.native.desktop \
+  ~/.local/share/applications/todoist-native.desktop
+
+for size in 16 32 48 64 128 256 512; do
+  install -Dm644 "packaging/assets/icons/${size}x${size}.png" \
+    "$HOME/.local/share/icons/hicolor/${size}x${size}/apps/todoist-native.png"
+done
+
+install -Dm644 packaging/com.todoist.native.metainfo.xml \
+  ~/.local/share/metainfo/com.todoist.native.metainfo.xml
+
+# The graphical session's PATH may not include ~/.local/bin. Point the menu
+# entry at the absolute binary so the app launcher works.
+sed -i "s|^Exec=.*|Exec=$HOME/.local/bin/todoist-native|" \
+  ~/.local/share/applications/todoist-native.desktop
+
+update-desktop-database ~/.local/share/applications 2>/dev/null || true
+gtk-update-icon-cache -f -t ~/.local/share/icons/hicolor 2>/dev/null || true
+```
+
+Launch `todoist-native` or **todoist** from the app menu.
+
+### Fedora RPM
+
+See [docs/RELEASING.md](docs/RELEASING.md) for the `cargo-generate-rpm` flow.
+
 ## Headless checks
 
 Rune apps render without a window, which makes them easy to inspect from a terminal
