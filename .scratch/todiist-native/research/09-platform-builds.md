@@ -1,6 +1,6 @@
 # Cross-platform builds and packaging
 
-Research for ticket `09-platform-builds`, Todiist Native. Rune is pinned at
+Research for ticket `09-platform-builds`, todoist Native. Rune is pinned at
 `d03349e25189ce1edc8c26ada6bf6d4aac72c826` (source at `/tmp/opencode/rune`). Probed on
 Linux x86_64 (Rust 1.99.1) on 2026-11-06; the Linux release build and headless
 `--snap`/`--tree` were run successfully against this repo.
@@ -95,7 +95,7 @@ features:
 
 ### Code changes this app needs
 
-1. **Linux app id.** Call `rune::set_app_id("com.todiist.native")` before `rune::run`. Rune
+1. **Linux app id.** Call `rune::set_app_id("com.todoist.native")` before `rune::run`. Rune
    forwards it as the Wayland `app_id` and X11 `WM_CLASS`, so compositors match the
    `.desktop` entry, icon and window rules (`crates/rune/src/tooling.rs:114-118`). This is
    the single most important Linux packaging hook.
@@ -106,7 +106,7 @@ features:
 3. **macOS bundle metadata.** A bare binary is not enough: no icon, no URL schemes, no
    microphone prompt, and Launch Services treats it as an anonymous executable
    (`crates/rune/README.md:791-817`). The bundle's `Info.plist` needs at least
-   `CFBundleIdentifier=com.todiist.native`, `CFBundleExecutable`, `CFBundleIconFile`,
+   `CFBundleIdentifier=com.todoist.native`, `CFBundleExecutable`, `CFBundleIconFile`,
    `CFBundlePackageType=APPL`, `CFBundleShortVersionString`, `CFBundleVersion`,
    `LSMinimumSystemVersion=13.0`, `NSHighResolutionCapable=true`. Rune's own installer writes
    most of these (`scripts/mac_app_install.py:127-137`); add `CFBundleVersion` yourself.
@@ -180,13 +180,13 @@ jobs:
       matrix:
         include:
           - os: ubuntu-22.04
-            bin: target/release/todiist-native
+            bin: target/release/todoist-native
             target: x86_64-unknown-linux-gnu
           - os: windows-2022          # has NSIS 3.10 + WiX 3.14
-            bin: target/release/todiist-native.exe
+            bin: target/release/todoist-native.exe
             target: x86_64-pc-windows-msvc
           - os: macos-15              # arm64, Xcode 16.4 + notarytool
-            bin: target/release/todiist-native
+            bin: target/release/todoist-native
             target: aarch64-apple-darwin
     runs-on: ${{ matrix.os }}
     steps:
@@ -243,8 +243,8 @@ and Launch Services all require a bundle (`crates/rune/README.md:610-629, 791-81
 
 Two paths:
 
-1. **Rune's dev bundler** — `scripts/mac-app --name "Todiist Native" --id com.todiist.native
-   --exe todiist-native --bin target/release/todiist-native --icon assets/icon.icns`. It
+1. **Rune's dev bundler** — `scripts/mac-app --name "todoist Native" --id com.todoist.native
+   --exe todoist-native --bin target/release/todoist-native --icon assets/icon.icns`. It
    writes `Contents/Info.plist`, copies the binary and icon, and signs with
    `MAC_APP_SIGN` or ad hoc (`crates/rune/README.md:800-817`,
    `scripts/mac_app_install.py:127-143`). This is a developer relaunch tool, not a release
@@ -252,12 +252,12 @@ Two paths:
 2. **Release packaging** — build the `.app` with cargo-packager (`app`, `dmg`), cargo-bundle
    (`--format osx`), or a small script. Then:
    - `codesign --force --options runtime --timestamp --sign "Developer ID Application: …"
-     "Todiist Native.app"`
-   - `hdiutil create -volname "Todiist Native" -srcfolder "Todiist Native.app" -ov
-     -format UDZO todiist-Native.dmg` (or `create-dmg` for a styled layout)
-   - `xcrun notarytool submit todiist-Native.dmg --keychain-profile … --wait`
-   - `xcrun stapler staple todiist-Native.dmg`
-   - `spctl -a -vvv -t install "Todiist Native.app"` and `stapler validate todiist-Native.dmg`
+     "todoist Native.app"`
+   - `hdiutil create -volname "todoist Native" -srcfolder "todoist Native.app" -ov
+     -format UDZO todoist-Native.dmg` (or `create-dmg` for a styled layout)
+   - `xcrun notarytool submit todoist-Native.dmg --keychain-profile … --wait`
+   - `xcrun stapler staple todoist-Native.dmg`
+   - `spctl -a -vvv -t install "todoist Native.app"` and `stapler validate todoist-Native.dmg`
 
 Apple's own workflow is sign → upload to the notary service → staple the ticket
 ([Notarizing macOS software before distribution](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)).
@@ -316,7 +316,7 @@ need a display (`crates/rune/README.md:2304-2313`).
 - **Flatpak** — a manifest + `flatpak-builder`. Use `org.freedesktop.Platform` (25.08/26.08
   are installed on this machine), and finish args like `--socket=wayland
   --socket=fallback-x11 --share=ipc --device=dri`. The sandbox maps `XDG_DATA_HOME` to
-  `~/.var/app/com.todiist.native/data`, which is exactly where `AppDirs::data()` puts the
+  `~/.var/app/com.todoist.native/data`, which is exactly where `AppDirs::data()` puts the
   SQLite file, so persistence works unchanged. Sign the repo with GPG
   (`flatpak-builder --gpg-sign=…`), as the Flatpak docs require for a repository
   ([Flatpak Builder](https://docs.flatpak.org/en/latest/flatpak-builder.html)).
@@ -347,15 +347,15 @@ it is not a desktop bundler.
 
 ### App id
 
-The app id is already fixed: `com.todiist.native` (`src/store.rs:19`). Use it everywhere:
+The app id is already fixed: `com.todoist.native` (`src/store.rs:19`). Use it everywhere:
 
 - macOS `CFBundleIdentifier`
 - Windows WiX `UpgradeCode` derived once from the id; `Manufacturer`/`ARPPRODUCTICON`
-- Linux `.desktop` filename `com.todiist.native.desktop`, `StartupWMClass=com.todiist.native`
-- Flatpak application id `com.todiist.native`
+- Linux `.desktop` filename `com.todoist.native.desktop`, `StartupWMClass=com.todoist.native`
+- Flatpak application id `com.todoist.native`
 - `AppDirs` / `Prefs` directory name (already used by `Store::open_default`, `src/store.rs:89-93`)
 
-Call `rune::set_app_id("com.todiist.native")` before `run` so Wayland/X11 report the same id
+Call `rune::set_app_id("com.todoist.native")` before `run` so Wayland/X11 report the same id
 (`crates/rune/src/tooling.rs:114-118`).
 
 ### Icons
@@ -368,7 +368,7 @@ Keep one 1024×1024 PNG master (`assets/icon.png`) and generate:
 - `assets/icon.ico` for Windows, embedded in the `.exe` and referenced by the MSI/NSIS
   shortcut.
 - PNGs at 16/32/48/64/128/256/512 for Linux, installed under
-  `/usr/share/icons/hicolor/<size>/apps/com.todiist.native.png`.
+  `/usr/share/icons/hicolor/<size>/apps/com.todoist.native.png`.
 
 Rune can also set the macOS Dock icon at runtime from ICNS/PNG/TIFF bytes with
 `rune::set_app_icon` (`crates/rune/src/platform/app_icon.rs:15-20`), but that does not replace
@@ -380,17 +380,17 @@ Put the canonical values in `Cargo.toml` and let the bundler copy them:
 
 ```toml
 [package]
-name = "todiist-native"
+name = "todoist-native"
 version = "0.1.0"
 edition = "2024"
 description = "A local-first habit and todo tracker with a native desktop UI."
 license = "MIT"
-repository = "https://github.com/<owner>/todiist-native"
-homepage = "https://github.com/<owner>/todiist-native"
+repository = "https://github.com/<owner>/todoist-native"
+homepage = "https://github.com/<owner>/todoist-native"
 publish = false
 ```
 
-macOS: `CFBundleName`/`CFBundleDisplayName` = "Todiist Native",
+macOS: `CFBundleName`/`CFBundleDisplayName` = "todoist Native",
 `CFBundleShortVersionString` = `0.1.0`, `CFBundleVersion` = a monotonically increasing build
 number (not the same as the marketing version), `LSApplicationCategoryType` =
 `public.app-category.productivity`.
@@ -420,7 +420,7 @@ later, Rune exposes `App::chrome`/`WindowSpec::chrome` (`full_size_content`, `tr
    `notarytool`).
 2. Sign every executable inside the bundle, then the bundle:
    `codesign --force --options runtime --timestamp --sign "Developer ID Application: …"
-   "Todiist Native.app"`. Hardened runtime is required for notarization.
+   "todoist Native.app"`. Hardened runtime is required for notarization.
 3. Build the DMG, sign it too if you will distribute the DMG.
 4. `xcrun notarytool submit … --wait` (app-specific password or API key), then
    `xcrun stapler staple …` so Gatekeeper works offline.
@@ -436,8 +436,8 @@ Use Authenticode with `signtool` (Windows SDK):
 
 ```bat
 signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 ^
-  /f publisher.pfx /p %CERT_PASSWORD% todiist-Native-setup.exe
-signtool verify /pa /v todiist-Native-setup.exe
+  /f publisher.pfx /p %CERT_PASSWORD% todoist-Native-setup.exe
+signtool verify /pa /v todoist-Native-setup.exe
 ```
 
 — [SignTool](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool)
@@ -462,14 +462,14 @@ faster. Azure Trusted Signing is an alternative that avoids shipping a `.pfx`. S
 Use one scheme everywhere: `<product>-<version>-<os>-<arch>.<ext>` (lowercase, hyphens).
 
 ```text
-todiist-native-0.1.0-macos-aarch64.dmg
-todiist-native-0.1.0-macos-aarch64.app.tar.gz      # updater payload
-todiist-native-0.1.0-windows-x86_64-setup.exe      # NSIS
-todiist-native-0.1.0-windows-x86_64.msi
-todiist-native-0.1.0-linux-x86_64.AppImage
-todiist-native-0.1.0-linux-amd64.deb
-todiist-native-0.1.0-linux-x86_64.rpm
-todiist-native-0.1.0-linux-x86_64.flatpak
+todoist-native-0.1.0-macos-aarch64.dmg
+todoist-native-0.1.0-macos-aarch64.app.tar.gz      # updater payload
+todoist-native-0.1.0-windows-x86_64-setup.exe      # NSIS
+todoist-native-0.1.0-windows-x86_64.msi
+todoist-native-0.1.0-linux-x86_64.AppImage
+todoist-native-0.1.0-linux-amd64.deb
+todoist-native-0.1.0-linux-x86_64.rpm
+todoist-native-0.1.0-linux-x86_64.flatpak
 SHA256SUMS
 latest.json                                        # auto-update manifest (ticket 10)
 ```
@@ -485,13 +485,13 @@ Rune's headless mode is the same renderer and layout engine, with no window
 
 ```sh
 # Render the default scene at the prototype size and 2x.
-target/release/todiist-native --snap artifacts/smoke.png --size 960x680 --scale 2
+target/release/todoist-native --snap artifacts/smoke.png --size 960x680 --scale 2
 
 # Dump the accessibility/element tree; assert keys, roles and bounds.
-target/release/todiist-native --tree artifacts/tree.json
+target/release/todoist-native --tree artifacts/tree.json
 
 # Interaction scripts (same format as Rune's examples).
-target/release/todiist-native --script scripts/smoke.json --frames 30 --out artifacts/frames/
+target/release/todoist-native --script scripts/smoke.json --frames 30 --out artifacts/frames/
 ```
 
 The `--tree` output has `accessibility` and `elements` sections plus `title`, `scale`,
@@ -519,15 +519,15 @@ structural (`--tree` + `cargo test`) and keep one pixel-golden lane on Linux.
 
 ### Verify the packaged artifact, not just the binary
 
-- **macOS**: `codesign --verify --deep --strict --verbose=2 "Todiist Native.app"`,
-  `spctl -a -vvv -t install "Todiist Native.app"`, `stapler validate todiist-Native.dmg`,
+- **macOS**: `codesign --verify --deep --strict --verbose=2 "todoist Native.app"`,
+  `spctl -a -vvv -t install "todoist Native.app"`, `stapler validate todoist-Native.dmg`,
   then mount the DMG and run the bundled binary with `--snap`.
 - **Windows**: `signtool verify /pa /v` on the `.exe` and `.msi`; extract the MSI
   (`msiexec /a … TARGETDIR=…`) or run the NSIS installer silently, then run
-  `todiist-native.exe --snap`.
+  `todoist-native.exe --snap`.
 - **Linux**: `dpkg-deb -c` / `dpkg-deb -I`, `rpm -qlp` / `rpm -qp --requires`,
-  `./todiist-Native.AppImage --appimage-extract-and-run --snap …`, and
-  `flatpak-builder --run build-dir manifest.yml todiist-native --snap …` for Flatpak.
+  `./todoist-Native.AppImage --appimage-extract-and-run --snap …`, and
+  `flatpak-builder --run build-dir manifest.yml todoist-native --snap …` for Flatpak.
 
 ## 7. What this Linux machine can and cannot do
 
@@ -550,10 +550,10 @@ the macOS and Windows artifacts must come from their own runners.
 
 ## 8. Concrete recommendations for this repo
 
-1. **Rename the package and binary to `todiist-native`** (or add `[[bin]] name =
-   "todiist-native"`). `rune-native-app` is a starter name; the product is Todiist Native.
+1. **Rename the package and binary to `todoist-native`** (or add `[[bin]] name =
+   "todoist-native"`). `rune-native-app` is a starter name; the product is todoist Native.
    Add `description`, `license`, `repository`, `homepage` to `Cargo.toml`.
-2. **Call `rune::set_app_id("com.todiist.native")` first in `main`** and add the Windows
+2. **Call `rune::set_app_id("com.todoist.native")` first in `main`** and add the Windows
    `windows_subsystem` attribute. These are the only app-code changes Linux/Windows
    packaging needs.
 3. **Add a release profile** for shippable binaries:
@@ -567,7 +567,7 @@ the macOS and Windows artifacts must come from their own runners.
    Rune's workspace uses `codegen-units = 16`, `incremental = true` for its own dev loop
    (`/tmp/opencode/rune/Cargo.toml:59-61`); do not inherit that for release artifacts.
 4. **Configure cargo-packager** in `Packager.toml` (or `[package.metadata.packager]`):
-   product name "Todiist Native", identifier `com.todiist.native`, icons, category
+   product name "todoist Native", identifier `com.todoist.native`, icons, category
    `Utility`, description, `out_dir = "dist"`, and per-OS `formats`:
    `["app", "dmg"]`, `["nsis"]` (or `["nsis", "wix"]`), `["deb", "appimage"]`.
    Keep `before_packaging_command = "cargo build --release --locked"`.
@@ -585,7 +585,7 @@ the macOS and Windows artifacts must come from their own runners.
    Bundle `libwayland-client`/`libxkbcommon` in the AppImage; declare them as deb deps.
    Add `.rpm` (cargo-generate-rpm) and Flatpak only if the release-scope ticket asks.
 9. **Add the icon and metadata assets**: `assets/icon.png` (1024²), generated `.icns`/`.ico`,
-   a `.desktop` file and an AppStream metainfo file. Use `com.todiist.native` as the icon
+   a `.desktop` file and an AppStream metainfo file. Use `com.todoist.native` as the icon
    name and `StartupWMClass`.
 10. **Keep web and iOS out of v1.** Web needs the store port, `uuid`'s `js` feature,
     `rusqlite` without `bundled`, a wasm VFS and a cdylib entrypoint; iOS has no Rune shell.

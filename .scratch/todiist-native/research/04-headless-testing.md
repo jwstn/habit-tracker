@@ -2,7 +2,7 @@
 
 Research for ticket 04. Rune is pinned at
 `d03349e25189ce1edc8c26ada6bf6d4aac72c826` (`/tmp/opencode/rune`); the
-Foldkit tests are from `/home/jw/Code/todiist` (`scene.test.ts`,
+Foldkit tests are from `/home/jw/Code/todoist` (`scene.test.ts`,
 `story.test.ts`).
 
 ## Short answer
@@ -463,8 +463,8 @@ fn clicking_today_toggles_the_day_cell() {
 
 Future days should be inert: render them without `role("button")`/`on_press`,
 so they do not appear as actionable nodes. The Foldkit `isFuture` rule is in
-`todiist/src/date.ts:35-47` and the view uses a plain `span` for future days
-(`todiist/src/view.ts:206-226`).
+`todoist/src/date.ts:35-47` and the view uses a plain `span` for future days
+(`todoist/src/view.ts:206-226`).
 
 The day cell's accessible label must include the date and completed state, as
 Foldkit does, because that is how the existing tests find it. Give the cell a
@@ -570,7 +570,7 @@ Temp-file round trip:
 #[test]
 fn data_survives_reopening_the_database() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("todiist.db");
+    let path = dir.path().join("todoist.db");
     {
         let conn = Connection::open(&path).unwrap();
         migrate(&conn).unwrap();
@@ -662,7 +662,7 @@ same code path. A `Box<dyn Clock>` or a `Cell<i64>` also works; a `fn` pointer
 is the smallest.
 
 `today` as a plain `String` is the best test seam because it matches Foldkit's
-`Model.today` (`todiist/src/main.ts:20-26`) and the scene tests set it
+`Model.today` (`todoist/src/main.ts:20-26`) and the scene tests set it
 directly (`scene.test.ts:20-28`).
 
 Midnight rollover and focus refresh:
@@ -854,7 +854,7 @@ In a test, the same path is available by running the app with arguments, as
 
 ```rust
 fn snap_app(app: App<State>, name: &str, extra: &[&str]) -> Vec<u8> {
-    let dir = std::env::temp_dir().join(format!("todiist-{name}-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("todoist-{name}-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let png = dir.join("snap.png");
     let mut args = vec!["--snap".into(), png.to_str().unwrap().into(), "--scale".into(), "1".into()];
@@ -1029,7 +1029,7 @@ rusqlite (`~/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/rusqlite-0.37.
   `test_persistence` 1343-1355; in-memory journal-mode caveat 1710-1723.
 - `README.md`: usage example 40-60.
 
-Foldkit app (`/home/jw/Code/todiist`, commit `cd2fa27`):
+Foldkit app (`/home/jw/Code/todoist`, commit `cd2fa27`):
 
 - `src/scene.test.ts`: 1-163.
 - `src/story.test.ts`: 1-255.

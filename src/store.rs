@@ -1,4 +1,4 @@
-//! SQLite persistence for Todiist Native.
+//! SQLite persistence for todoist Native.
 //!
 //! One long-lived [`Store`] owns one [`Connection`]. Every mutation is a small,
 //! targeted statement (or a transaction when it spans rows); the whole snapshot is
@@ -16,9 +16,9 @@ use rusqlite::{Connection, TransactionBehavior, params};
 use crate::domain::{Appearance, Habit, Settings, Snapshot, Todo};
 
 /// Reverse-DNS app id; also the folder name under the platform data directory.
-pub const APP_ID: &str = "com.todiist.native";
+pub const APP_ID: &str = "com.todoist.native";
 /// Database file name inside the data directory.
-pub const DB_FILE: &str = "todiist.sqlite3";
+pub const DB_FILE: &str = "todoist.sqlite3";
 
 const SCHEMA_VERSION: i64 = 1;
 
@@ -58,7 +58,7 @@ pub enum StoreError {
     Sqlite(#[from] rusqlite::Error),
     #[error("I/O error: {0}")]
     Io(#[from] std::io::Error),
-    #[error("database schema version {found} was created by a newer version of Todiist")]
+    #[error("database schema version {found} was created by a newer version of todoist")]
     UnsupportedSchema { found: i64 },
     #[error("unknown appearance value {value:?}")]
     InvalidAppearance { value: String },
@@ -85,7 +85,7 @@ impl Store {
         Self::from_connection(Connection::open_in_memory()?)
     }
 
-    /// Opens `AppDirs::data()/todiist.sqlite3`, creating the data directory first.
+    /// Opens `AppDirs::data()/todoist.sqlite3`, creating the data directory first.
     pub fn open_default() -> Result<Self, StoreError> {
         let dirs = AppDirs::new(APP_ID).ok_or(StoreError::NoDataDirectory)?;
         let data_dir = dirs.data();
@@ -378,7 +378,7 @@ mod tests {
     #[test]
     fn newer_schema_is_refused() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("todiist.sqlite3");
+        let path = dir.path().join("todoist.sqlite3");
         {
             let conn = Connection::open(&path).unwrap();
             conn.pragma_update(None, "user_version", 2).unwrap();
@@ -536,7 +536,7 @@ mod tests {
     #[test]
     fn file_database_uses_wal_and_survives_reopening() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("todiist.sqlite3");
+        let path = dir.path().join("todoist.sqlite3");
 
         {
             let mut store = Store::open(&path).unwrap();

@@ -8,7 +8,7 @@
 #     --version 0.1.0 --os linux --arch x86_64
 #
 # Naming scheme:
-#   todiist-native-<version>-<os>-<arch>.<ext>
+#   todoist-native-<version>-<os>-<arch>.<ext>
 # Linux .deb uses the Debian architecture name (amd64/arm64); the AppImage and
 # RPM use the Rust/target architecture name (x86_64/aarch64).
 set -euo pipefail
@@ -79,23 +79,23 @@ copy_optional() {
 
 case "$os_name" in
   macos)
-    app="$dist/Todiist.app"
+    app="$dist/todoist.app"
     if [[ ! -d "$app" ]]; then
       echo "error: macOS app bundle not found: $app" >&2
       exit 1
     fi
-    app_zip="$out/todiist-native-${version}-macos-${arch}.app.zip"
+    app_zip="$out/todoist-native-${version}-macos-${arch}.app.zip"
     if command -v ditto >/dev/null 2>&1; then
       ditto -c -k --sequesterRsrc --keepParent "$app" "$app_zip"
     else
       out_abs="$(cd "$out" && pwd)"
-      (cd "$dist" && zip -qry "$out_abs/todiist-native-${version}-macos-${arch}.app.zip" "Todiist.app")
+      (cd "$dist" && zip -qry "$out_abs/todoist-native-${version}-macos-${arch}.app.zip" "todoist.app")
     fi
     printf '  %s -> %s\n' "$app" "$app_zip"
-    copy_single "Todiist_${version}_*.dmg" "todiist-native-${version}-macos-${arch}.dmg"
+    copy_single "todoist_${version}_*.dmg" "todoist-native-${version}-macos-${arch}.dmg"
     ;;
   windows)
-    copy_single "*-setup.exe" "todiist-native-${version}-windows-${arch}-setup.exe"
+    copy_single "*-setup.exe" "todoist-native-${version}-windows-${arch}-setup.exe"
     ;;
   linux)
     case "$arch" in
@@ -103,9 +103,9 @@ case "$os_name" in
       aarch64) deb_arch="arm64" ;;
       *) deb_arch="$arch" ;;
     esac
-    copy_single "*.deb" "todiist-native-${version}-linux-${deb_arch}.deb"
-    copy_single "*.AppImage" "todiist-native-${version}-linux-${arch}.AppImage"
-    copy_single "*.rpm" "todiist-native-${version}-linux-${arch}.rpm"
+    copy_single "*.deb" "todoist-native-${version}-linux-${deb_arch}.deb"
+    copy_single "*.AppImage" "todoist-native-${version}-linux-${arch}.AppImage"
+    copy_single "*.rpm" "todoist-native-${version}-linux-${arch}.rpm"
     ;;
   *)
     echo "error: unsupported --os '$os_name' (expected macos, windows or linux)" >&2

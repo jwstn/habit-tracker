@@ -1,85 +1,35 @@
 {
   "accessibility": {
-    "bounds": [
-      0.0,
-      0.0,
-      960.0,
-      680.0
-    ],
+    "bounds": [0.0, 0.0, 960.0, 680.0],
     "children": [
       {
-        "bounds": [
-          0.0,
-          0.0,
-          960.0,
-          680.0
-        ],
+        "bounds": [0.0, 0.0, 960.0, 680.0],
         "children": [
           {
-            "bounds": [
-              0.0,
-              0.0,
-              960.0,
-              680.0
-            ],
+            "bounds": [0.0, 0.0, 960.0, 680.0],
             "children": [
               {
-                "bounds": [
-                  8.0,
-                  8.0,
-                  216.0,
-                  664.0
-                ],
+                "bounds": [8.0, 8.0, 216.0, 664.0],
                 "children": [
                   {
-                    "bounds": [
-                      8.0,
-                      75.0,
-                      216.0,
-                      597.0
-                    ],
+                    "bounds": [8.0, 75.0, 216.0, 597.0],
                     "children": [
                       {
-                        "bounds": [
-                          8.0,
-                          75.0,
-                          216.0,
-                          46.0
-                        ],
+                        "bounds": [8.0, 75.0, 216.0, 46.0],
                         "children": [
                           {
-                            "bounds": [
-                              16.0,
-                              79.0,
-                              200.0,
-                              30.0
-                            ],
+                            "bounds": [16.0, 79.0, 200.0, 30.0],
                             "children": [
                               {
-                                "bounds": [
-                                  51.0,
-                                  79.0,
-                                  76.0,
-                                  30.0
-                                ],
+                                "bounds": [51.0, 79.0, 76.0, 30.0],
                                 "children": [
                                   {
-                                    "bounds": [
-                                      51.0,
-                                      79.0,
-                                      76.0,
-                                      18.0
-                                    ],
-                                    "name": "Todiist",
+                                    "bounds": [51.0, 79.0, 76.0, 18.0],
+                                    "name": "todoist",
                                     "role": "label"
                                   },
                                   {
-                                    "bounds": [
-                                      51.0,
-                                      97.0,
-                                      76.0,
-                                      12.0
-                                    ],
+                                    "bounds": [51.0, 97.0, 76.0, 12.0],
                                     "name": "Habits & todos",
                                     "role": "label"
                                   }
@@ -101,23 +51,11 @@
                           "scroll-down",
                           "set-scroll-offset"
                         ],
-                        "bounds": [
-                          8.0,
-                          121.0,
-                          216.0,
-                          491.0
-                        ],
+                        "bounds": [8.0, 121.0, 216.0, 491.0],
                         "children": [
                           {
-                            "actions": [
-                              "scroll-into-view"
-                            ],
-                            "bounds": [
-                              8.0,
-                              121.0,
-                              216.0,
-                              92.0
-                            ],
+                            "actions": ["scroll-into-view"],
+                            "bounds": [8.0, 121.0, 216.0, 92.0],
                             "children": [
                               {
                                 "actions": [
@@ -125,19 +63,12 @@
                                   "focus",
                                   "scroll-into-view"
                                 ],
-                                "bounds": [
-                                  16.0,
-                                  121.0,
-                                  200.0,
-                                  28.0
-                                ],
+                                "bounds": [16.0, 121.0, 200.0, 28.0],
                                 "description": "3",
                                 "key": "nav-habits",
                                 "name": "Habits",
                                 "role": "list-item",
-                                "states": [
-                                  "unselected"
-                                ]
+                                "states": ["unselected"]
                               },
                               {
                                 "actions": [
@@ -145,19 +76,12 @@
                                   "focus",
                                   "scroll-into-view"
                                 ],
-                                "bounds": [
-                                  16.0,
-                                  149.0,
-                                  200.0,
-                                  28.0
-                                ],
+                                "bounds": [16.0, 149.0, 200.0, 28.0],
                                 "description": "3",
                                 "key": "nav-todos",
                                 "name": "Todos",
                                 "role": "list-item",
-                                "states": [
-                                  "unselected"
-                                ]
+                                "states": ["unselected"]
                               },
                               {
                                 "actions": [
@@ -165,19 +89,12 @@
                                   "focus",
                                   "scroll-into-view"
                                 ],
-                                "bounds": [
-                                  16.0,
-                                  177.0,
-                                  200.0,
-                                  28.0
-                                ],
+                                "bounds": [16.0, 177.0, 200.0, 28.0],
                                 "description": "2",
                                 "key": "nav-done",
                                 "name": "Done",
                                 "role": "list-item",
-                                "states": [
-                                  "selected"
-                                ]
+                                "states": ["selected"]
                               }
                             ],
                             "key": "sidebar-list",
@@ -187,54 +104,25 @@
                         ],
                         "key": "sidebar-scroll",
                         "role": "scroll-view",
-                        "scroll": [
-                          0.0,
-                          0.0,
-                          0.0
-                        ],
-                        "states": [
-                          "clips"
-                        ]
+                        "scroll": [0.0, 0.0, 0.0],
+                        "states": ["clips"]
                       },
                       {
-                        "bounds": [
-                          8.0,
-                          612.0,
-                          216.0,
-                          60.0
-                        ],
+                        "bounds": [8.0, 612.0, 216.0, 60.0],
                         "children": [
                           {
-                            "bounds": [
-                              16.0,
-                              620.0,
-                              200.0,
-                              44.0
-                            ],
+                            "bounds": [16.0, 620.0, 200.0, 44.0],
                             "children": [
                               {
-                                "actions": [
-                                  "click",
-                                  "focus"
-                                ],
-                                "bounds": [
-                                  16.0,
-                                  620.0,
-                                  200.0,
-                                  28.0
-                                ],
+                                "actions": ["click", "focus"],
+                                "bounds": [16.0, 620.0, 200.0, 28.0],
                                 "description": "⌘,",
                                 "key": "nav-settings",
                                 "name": "Settings",
                                 "role": "list-item"
                               },
                               {
-                                "bounds": [
-                                  16.0,
-                                  652.0,
-                                  200.0,
-                                  12.0
-                                ],
+                                "bounds": [16.0, 652.0, 200.0, 12.0],
                                 "name": "Local-first",
                                 "role": "label"
                               }
@@ -255,36 +143,16 @@
                 "role": "group"
               },
               {
-                "bounds": [
-                  224.0,
-                  8.0,
-                  728.0,
-                  664.0
-                ],
+                "bounds": [224.0, 8.0, 728.0, 664.0],
                 "children": [
                   {
-                    "bounds": [
-                      224.0,
-                      75.0,
-                      728.0,
-                      48.0
-                    ],
+                    "bounds": [224.0, 75.0, 728.0, 48.0],
                     "children": [
                       {
-                        "bounds": [
-                          224.0,
-                          75.0,
-                          728.0,
-                          48.0
-                        ],
+                        "bounds": [224.0, 75.0, 728.0, 48.0],
                         "children": [
                           {
-                            "bounds": [
-                              571.5,
-                              89.0,
-                              33.0,
-                              20.0
-                            ],
+                            "bounds": [571.5, 89.0, 33.0, 20.0],
                             "key": "title",
                             "name": "Done",
                             "role": "label"
@@ -294,22 +162,12 @@
                         "role": "group"
                       },
                       {
-                        "bounds": [
-                          236.0,
-                          99.0,
-                          0.0,
-                          0.0
-                        ],
+                        "bounds": [236.0, 99.0, 0.0, 0.0],
                         "key": "leading",
                         "role": "group"
                       },
                       {
-                        "bounds": [
-                          940.0,
-                          99.0,
-                          0.0,
-                          0.0
-                        ],
+                        "bounds": [940.0, 99.0, 0.0, 0.0],
                         "key": "trailing",
                         "role": "group"
                       }
@@ -319,64 +177,32 @@
                     "role": "toolbar"
                   },
                   {
-                    "bounds": [
-                      224.0,
-                      123.0,
-                      728.0,
-                      549.0
-                    ],
+                    "bounds": [224.0, 123.0, 728.0, 549.0],
                     "children": [
                       {
-                        "bounds": [
-                          224.0,
-                          123.0,
-                          728.0,
-                          549.0
-                        ],
+                        "bounds": [224.0, 123.0, 728.0, 549.0],
                         "children": [
                           {
-                            "bounds": [
-                              248.0,
-                              147.0,
-                              680.0,
-                              51.0
-                            ],
+                            "bounds": [248.0, 147.0, 680.0, 51.0],
                             "children": [
                               {
-                                "bounds": [
-                                  248.0,
-                                  147.0,
-                                  680.0,
-                                  28.0
-                                ],
+                                "bounds": [248.0, 147.0, 680.0, 28.0],
                                 "key": "page-title",
                                 "name": "Done",
                                 "role": "heading"
                               },
                               {
-                                "bounds": [
-                                  248.0,
-                                  178.0,
-                                  680.0,
-                                  20.0
-                                ],
+                                "bounds": [248.0, 178.0, 680.0, 20.0],
                                 "name": "November 6, 2026 · 2 completed · newest first",
                                 "role": "label",
-                                "states": [
-                                  "live-polite"
-                                ]
+                                "states": ["live-polite"]
                               }
                             ],
                             "key": "page-header",
                             "role": "group"
                           },
                           {
-                            "bounds": [
-                              248.0,
-                              216.0,
-                              680.0,
-                              432.0
-                            ],
+                            "bounds": [248.0, 216.0, 680.0, 432.0],
                             "children": [
                               {
                                 "actions": [
@@ -384,68 +210,34 @@
                                   "scroll-down",
                                   "set-scroll-offset"
                                 ],
-                                "bounds": [
-                                  248.0,
-                                  216.0,
-                                  680.0,
-                                  432.0
-                                ],
+                                "bounds": [248.0, 216.0, 680.0, 432.0],
                                 "children": [
                                   {
-                                    "actions": [
-                                      "scroll-into-view"
-                                    ],
-                                    "bounds": [
-                                      248.0,
-                                      216.0,
-                                      680.0,
-                                      138.0
-                                    ],
+                                    "actions": ["scroll-into-view"],
+                                    "bounds": [248.0, 216.0, 680.0, 138.0],
                                     "children": [
                                       {
-                                        "actions": [
-                                          "scroll-into-view"
-                                        ],
-                                        "bounds": [
-                                          248.0,
-                                          216.0,
-                                          680.0,
-                                          61.0
-                                        ],
+                                        "actions": ["scroll-into-view"],
+                                        "bounds": [248.0, 216.0, 680.0, 61.0],
                                         "children": [
                                           {
-                                            "actions": [
-                                              "scroll-into-view"
-                                            ],
+                                            "actions": ["scroll-into-view"],
                                             "bounds": [
-                                              292.0,
-                                              230.0,
-                                              622.0,
-                                              33.0
+                                              292.0, 230.0, 622.0, 33.0
                                             ],
                                             "children": [
                                               {
-                                                "actions": [
-                                                  "scroll-into-view"
-                                                ],
+                                                "actions": ["scroll-into-view"],
                                                 "bounds": [
-                                                  292.0,
-                                                  230.0,
-                                                  622.0,
-                                                  20.0
+                                                  292.0, 230.0, 622.0, 20.0
                                                 ],
                                                 "name": "Book dentist appointment",
                                                 "role": "label"
                                               },
                                               {
-                                                "actions": [
-                                                  "scroll-into-view"
-                                                ],
+                                                "actions": ["scroll-into-view"],
                                                 "bounds": [
-                                                  292.0,
-                                                  251.0,
-                                                  622.0,
-                                                  12.0
+                                                  292.0, 251.0, 622.0, 12.0
                                                 ],
                                                 "name": "Completed Nov 4, 2026",
                                                 "role": "label"
@@ -459,49 +251,27 @@
                                         "role": "group"
                                       },
                                       {
-                                        "actions": [
-                                          "scroll-into-view"
-                                        ],
-                                        "bounds": [
-                                          248.0,
-                                          285.0,
-                                          680.0,
-                                          61.0
-                                        ],
+                                        "actions": ["scroll-into-view"],
+                                        "bounds": [248.0, 285.0, 680.0, 61.0],
                                         "children": [
                                           {
-                                            "actions": [
-                                              "scroll-into-view"
-                                            ],
+                                            "actions": ["scroll-into-view"],
                                             "bounds": [
-                                              292.0,
-                                              299.0,
-                                              622.0,
-                                              33.0
+                                              292.0, 299.0, 622.0, 33.0
                                             ],
                                             "children": [
                                               {
-                                                "actions": [
-                                                  "scroll-into-view"
-                                                ],
+                                                "actions": ["scroll-into-view"],
                                                 "bounds": [
-                                                  292.0,
-                                                  299.0,
-                                                  622.0,
-                                                  20.0
+                                                  292.0, 299.0, 622.0, 20.0
                                                 ],
                                                 "name": "Send tax receipts to Priya",
                                                 "role": "label"
                                               },
                                               {
-                                                "actions": [
-                                                  "scroll-into-view"
-                                                ],
+                                                "actions": ["scroll-into-view"],
                                                 "bounds": [
-                                                  292.0,
-                                                  320.0,
-                                                  622.0,
-                                                  12.0
+                                                  292.0, 320.0, 622.0, 12.0
                                                 ],
                                                 "name": "Completed Oct 30, 2026",
                                                 "role": "label"
@@ -521,14 +291,8 @@
                                 ],
                                 "key": "done-scroll",
                                 "role": "scroll-view",
-                                "scroll": [
-                                  0.0,
-                                  0.0,
-                                  0.0
-                                ],
-                                "states": [
-                                  "clips"
-                                ]
+                                "scroll": [0.0, 0.0, 0.0],
+                                "states": ["clips"]
                               }
                             ],
                             "key": "done-scroll-scroll-area",
@@ -555,7 +319,7 @@
         "role": "group"
       }
     ],
-    "name": "Todiist",
+    "name": "todoist",
     "role": "window"
   },
   "anim_t": 0.0,
@@ -573,12 +337,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root",
-      "rect": [
-        0.0,
-        0.0,
-        960.0,
-        680.0
-      ],
+      "rect": [0.0, 0.0, 960.0, 680.0],
       "role": "group",
       "scale": 1.0
     },
@@ -593,12 +352,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell",
-      "rect": [
-        0.0,
-        0.0,
-        960.0,
-        680.0
-      ],
+      "rect": [0.0, 0.0, 960.0, 680.0],
       "role": "group",
       "scale": 1.0
     },
@@ -613,12 +367,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane",
-      "rect": [
-        8.0,
-        8.0,
-        216.0,
-        664.0
-      ],
+      "rect": [8.0, 8.0, 216.0, 664.0],
       "role": "group",
       "scale": 1.0
     },
@@ -633,12 +382,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar",
-      "rect": [
-        8.0,
-        75.0,
-        216.0,
-        597.0
-      ],
+      "rect": [8.0, 75.0, 216.0, 597.0],
       "role": "group",
       "scale": 1.0
     },
@@ -653,12 +397,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-header",
-      "rect": [
-        8.0,
-        75.0,
-        216.0,
-        46.0
-      ],
+      "rect": [8.0, 75.0, 216.0, 46.0],
       "role": "group",
       "scale": 1.0
     },
@@ -673,12 +412,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-header/brand",
-      "rect": [
-        16.0,
-        79.0,
-        200.0,
-        30.0
-      ],
+      "rect": [16.0, 79.0, 200.0, 30.0],
       "role": "group",
       "scale": 1.0
     },
@@ -693,12 +427,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-header/brand/brand-mark",
-      "rect": [
-        16.0,
-        81.0,
-        26.0,
-        26.0
-      ],
+      "rect": [16.0, 81.0, 26.0, 26.0],
       "role": "group",
       "scale": 1.0
     },
@@ -713,12 +442,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-header/brand/brand-mark/#0",
-      "rect": [
-        24.25,
-        87.0,
-        9.5,
-        14.0
-      ],
+      "rect": [24.25, 87.0, 9.5, 14.0],
       "role": "text",
       "scale": 1.0,
       "text": "T"
@@ -734,12 +458,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-header/brand/brand-words",
-      "rect": [
-        51.0,
-        79.0,
-        76.0,
-        30.0
-      ],
+      "rect": [51.0, 79.0, 76.0, 30.0],
       "role": "group",
       "scale": 1.0
     },
@@ -754,15 +473,10 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-header/brand/brand-words/#0",
-      "rect": [
-        51.0,
-        79.0,
-        76.0,
-        18.0
-      ],
+      "rect": [51.0, 79.0, 76.0, 18.0],
       "role": "text",
       "scale": 1.0,
-      "text": "Todiist"
+      "text": "todoist"
     },
     {
       "blur": 0.0,
@@ -775,12 +489,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-header/brand/brand-words/#1",
-      "rect": [
-        51.0,
-        97.0,
-        76.0,
-        12.0
-      ],
+      "rect": [51.0, 97.0, 76.0, 12.0],
       "role": "text",
       "scale": 1.0,
       "text": "Habits & todos"
@@ -796,12 +505,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-scroll",
-      "rect": [
-        8.0,
-        121.0,
-        216.0,
-        491.0
-      ],
+      "rect": [8.0, 121.0, 216.0, 491.0],
       "role": "group",
       "scale": 1.0
     },
@@ -817,12 +521,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-scroll/sidebar-list",
-      "rect": [
-        8.0,
-        121.0,
-        216.0,
-        92.0
-      ],
+      "rect": [8.0, 121.0, 216.0, 92.0],
       "role": "list",
       "scale": 1.0
     },
@@ -838,12 +537,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-scroll/sidebar-list/nav-habits",
-      "rect": [
-        16.0,
-        121.0,
-        200.0,
-        28.0
-      ],
+      "rect": [16.0, 121.0, 200.0, 28.0],
       "role": "listitem",
       "scale": 1.0
     },
@@ -859,12 +553,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-scroll/sidebar-list/nav-habits/label",
-      "rect": [
-        24.0,
-        125.0,
-        171.0,
-        20.0
-      ],
+      "rect": [24.0, 125.0, 171.0, 20.0],
       "role": "text",
       "scale": 1.0,
       "text": "Habits"
@@ -881,12 +570,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-scroll/sidebar-list/nav-habits/detail",
-      "rect": [
-        201.0,
-        129.0,
-        7.0,
-        12.0
-      ],
+      "rect": [201.0, 129.0, 7.0, 12.0],
       "role": "text",
       "scale": 1.0,
       "text": "3"
@@ -903,12 +587,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-scroll/sidebar-list/nav-todos",
-      "rect": [
-        16.0,
-        149.0,
-        200.0,
-        28.0
-      ],
+      "rect": [16.0, 149.0, 200.0, 28.0],
       "role": "listitem",
       "scale": 1.0
     },
@@ -924,12 +603,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-scroll/sidebar-list/nav-todos/label",
-      "rect": [
-        24.0,
-        153.0,
-        171.0,
-        20.0
-      ],
+      "rect": [24.0, 153.0, 171.0, 20.0],
       "role": "text",
       "scale": 1.0,
       "text": "Todos"
@@ -946,12 +620,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-scroll/sidebar-list/nav-todos/detail",
-      "rect": [
-        201.0,
-        157.0,
-        7.0,
-        12.0
-      ],
+      "rect": [201.0, 157.0, 7.0, 12.0],
       "role": "text",
       "scale": 1.0,
       "text": "3"
@@ -969,12 +638,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-scroll/sidebar-list/nav-done",
-      "rect": [
-        16.0,
-        177.0,
-        200.0,
-        28.0
-      ],
+      "rect": [16.0, 177.0, 200.0, 28.0],
       "role": "listitem",
       "scale": 1.0
     },
@@ -990,12 +654,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-scroll/sidebar-list/nav-done/label",
-      "rect": [
-        24.0,
-        181.0,
-        171.0,
-        20.0
-      ],
+      "rect": [24.0, 181.0, 171.0, 20.0],
       "role": "text",
       "scale": 1.0,
       "text": "Done"
@@ -1012,12 +671,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-scroll/sidebar-list/nav-done/detail",
-      "rect": [
-        201.0,
-        185.0,
-        7.0,
-        12.0
-      ],
+      "rect": [201.0, 185.0, 7.0, 12.0],
       "role": "text",
       "scale": 1.0,
       "text": "2"
@@ -1033,12 +687,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-footer",
-      "rect": [
-        8.0,
-        612.0,
-        216.0,
-        60.0
-      ],
+      "rect": [8.0, 612.0, 216.0, 60.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1053,12 +702,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-footer/sidebar-footer",
-      "rect": [
-        16.0,
-        620.0,
-        200.0,
-        44.0
-      ],
+      "rect": [16.0, 620.0, 200.0, 44.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1074,12 +718,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-footer/sidebar-footer/nav-settings",
-      "rect": [
-        16.0,
-        620.0,
-        200.0,
-        28.0
-      ],
+      "rect": [16.0, 620.0, 200.0, 28.0],
       "role": "listitem",
       "scale": 1.0
     },
@@ -1095,12 +734,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-footer/sidebar-footer/nav-settings/label",
-      "rect": [
-        24.0,
-        624.0,
-        163.5,
-        20.0
-      ],
+      "rect": [24.0, 624.0, 163.5, 20.0],
       "role": "text",
       "scale": 1.0,
       "text": "Settings"
@@ -1117,12 +751,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-footer/sidebar-footer/nav-settings/detail",
-      "rect": [
-        193.5,
-        628.0,
-        14.5,
-        12.0
-      ],
+      "rect": [193.5, 628.0, 14.5, 12.0],
       "role": "text",
       "scale": 1.0,
       "text": "⌘,"
@@ -1138,12 +767,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/sidebar-pane/sidebar/sidebar-footer/sidebar-footer/#1",
-      "rect": [
-        16.0,
-        652.0,
-        200.0,
-        12.0
-      ],
+      "rect": [16.0, 652.0, 200.0, 12.0],
       "role": "text",
       "scale": 1.0,
       "text": "Local-first"
@@ -1159,12 +783,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane",
-      "rect": [
-        224.0,
-        8.0,
-        728.0,
-        664.0
-      ],
+      "rect": [224.0, 8.0, 728.0, 664.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1180,12 +799,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/toolbar",
-      "rect": [
-        224.0,
-        75.0,
-        728.0,
-        48.0
-      ],
+      "rect": [224.0, 75.0, 728.0, 48.0],
       "role": "toolbar",
       "scale": 1.0
     },
@@ -1200,12 +814,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/toolbar/center",
-      "rect": [
-        224.0,
-        75.0,
-        728.0,
-        48.0
-      ],
+      "rect": [224.0, 75.0, 728.0, 48.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1221,12 +830,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/toolbar/center/title",
-      "rect": [
-        571.5,
-        89.0,
-        33.0,
-        20.0
-      ],
+      "rect": [571.5, 89.0, 33.0, 20.0],
       "role": "text",
       "scale": 1.0,
       "text": "Done"
@@ -1242,12 +846,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/toolbar/leading",
-      "rect": [
-        236.0,
-        99.0,
-        0.0,
-        0.0
-      ],
+      "rect": [236.0, 99.0, 0.0, 0.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1262,12 +861,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/toolbar/spacer",
-      "rect": [
-        244.0,
-        99.0,
-        688.0,
-        0.0
-      ],
+      "rect": [244.0, 99.0, 688.0, 0.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1282,12 +876,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/toolbar/trailing",
-      "rect": [
-        940.0,
-        99.0,
-        0.0,
-        0.0
-      ],
+      "rect": [940.0, 99.0, 0.0, 0.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1302,12 +891,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content",
-      "rect": [
-        224.0,
-        123.0,
-        728.0,
-        549.0
-      ],
+      "rect": [224.0, 123.0, 728.0, 549.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1322,12 +906,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view",
-      "rect": [
-        224.0,
-        123.0,
-        728.0,
-        549.0
-      ],
+      "rect": [224.0, 123.0, 728.0, 549.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1342,12 +921,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/page-header",
-      "rect": [
-        248.0,
-        147.0,
-        680.0,
-        51.0
-      ],
+      "rect": [248.0, 147.0, 680.0, 51.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1363,12 +937,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/page-header/page-title",
-      "rect": [
-        248.0,
-        147.0,
-        680.0,
-        28.0
-      ],
+      "rect": [248.0, 147.0, 680.0, 28.0],
       "role": "heading",
       "scale": 1.0,
       "text": "Done"
@@ -1384,12 +953,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/page-header/#1",
-      "rect": [
-        248.0,
-        178.0,
-        680.0,
-        20.0
-      ],
+      "rect": [248.0, 178.0, 680.0, 20.0],
       "role": "text",
       "scale": 1.0,
       "text": "November 6, 2026 · 2 completed · newest first"
@@ -1405,12 +969,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/done-scroll-scroll-area",
-      "rect": [
-        248.0,
-        216.0,
-        680.0,
-        432.0
-      ],
+      "rect": [248.0, 216.0, 680.0, 432.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1425,12 +984,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/done-scroll-scroll-area/done-scroll",
-      "rect": [
-        248.0,
-        216.0,
-        680.0,
-        432.0
-      ],
+      "rect": [248.0, 216.0, 680.0, 432.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1445,12 +999,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/done-scroll-scroll-area/done-scroll/done-scroll-content",
-      "rect": [
-        248.0,
-        216.0,
-        680.0,
-        138.0
-      ],
+      "rect": [248.0, 216.0, 680.0, 138.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1465,12 +1014,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/done-scroll-scroll-area/done-scroll/done-scroll-content/done-todo-dentist",
-      "rect": [
-        248.0,
-        216.0,
-        680.0,
-        61.0
-      ],
+      "rect": [248.0, 216.0, 680.0, 61.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1485,12 +1029,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/done-scroll-scroll-area/done-scroll/done-scroll-content/done-todo-dentist/done-mark",
-      "rect": [
-        262.0,
-        237.5,
-        18.0,
-        18.0
-      ],
+      "rect": [262.0, 237.5, 18.0, 18.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1505,12 +1044,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/done-scroll-scroll-area/done-scroll/done-scroll-content/done-todo-dentist/done-mark/#0",
-      "rect": [
-        266.0,
-        240.5,
-        10.0,
-        12.0
-      ],
+      "rect": [266.0, 240.5, 10.0, 12.0],
       "role": "text",
       "scale": 1.0,
       "text": "✓"
@@ -1526,12 +1060,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/done-scroll-scroll-area/done-scroll/done-scroll-content/done-todo-dentist/done-words",
-      "rect": [
-        292.0,
-        230.0,
-        622.0,
-        33.0
-      ],
+      "rect": [292.0, 230.0, 622.0, 33.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1546,12 +1075,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/done-scroll-scroll-area/done-scroll/done-scroll-content/done-todo-dentist/done-words/#0",
-      "rect": [
-        292.0,
-        230.0,
-        622.0,
-        20.0
-      ],
+      "rect": [292.0, 230.0, 622.0, 20.0],
       "role": "text",
       "scale": 1.0,
       "text": "Book dentist appointment"
@@ -1567,12 +1091,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/done-scroll-scroll-area/done-scroll/done-scroll-content/done-todo-dentist/done-words/#1",
-      "rect": [
-        292.0,
-        251.0,
-        622.0,
-        12.0
-      ],
+      "rect": [292.0, 251.0, 622.0, 12.0],
       "role": "text",
       "scale": 1.0,
       "text": "Completed Nov 4, 2026"
@@ -1588,12 +1107,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/done-scroll-scroll-area/done-scroll/done-scroll-content/done-todo-tax",
-      "rect": [
-        248.0,
-        285.0,
-        680.0,
-        61.0
-      ],
+      "rect": [248.0, 285.0, 680.0, 61.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1608,12 +1122,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/done-scroll-scroll-area/done-scroll/done-scroll-content/done-todo-tax/done-mark",
-      "rect": [
-        262.0,
-        306.5,
-        18.0,
-        18.0
-      ],
+      "rect": [262.0, 306.5, 18.0, 18.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1628,12 +1137,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/done-scroll-scroll-area/done-scroll/done-scroll-content/done-todo-tax/done-mark/#0",
-      "rect": [
-        266.0,
-        309.5,
-        10.0,
-        12.0
-      ],
+      "rect": [266.0, 309.5, 10.0, 12.0],
       "role": "text",
       "scale": 1.0,
       "text": "✓"
@@ -1649,12 +1153,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/done-scroll-scroll-area/done-scroll/done-scroll-content/done-todo-tax/done-words",
-      "rect": [
-        292.0,
-        299.0,
-        622.0,
-        33.0
-      ],
+      "rect": [292.0, 299.0, 622.0, 33.0],
       "role": "group",
       "scale": 1.0
     },
@@ -1669,12 +1168,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/done-scroll-scroll-area/done-scroll/done-scroll-content/done-todo-tax/done-words/#0",
-      "rect": [
-        292.0,
-        299.0,
-        622.0,
-        20.0
-      ],
+      "rect": [292.0, 299.0, 622.0, 20.0],
       "role": "text",
       "scale": 1.0,
       "text": "Send tax receipts to Priya"
@@ -1690,12 +1184,7 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/done-scroll-scroll-area/done-scroll/done-scroll-content/done-todo-tax/done-words/#1",
-      "rect": [
-        292.0,
-        320.0,
-        622.0,
-        12.0
-      ],
+      "rect": [292.0, 320.0, 622.0, 12.0],
       "role": "text",
       "scale": 1.0,
       "text": "Completed Oct 30, 2026"
@@ -1711,20 +1200,10 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/done-scroll-scroll-area/scroll-bar",
-      "rect": [
-        914.0,
-        218.0,
-        14.0,
-        0.0
-      ],
+      "rect": [914.0, 218.0, 14.0, 0.0],
       "role": "group",
       "scale": 1.0,
-      "target": [
-        248.0,
-        216.0,
-        0.0,
-        0.0
-      ]
+      "target": [248.0, 216.0, 0.0, 0.0]
     },
     {
       "blur": 0.0,
@@ -1737,20 +1216,10 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/done-scroll-scroll-area/scroll-bar/thumb-slot",
-      "rect": [
-        916.0,
-        218.0,
-        10.0,
-        0.0
-      ],
+      "rect": [916.0, 218.0, 10.0, 0.0],
       "role": "group",
       "scale": 1.0,
-      "target": [
-        248.0,
-        216.0,
-        0.0,
-        0.0
-      ]
+      "target": [248.0, 216.0, 0.0, 0.0]
     },
     {
       "blur": 0.0,
@@ -1763,30 +1232,17 @@
       "loopPhase": null,
       "opacity": 1.0,
       "path": "app-root/shell/main-pane/main-content/done-view/done-scroll-scroll-area/scroll-bar/thumb-slot/thumb",
-      "rect": [
-        920.0,
-        218.0,
-        6.0,
-        0.0
-      ],
+      "rect": [920.0, 218.0, 6.0, 0.0],
       "role": "group",
       "scale": 1.0,
-      "target": [
-        248.0,
-        216.0,
-        0.0,
-        0.0
-      ]
+      "target": [248.0, 216.0, 0.0, 0.0]
     }
   ],
   "reduced_motion": false,
   "scale": 2.0,
   "t": 0.0,
   "time_scale": 1.0,
-  "title": "Todiist",
-  "viewport": [
-    960.0,
-    680.0
-  ],
+  "title": "todoist",
+  "viewport": [960.0, 680.0],
   "warnings": []
 }

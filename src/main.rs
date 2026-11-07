@@ -1,4 +1,4 @@
-//! Todiist Native: the Rune desktop app.
+//! todoist Native: the Rune desktop app.
 //!
 //! `cargo run` opens the window. `cargo run -- --snap app.png` renders it headlessly,
 //! `cargo run -- --tree tree.json` dumps the element/accessibility tree, and `--scene NAME`
@@ -194,10 +194,10 @@ fn sample_release() -> Release {
         version: "0.2.0".parse().expect("a valid snapshot version"),
         pub_date: Some("2026-11-06T18:00:00Z".into()),
         notes: Some("Fix habit graph rollover; add a Settings update check.".into()),
-        notes_url: Some("https://todiist.app/releases/0.2.0".into()),
+        notes_url: Some("https://todoist.app/releases/0.2.0".into()),
         mandatory: false,
         artifact: Artifact {
-            url: "https://releases.todiist.app/0.2.0/todiist-0.2.0-x86_64.AppImage".into(),
+            url: "https://releases.todoist.app/0.2.0/todoist-0.2.0-x86_64.AppImage".into(),
             signature: Some("untrusted comment: snapshot\n".into()),
             sha256: "0".repeat(64),
             size: 24_576_000,
@@ -249,13 +249,13 @@ const SCENES: &[Scene] = &[
 fn main() {
     rune::set_app_id(rune_native_app::store::APP_ID);
     rune::run(AppSpec {
-        title: "Todiist",
+        title: "todoist",
         size: (960.0, 680.0),
         scenes: SCENES,
         setup: Some(setup),
         poll: Some(poll),
         on_key: Some(on_key),
-        ..AppSpec::new("Todiist", (960.0, 680.0), init, ui::view)
+        ..AppSpec::new("todoist", (960.0, 680.0), init, ui::view)
     });
 }
 
@@ -603,7 +603,7 @@ mod tests {
         assert!(
             find_text(
                 &tree,
-                &format!("Todiist Native {}", env!("CARGO_PKG_VERSION"))
+                &format!("todoist Native {}", env!("CARGO_PKG_VERSION"))
             )
             .is_some()
         );
