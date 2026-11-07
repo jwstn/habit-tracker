@@ -1243,6 +1243,15 @@ mod tests {
     }
 
     #[test]
+    fn adding_a_bulk_row_requests_scrolling_to_it() {
+        let mut state = base();
+        update(&mut state, Msg::BulkAddForRoute);
+        update(&mut state, Msg::BulkAddRow);
+
+        assert_eq!(state.pending_reveal.as_deref(), Some("bulk-row-wrap-3"));
+    }
+
+    #[test]
     fn bulk_rows_add_and_remove_but_keep_one() {
         let mut state = base();
         update(&mut state, Msg::BulkAddForRoute);
