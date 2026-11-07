@@ -109,15 +109,15 @@ impl Default for PaletteState {
     }
 }
 
-/// Three empty item inputs, with the first focused.
+/// One empty item input, focused.
 fn initial_bulk_rows() -> Vec<TextEdit> {
-    (0..3)
-        .map(|index| {
-            let mut edit = TextEdit::new("");
-            edit.focused = index == 0;
-            edit
-        })
-        .collect()
+    vec![new_bulk_row(true)]
+}
+
+fn new_bulk_row(focused: bool) -> TextEdit {
+    let mut edit = TextEdit::new("");
+    edit.focused = focused;
+    edit
 }
 
 impl PaletteState {
@@ -151,7 +151,7 @@ impl PaletteState {
         self.selected = 0;
     }
 
-    /// Resets the bulk editor to three empty rows, with the first focused.
+    /// Resets the bulk editor to one empty row, focused.
     pub fn reset_bulk_rows(&mut self) {
         self.bulk_rows = initial_bulk_rows();
     }
@@ -159,9 +159,7 @@ impl PaletteState {
     /// Appends a focused empty row.
     pub fn add_bulk_row(&mut self) {
         self.unfocus_bulk_rows();
-        let mut edit = TextEdit::new("");
-        edit.focused = true;
-        self.bulk_rows.push(edit);
+        self.bulk_rows.push(new_bulk_row(true));
     }
 
     /// Removes a row, keeping at least one and moving focus to a neighbour.

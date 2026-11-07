@@ -664,6 +664,7 @@ fn submit_bulk(state: &mut AppState, follow: bool) {
         if record_write(state, result) {
             state.habits.splice(0..0, habits);
             state.palette.close();
+            state.pending_reveal = None;
             if follow {
                 state.route = Route::Habits;
                 state.pending_reveal = Some(first_key);
@@ -686,6 +687,7 @@ fn submit_bulk(state: &mut AppState, follow: bool) {
         if record_write(state, result) {
             state.todos.splice(0..0, todos);
             state.palette.close();
+            state.pending_reveal = None;
             if follow {
                 // New todos are active, so follow lands in Todos even when bulk add
                 // was opened from Done.
@@ -1235,11 +1237,11 @@ mod tests {
     }
 
     #[test]
-    fn bulk_add_opens_with_three_empty_rows_and_the_first_focused() {
+    fn bulk_add_opens_with_one_empty_row_and_the_first_focused() {
         let mut state = base();
         update(&mut state, Msg::BulkAddForRoute);
 
-        assert_eq!(state.palette.bulk_rows.len(), 3);
+        assert_eq!(state.palette.bulk_rows.len(), 1);
         assert!(
             state
                 .palette
@@ -1259,7 +1261,7 @@ mod tests {
         update(&mut state, Msg::BulkAddForRoute);
         update(&mut state, Msg::BulkAddRow);
 
-        assert_eq!(state.pending_reveal.as_deref(), Some("bulk-row-wrap-3"));
+        assert_eq!(state.pending_reveal.as_deref(), Some("bulk-row-wrap-1"));
     }
 
     #[test]
@@ -1268,15 +1270,10 @@ mod tests {
         update(&mut state, Msg::BulkAddForRoute);
 
         update(&mut state, Msg::BulkAddRow);
-        assert_eq!(state.palette.bulk_rows.len(), 4);
-        assert!(state.palette.bulk_rows[3].focused);
+        assert_eq!(state.palette.bulk_rows.len(), 2);
+        assert!(state.palette.bulk_rows[1].focused);
 
-        update(&mut state, Msg::BulkRemoveRow(3));
-        assert_eq!(state.palette.bulk_rows.len(), 3);
-        assert!(state.palette.bulk_rows[2].focused);
-
-        update(&mut state, Msg::BulkRemoveRow(0));
-        update(&mut state, Msg::BulkRemoveRow(0));
+        update(&mut state, Msg::BulkRemoveRow(1));
         assert_eq!(state.palette.bulk_rows.len(), 1);
         assert!(state.palette.bulk_rows[0].focused);
 
@@ -1289,6 +1286,8 @@ mod tests {
     fn bulk_habits_submit_closes_and_persists_in_item_order() {
         let mut state = base();
         update(&mut state, Msg::BulkAddForRoute);
+        update(&mut state, Msg::BulkAddRow);
+        update(&mut state, Msg::BulkAddRow);
         state.palette.bulk_rows[0].text = "Read".into();
         state.palette.bulk_rows[1].text = "Walk".into();
         state.palette.bulk_rows[2].text = "Meditate".into();
@@ -1321,6 +1320,7 @@ mod tests {
         let mut state = base();
         update(&mut state, Msg::Navigate(Route::Todos));
         update(&mut state, Msg::BulkAddForRoute);
+        update(&mut state, Msg::BulkAddRow);
         state.palette.bulk_rows[0].text = "Renew passport".into();
         state.palette.bulk_rows[1].text = "Draft Q4 goals".into();
 

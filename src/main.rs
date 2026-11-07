@@ -257,8 +257,6 @@ fn scene_palette_bulk(s: &mut AppState) {
     populate(s);
     s.palette.open_bulk(PaletteMode::BulkTodos);
     s.palette.bulk_rows[0].text = "Renew passport".into();
-    s.palette.bulk_rows[1].text = "Draft Q4 goals".into();
-    s.palette.bulk_rows[2].text = "Pick up dry cleaning".into();
 }
 
 fn scene_palette_search(s: &mut AppState) {
@@ -867,7 +865,7 @@ mod tests {
         settle(&mut rt);
         assert!(rt.state.palette.open);
         assert_eq!(rt.state.palette.mode, PaletteMode::BulkHabits);
-        assert_eq!(rt.state.palette.bulk_rows.len(), 3);
+        assert_eq!(rt.state.palette.bulk_rows.len(), 1);
         assert!(rt.state.palette.bulk_rows[0].focused);
 
         type_into(&mut rt, "bulk-row-0", "Read");
@@ -876,8 +874,8 @@ mod tests {
             mods: Mods::default(),
         });
         rt.frame(0.0);
-        assert_eq!(rt.state.palette.bulk_rows.len(), 4);
-        assert!(rt.state.palette.bulk_rows[3].focused);
+        assert_eq!(rt.state.palette.bulk_rows.len(), 2);
+        assert!(rt.state.palette.bulk_rows[1].focused);
         type_focused(&mut rt, "Walk");
         rt.key(KeyEvent {
             key: Key::Enter,
@@ -925,38 +923,39 @@ mod tests {
             mods: Mods::default(),
         });
         settle(&mut rt);
-        assert_eq!(rt.state.palette.bulk_rows.len(), 3);
+        assert_eq!(rt.state.palette.bulk_rows.len(), 1);
 
         let tree = rt.accessibility_json();
-        for index in 1..=3 {
-            assert!(
-                find_role_name(&tree, "text-input", &format!("Habit {index}")).is_some(),
-                "item {index} has a named input"
-            );
-            assert!(
-                find_role_name(&tree, "button", &format!("Remove habit {index}")).is_some(),
-                "item {index} has a named remove action"
-            );
-        }
+        assert!(
+            find_role_name(&tree, "text-input", "Habit 1").is_some(),
+            "the first item has a named input"
+        );
+        assert!(
+            find_role_name(&tree, "button", "Remove habit 1").is_none(),
+            "a single item has no remove action"
+        );
 
         click(&mut rt, "bulk-add-row");
         settle(&mut rt);
-        assert_eq!(rt.state.palette.bulk_rows.len(), 4);
-        assert!(rt.state.palette.bulk_rows[3].focused);
+        assert_eq!(rt.state.palette.bulk_rows.len(), 2);
+        assert!(rt.state.palette.bulk_rows[1].focused);
         assert!(
-            find_role_name(&rt.accessibility_json(), "text-input", "Habit 4").is_some(),
+            find_role_name(&rt.accessibility_json(), "text-input", "Habit 2").is_some(),
             "the added item is focusable and named"
         );
+        assert!(
+            find_role_name(&rt.accessibility_json(), "button", "Remove habit 1").is_some(),
+            "multiple items have remove actions"
+        );
 
-        click(&mut rt, "bulk-remove-3");
-        settle(&mut rt);
-        assert_eq!(rt.state.palette.bulk_rows.len(), 3);
-
-        click(&mut rt, "bulk-remove-0");
-        click(&mut rt, "bulk-remove-0");
+        click(&mut rt, "bulk-remove-1");
         settle(&mut rt);
         assert_eq!(rt.state.palette.bulk_rows.len(), 1);
         assert!(rt.state.palette.bulk_rows[0].focused);
+        assert!(
+            find_role_name(&rt.accessibility_json(), "button", "Remove habit 1").is_none(),
+            "the remove action disappears when only one item remains"
+        );
     }
 
     #[test]

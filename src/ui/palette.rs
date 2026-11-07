@@ -290,22 +290,25 @@ fn bulk_body(s: &AppState, k: &Kit) -> El {
                 .build(k)
                 .key(format!("bulk-row-{index}"));
 
-            let remove = Button::new(format!("Remove {noun} {}", index + 1))
-                .label_with(|font, ink| text("Remove".to_owned()).font(font).color(ink))
-                .variant(ButtonVariant::GhostMuted)
-                .control_size(ControlSize::Small)
-                .disabled(s.palette.bulk_rows.len() <= 1)
-                .on_press(move |s: &mut AppState| update(s, Msg::BulkRemoveRow(index)))
-                .build(k)
-                .key(format!("bulk-remove-{index}"));
-
-            row()
+            let mut item = row()
                 .key(format!("bulk-row-wrap-{index}"))
                 .w_full()
                 .gap(8.0)
                 .center_y()
-                .child(input.grow(1.0))
-                .child(remove)
+                .child(input.grow(1.0));
+
+            if s.palette.bulk_rows.len() > 1 {
+                item = item.child(
+                    Button::new(format!("Remove {noun} {}", index + 1))
+                        .label_with(|font, ink| text("Remove".to_owned()).font(font).color(ink))
+                        .variant(ButtonVariant::GhostMuted)
+                        .control_size(ControlSize::Small)
+                        .on_press(move |s: &mut AppState| update(s, Msg::BulkRemoveRow(index)))
+                        .build(k)
+                        .key(format!("bulk-remove-{index}")),
+                );
+            }
+            item
         })
         .collect();
 
