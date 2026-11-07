@@ -79,7 +79,7 @@ See [docs/RELEASING.md](docs/RELEASING.md) for the `cargo-generate-rpm` flow.
 | `↑/↓`, `PageUp/PageDown`, `Home/End` | Move through the palette |
 | `Enter` | Run the selected command or jump to the result |
 | `Esc` | Close the palette or a dialog |
-| `Enter` in bulk add | Insert a new line |
+| `Enter` in bulk add | Add another item input |
 | `Ctrl+Enter` in bulk add | Save and stay |
 | `Cmd/Ctrl+Shift+Enter` in bulk add | Save and follow the new items |
 

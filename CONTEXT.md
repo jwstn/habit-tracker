@@ -49,7 +49,7 @@ The in-app table of every shortcut, shown in Settings and in its own dialog.
 _Avoid_: hotkeys, key map
 
 **Bulk add**:
-Creating several Habits or Todos from one multi-line panel.
+Creating several Habits or Todos from one input per item in the palette.
 _Avoid_: batch entry, quick add
 
 **Follow**:

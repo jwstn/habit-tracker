@@ -48,8 +48,8 @@ impl PaletteMode {
             Self::SearchHabits => "Filter habits by title",
             Self::SearchTodos => "Filter open todos by title",
             Self::SearchDone => "Filter completed todos by title",
-            Self::BulkHabits => "One habit per line",
-            Self::BulkTodos => "One todo per line",
+            Self::BulkHabits => "One habit per item",
+            Self::BulkTodos => "One todo per item",
         }
     }
 }
@@ -93,7 +93,7 @@ pub struct PaletteState {
     pub open: bool,
     pub mode: PaletteMode,
     pub query: TextEdit,
-    pub bulk: TextEdit,
+    pub bulk_rows: Vec<TextEdit>,
     pub selected: usize,
 }
 
@@ -103,10 +103,21 @@ impl Default for PaletteState {
             open: false,
             mode: PaletteMode::Commands,
             query: TextEdit::new(""),
-            bulk: TextEdit::new(""),
+            bulk_rows: initial_bulk_rows(),
             selected: 0,
         }
     }
+}
+
+/// Three empty item inputs, with the first focused.
+fn initial_bulk_rows() -> Vec<TextEdit> {
+    (0..3)
+        .map(|index| {
+            let mut edit = TextEdit::new("");
+            edit.focused = index == 0;
+            edit
+        })
+        .collect()
 }
 
 impl PaletteState {
@@ -116,17 +127,16 @@ impl PaletteState {
         self.mode = PaletteMode::Commands;
         self.query.text.clear();
         self.query.focused = true;
-        self.bulk.focused = false;
+        self.unfocus_bulk_rows();
         self.selected = 0;
     }
 
-    /// Opens a bulk-add panel with a fresh editor.
+    /// Opens a bulk-add panel with fresh item inputs.
     pub fn open_bulk(&mut self, mode: PaletteMode) {
         debug_assert!(mode.is_bulk());
         self.open = true;
         self.mode = mode;
-        self.bulk.text.clear();
-        self.bulk.focused = true;
+        self.reset_bulk_rows();
         self.query.focused = false;
         self.selected = 0;
     }
@@ -137,8 +147,47 @@ impl PaletteState {
         self.mode = mode;
         self.query.text.clear();
         self.query.focused = true;
-        self.bulk.focused = false;
+        self.unfocus_bulk_rows();
         self.selected = 0;
+    }
+
+    /// Resets the bulk editor to three empty rows, with the first focused.
+    pub fn reset_bulk_rows(&mut self) {
+        self.bulk_rows = initial_bulk_rows();
+    }
+
+    /// Appends a focused empty row.
+    pub fn add_bulk_row(&mut self) {
+        self.unfocus_bulk_rows();
+        let mut edit = TextEdit::new("");
+        edit.focused = true;
+        self.bulk_rows.push(edit);
+    }
+
+    /// Removes a row, keeping at least one and moving focus to a neighbour.
+    pub fn remove_bulk_row(&mut self, index: usize) {
+        if self.bulk_rows.len() <= 1 || index >= self.bulk_rows.len() {
+            return;
+        }
+        self.bulk_rows.remove(index);
+        self.unfocus_bulk_rows();
+        let focus = index.min(self.bulk_rows.len() - 1);
+        self.bulk_rows[focus].focused = true;
+    }
+
+    /// Non-empty trimmed item texts, in row order.
+    pub fn bulk_texts(&self) -> Vec<String> {
+        self.bulk_rows
+            .iter()
+            .map(|row| row.text.trim().to_owned())
+            .filter(|text| !text.is_empty())
+            .collect()
+    }
+
+    fn unfocus_bulk_rows(&mut self) {
+        for row in &mut self.bulk_rows {
+            row.focused = false;
+        }
     }
 
     pub fn close(&mut self) {
