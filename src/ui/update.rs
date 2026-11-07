@@ -19,7 +19,7 @@ pub fn banner(s: &AppState, k: &Kit) -> Option<El> {
             k,
             k.c.info,
             "Verifying update",
-            &format!("Checking the downloaded todoist {}…", release.version),
+            &format!("Checking the downloaded Todiist {}…", release.version),
             Vec::new(),
         )),
         UpdateState::ReadyToInstall {
@@ -31,7 +31,7 @@ pub fn banner(s: &AppState, k: &Kit) -> Option<El> {
             k,
             k.c.info,
             "Installing update",
-            &format!("Installing todoist {}…", release.version),
+            &format!("Installing Todiist {}…", release.version),
             Vec::new(),
         )),
         UpdateState::UpToDate { manual: true, .. } => Some(status_banner(
@@ -39,7 +39,7 @@ pub fn banner(s: &AppState, k: &Kit) -> Option<El> {
             k.c.success,
             "Up to date",
             &format!(
-                "todoist {} is the latest version.",
+                "Todiist {} is the latest version.",
                 update::current_version()
             ),
             vec![later_button(k, "Later")],
@@ -71,7 +71,7 @@ fn available_banner(k: &Kit, release: &Release) -> El {
             .key("update-download"),
     );
 
-    let mut message = format!("todoist {} is available.", release.version);
+    let mut message = format!("Todiist {} is available.", release.version);
     if let Some(notes) = note_summary(release.notes.as_deref()) {
         message.push(' ');
         message.push_str(&notes);
@@ -93,7 +93,7 @@ fn downloading_banner(k: &Kit, release: &Release, downloaded: u64, total: u64) -
     };
     let progress = Progress::new(Some(fraction))
         .label(format!(
-            "Downloading todoist {} · {} of {}",
+            "Downloading Todiist {} · {} of {}",
             release.version,
             human_bytes(downloaded),
             human_bytes(total)
@@ -112,7 +112,7 @@ fn ready_banner(k: &Kit, release: &Release, can_self_install: bool) -> El {
 
     if can_self_install {
         title = "Restart to update";
-        message = format!("todoist {} is ready. Restart to finish.", release.version);
+        message = format!("Todiist {} is ready. Restart to finish.", release.version);
         actions.push(
             Button::new("Restart")
                 .variant(ButtonVariant::Submit)
@@ -124,7 +124,7 @@ fn ready_banner(k: &Kit, release: &Release, can_self_install: bool) -> El {
     } else {
         title = "Update available";
         message = format!(
-            "todoist {} is downloaded. Open the release page to install it.",
+            "Todiist {} is downloaded. Open the release page to install it.",
             release.version
         );
         let (url, label) = match &release.notes_url {
@@ -272,7 +272,7 @@ pub fn settings_section(s: &AppState, k: &Kit) -> El {
                 .gap(8.0)
                 .center_y()
                 .child(
-                    text(format!("todoist Native {}", update::current_version()))
+                    text(format!("Todiist Native {}", update::current_version()))
                         .font(k.ty.small)
                         .color(k.c.text_muted)
                         .grow(1.0),
@@ -310,25 +310,25 @@ fn settings_status(s: &AppState) -> String {
         UpdateState::Checking { .. } => "Checking for updates…".into(),
         UpdateState::UpToDate { .. } => "You're up to date.".into(),
         UpdateState::Available { release, .. } => {
-            format!("todoist {} is available.", release.version)
+            format!("Todiist {} is available.", release.version)
         }
         UpdateState::Deferred { release, .. } => {
-            format!("todoist {} will be offered again later.", release.version)
+            format!("Todiist {} will be offered again later.", release.version)
         }
         UpdateState::Downloading {
             release,
             downloaded,
             total,
         } => format!(
-            "Downloading todoist {}… {}%",
+            "Downloading Todiist {}… {}%",
             release.version,
             percent(*downloaded, *total)
         ),
-        UpdateState::Verifying { release } => format!("Verifying todoist {}…", release.version),
+        UpdateState::Verifying { release } => format!("Verifying Todiist {}…", release.version),
         UpdateState::ReadyToInstall { release, .. } => {
-            format!("todoist {} is ready to install.", release.version)
+            format!("Todiist {} is ready to install.", release.version)
         }
-        UpdateState::Installing { release } => format!("Installing todoist {}…", release.version),
+        UpdateState::Installing { release } => format!("Installing Todiist {}…", release.version),
         UpdateState::Failed { message, .. } => message.clone(),
     }
 }

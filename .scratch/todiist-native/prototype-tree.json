@@ -41,7 +41,7 @@
                                                 "bounds": [
                                                   57.0, 52.0, 76.0, 18.0
                                                 ],
-                                                "name": "todoist",
+                                                "name": "todiist",
                                                 "role": "label"
                                               },
                                               {
@@ -6853,7 +6853,7 @@
         "role": "group"
       }
     ],
-    "name": "todoist",
+    "name": "todiist",
     "role": "window"
   },
   "anim_t": 0.0,
@@ -7086,7 +7086,7 @@
       "rect": [57.0, 52.0, 76.0, 18.0],
       "role": "text",
       "scale": 1.0,
-      "text": "todoist"
+      "text": "todiist"
     },
     {
       "blur": 0.0,
@@ -14349,7 +14349,7 @@
   "scale": 2.0,
   "t": 0.0,
   "time_scale": 1.0,
-  "title": "todoist",
+  "title": "todiist",
   "viewport": [960.0, 680.0],
   "warnings": []
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the todoist Native update manifest.
+"""Generate the todiist Native update manifest.
 
 The schema is deliberately close to Tauri's static updater manifest, with the
 extra fields this project needs (`sha256`, `size`, `install`, `minimum_version`).

@@ -4,9 +4,9 @@
 | --- | --- |
 | `Packager.toml` | cargo-packager template; render it with `scripts/render-packager-config.sh` |
 | `generate-rpm.toml` | cargo-generate-rpm metadata passed with `--metadata-overwrite` |
-| `com.todoist.native.desktop` | static `.desktop` file for the RPM |
-| `com.todoist.native.desktop.hbs` | Handlebars template used by cargo-packager for the `.deb`/AppImage |
-| `com.todoist.native.metainfo.xml` | AppStream metainfo for `.deb`, `.rpm`, and AppImage |
+| `com.todiist.native.desktop` | static `.desktop` file for the RPM |
+| `com.todiist.native.desktop.hbs` | Handlebars template used by cargo-packager for the `.deb`/AppImage |
+| `com.todiist.native.metainfo.xml` | AppStream metainfo for `.deb`, `.rpm`, and AppImage |
 | `update.json.template` | illustrative manifest shape; the generator is authoritative |
 | `APPIMAGE.md` | AppImage staging and verification notes |
 | `assets/icon.png` | placeholder 1024x1024 master |
@@ -24,16 +24,16 @@ optional steps handled by the release workflow when their secrets are present.
 
 Replace the placeholders:
 
-- `https://github.com/OWNER/todoist-native` in `Packager.toml`,
-  `generate-rpm.toml`, and `com.todoist.native.metainfo.xml`.
+- `https://github.com/OWNER/todiist-native` in `Packager.toml`,
+  `generate-rpm.toml`, and `com.todiist.native.metainfo.xml`.
 - Replace the generated placeholder icon in `assets/` with the real 1024x1024
   master. Regenerate `assets/icons/<size>x<size>.png` and `assets/icon.ico` from
   it.
 - Update the AppStream `<release version="0.1.0" date="2026-11-07"/>` entry so
   the metainfo lists the current release.
 
-The shipped binary is `todoist-native`, and the Linux desktop file installs as
-`todoist-native.desktop` with `Exec=todoist-native` and `Icon=todoist-native`.
-`StartupWMClass=com.todoist.native` is the functional link to Rune's
+The shipped binary is `todiist-native`, and the Linux desktop file installs as
+`todiist-native.desktop` with `Exec=todiist-native` and `Icon=todiist-native`.
+`StartupWMClass=com.todiist.native` is the functional link to Rune's
 `set_app_id`. Keep the `.desktop` files, the metainfo `<binary>`, and the RPM
 assets together if the binary is renamed again.

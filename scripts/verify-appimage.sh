@@ -8,13 +8,13 @@
 #      --appimage-extract-and-run.
 #
 # Usage:
-#   scripts/verify-appimage.sh --appimage artifacts/todoist.AppImage \
+#   scripts/verify-appimage.sh --appimage artifacts/todiist.AppImage \
 #     --out-dir artifacts/appimage-smoke
 set -euo pipefail
 
 appimage=""
 out_dir="target/appimage-smoke"
-binary_name="todoist-native"
+binary_name="todiist-native"
 
 usage() {
   awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"

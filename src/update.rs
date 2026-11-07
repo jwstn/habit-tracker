@@ -34,7 +34,7 @@ pub const DEFER_INTERVAL: Duration = Duration::from_secs(24 * 60 * 60);
 /// The update feed and the embedded minisign public key.
 ///
 /// Both are empty in this build. Set them at compile time with
-/// `todoist_UPDATE_MANIFEST_URL` and `todoist_UPDATE_PUBLIC_KEY`. An empty or
+/// `TODIIST_UPDATE_MANIFEST_URL` and `TODIIST_UPDATE_PUBLIC_KEY`. An empty or
 /// malformed key is deliberately *not* treated as "accept unsigned artifacts":
 /// it puts the app in [`UpdateState::NotConfigured`].
 #[derive(Debug, Clone, Copy)]
@@ -45,15 +45,15 @@ pub struct Config {
 }
 
 pub const CONFIG: Config = Config {
-    manifest_url: match option_env!("todoist_UPDATE_MANIFEST_URL") {
+    manifest_url: match option_env!("TODIIST_UPDATE_MANIFEST_URL") {
         Some(value) => value,
         None => "",
     },
-    public_key: match option_env!("todoist_UPDATE_PUBLIC_KEY") {
+    public_key: match option_env!("TODIIST_UPDATE_PUBLIC_KEY") {
         Some(value) => value,
         None => "",
     },
-    channel: match option_env!("todoist_UPDATE_CHANNEL") {
+    channel: match option_env!("TODIIST_UPDATE_CHANNEL") {
         Some(value) => value,
         None => "stable",
     },
@@ -465,7 +465,7 @@ impl UpdateService {
         let (event_tx, events) = mpsc::channel();
 
         std::thread::Builder::new()
-            .name("todoist-update".into())
+            .name("todiist-update".into())
             .spawn(move || {
                 while let Ok(job) = job_rx.recv() {
                     let send = {
@@ -664,7 +664,7 @@ const DOWNLOAD_CHUNK: usize = 64 * 1024;
 const MAX_ARTIFACT_SIZE: u64 = 512 * 1024 * 1024;
 
 fn user_agent() -> String {
-    format!("todoist/{} ({})", current_version(), target_key())
+    format!("todiist/{} ({})", current_version(), target_key())
 }
 
 fn fetch_url(url: &str) -> Result<String, UpdateError> {
@@ -1050,7 +1050,7 @@ fn install_appimage(release: &Release, artifact: &Path, target: &Path) -> Result
         .parent()
         .ok_or_else(|| UpdateError::Install("the AppImage has no parent folder".into()))?;
     let name = target.file_name().map_or_else(
-        || "todoist.AppImage".into(),
+        || "todiist.AppImage".into(),
         |name| name.to_string_lossy().into_owned(),
     );
     let staged = parent.join(format!(".{name}.new"));
@@ -1085,7 +1085,7 @@ fn install_appimage(release: &Release, artifact: &Path, target: &Path) -> Result
         .arg(pid)
         .arg(target)
         .spawn()
-        .map_err(|err| UpdateError::Install(format!("could not relaunch todoist: {err}")))?;
+        .map_err(|err| UpdateError::Install(format!("could not relaunch todiist: {err}")))?;
     Ok(())
 }
 
@@ -1204,7 +1204,7 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
         let text = manifest_json(
             "0.2.0",
             "darwin-aarch64",
-            "https://releases.todoist.app/0.2.0/todoist.app.zip",
+            "https://releases.todiist.app/0.2.0/todiist.app.zip",
         );
         let manifest = parse_manifest(&text).unwrap();
         let release = select_release_for_targets(
@@ -1258,7 +1258,7 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
         let text = manifest_json(
             "0.2.0",
             "linux-x86_64",
-            "https://releases.todoist.app/0.2.0/todoist.AppImage",
+            "https://releases.todiist.app/0.2.0/todiist.AppImage",
         );
         let manifest = parse_manifest(&text).unwrap();
         let release = select_release(
@@ -1282,7 +1282,7 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
         let text = manifest_json(
             "0.2.0",
             "macos-aarch64",
-            "https://releases.todoist.app/0.2.0/todoist.app.zip",
+            "https://releases.todiist.app/0.2.0/todiist.app.zip",
         );
         let manifest = parse_manifest(&text).unwrap();
         assert!(
@@ -1302,7 +1302,7 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
         let wrong_schema = manifest_json(
             "0.2.0",
             "linux-x86_64",
-            "https://releases.todoist.app/todoist.AppImage",
+            "https://releases.todiist.app/todiist.AppImage",
         )
         .replace("\"schema\": 1", "\"schema\": 2");
         assert!(parse_manifest(&wrong_schema).is_err());
@@ -1310,7 +1310,7 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
         let http = manifest_json(
             "0.2.0",
             "linux-x86_64",
-            "http://releases.todoist.app/todoist.AppImage",
+            "http://releases.todiist.app/todiist.AppImage",
         );
         let manifest = parse_manifest(&http).unwrap();
         assert!(
@@ -1329,7 +1329,7 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
         let bad_digest = manifest_json(
             "0.2.0",
             "linux-x86_64",
-            "https://releases.todoist.app/todoist.AppImage",
+            "https://releases.todiist.app/todiist.AppImage",
         )
         .replace(&"a".repeat(64), "not-a-digest");
         let manifest = parse_manifest(&bad_digest).unwrap();
@@ -1346,7 +1346,7 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
         let zero_size = manifest_json(
             "0.2.0",
             "linux-x86_64",
-            "https://releases.todoist.app/todoist.AppImage",
+            "https://releases.todiist.app/todiist.AppImage",
         )
         .replace("\"size\": 4", "\"size\": 0");
         let manifest = parse_manifest(&zero_size).unwrap();
@@ -1376,14 +1376,14 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
                 "unsigned": ["darwin-aarch64", "windows-x86_64"],
                 "platforms": {{
                     "darwin-aarch64": {{
-                        "url": "https://example.test/todoist.dmg",
+                        "url": "https://example.test/todiist.dmg",
                         "size": 0,
                         "sha256": "{}",
                         "signature": null,
                         "install": "macos-dmg"
                     }},
                     "linux-x86_64": {{
-                        "url": "https://example.test/todoist.AppImage",
+                        "url": "https://example.test/todiist.AppImage",
                         "size": 4,
                         "sha256": "{}",
                         "signature": {},
@@ -1415,7 +1415,7 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
         let text = manifest_json(
             "v0.2.0",
             "linux-x86_64",
-            "https://releases.todoist.app/todoist.AppImage",
+            "https://releases.todiist.app/todiist.AppImage",
         )
         .replace("\"schema\": 1,", "");
         let manifest = parse_manifest(&text).unwrap();
@@ -1444,7 +1444,7 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
         fs::write(&path, b"test").unwrap();
 
         let artifact = Artifact {
-            url: "https://releases.todoist.app/test".into(),
+            url: "https://releases.todiist.app/test".into(),
             signature: Some(SIGNATURE.into()),
             sha256: sha256_hex(b"test"),
             size: 4,
@@ -1461,7 +1461,7 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
         fs::write(&path, b"test").unwrap();
 
         let mut artifact = Artifact {
-            url: "https://releases.todoist.app/test".into(),
+            url: "https://releases.todiist.app/test".into(),
             signature: Some(SIGNATURE.into()),
             sha256: sha256_hex(b"test"),
             size: 4,
@@ -1512,7 +1512,7 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
         fs::write(&path, b"tent").unwrap();
 
         let artifact = Artifact {
-            url: "https://releases.todoist.app/test".into(),
+            url: "https://releases.todiist.app/test".into(),
             signature: Some(SIGNATURE.into()),
             sha256: sha256_hex(b"test"),
             size: 4,
@@ -1531,7 +1531,7 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
     #[test]
     fn signed_version_reads_the_trusted_comment_token() {
         assert_eq!(
-            signed_version("timestamp:1\tfile:todoist.AppImage\tversion:0.2.0"),
+            signed_version("timestamp:1\tfile:todiist.AppImage\tversion:0.2.0"),
             Some("0.2.0")
         );
         assert_eq!(signed_version("timestamp:1\tprehashed"), None);
@@ -1559,7 +1559,7 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
     #[test]
     fn elf_magic_is_checked_before_install() {
         let dir = tempfile::tempdir().unwrap();
-        let elf = dir.path().join("todoist.AppImage");
+        let elf = dir.path().join("todiist.AppImage");
         std::fs::write(&elf, b"\x7fELFrest").unwrap();
         assert!(is_elf(&elf).unwrap());
 
@@ -1571,9 +1571,9 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
     #[test]
     fn replace_with_backup_keeps_the_old_file() {
         let dir = tempfile::tempdir().unwrap();
-        let target = dir.path().join("todoist.AppImage");
-        let staged = dir.path().join(".todoist.AppImage.new");
-        let backup = dir.path().join("todoist.AppImage.old");
+        let target = dir.path().join("todiist.AppImage");
+        let staged = dir.path().join(".todiist.AppImage.new");
+        let backup = dir.path().join("todiist.AppImage.old");
         fs::write(&target, b"old").unwrap();
         fs::write(&staged, b"new").unwrap();
 
@@ -1593,7 +1593,7 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
             notes_url: None,
             mandatory: false,
             artifact: Artifact {
-                url: "https://releases.todoist.app/todoist.AppImage".into(),
+                url: "https://releases.todiist.app/todiist.AppImage".into(),
                 signature: Some(SIGNATURE.into()),
                 sha256: "a".repeat(64),
                 size: 10,
@@ -1652,7 +1652,7 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
 
         state.apply(
             UpdateEvent::DownloadFinished {
-                result: Ok((release.clone(), PathBuf::from("/tmp/todoist.AppImage"))),
+                result: Ok((release.clone(), PathBuf::from("/tmp/todiist.AppImage"))),
             },
             1_000,
         );
@@ -1676,7 +1676,7 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
             notes_url: None,
             mandatory: false,
             artifact: Artifact {
-                url: "https://releases.todoist.app/todoist.AppImage".into(),
+                url: "https://releases.todiist.app/todiist.AppImage".into(),
                 signature: Some(SIGNATURE.into()),
                 sha256: "a".repeat(64),
                 size: 10,
@@ -1732,7 +1732,7 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
         assert!(!CONFIG.is_configured());
         assert_eq!(UpdateState::initial(), UpdateState::NotConfigured);
 
-        let url = "https://releases.todoist.app/stable/latest.json";
+        let url = "https://releases.todiist.app/stable/latest.json";
         assert!(
             !Config {
                 manifest_url: url,
@@ -1751,7 +1751,7 @@ wLMDjy9FLAuxZ3q4NlEvkgtyhrr0gtTu6KC4KBJdITbbOeAi1zBIYo0v4iTgt8jJpIidRJnp94ABQkJA
         );
         assert!(
             !Config {
-                manifest_url: "http://releases.todoist.app/latest.json",
+                manifest_url: "http://releases.todiist.app/latest.json",
                 public_key: PUBLIC_KEY,
                 channel: "stable"
             }

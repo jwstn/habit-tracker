@@ -6,7 +6,7 @@ Blocked by:
 
 ## Question
 
-How should todoist Native auto-update? Cover:
+How should Todiist Native auto-update? Cover:
 
 - update feed/manifest design (version, target, URL, signature, notes)
 - version check, download, verification, install, and restart

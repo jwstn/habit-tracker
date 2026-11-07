@@ -3,7 +3,7 @@
 Research for ticket [`issues/03-date-time.md`](../issues/03-date-time.md).
 
 - Rune pinned at `d03349e25189ce1edc8c26ada6bf6d4aac72c826` (`/tmp/opencode/rune`).
-- Foldkit source of truth: `/home/jw/Code/todoist` (commit `cd2fa27`).
+- Foldkit source of truth: `/home/jw/Code/todiist` (commit `cd2fa27`).
 - Target app: `/home/jw/Code/rune-native-app` (not modified).
 - Date-time crate under evaluation: `jiff` 0.2.39 (docs.rs, 2026-11-02).
 
@@ -39,7 +39,7 @@ this repo's Rust 1.99.1 ([README](https://github.com/BurntSushi/jiff#minimum-rus
 
 ## What the Foldkit app does today
 
-`/home/jw/Code/todoist/src/date.ts`:
+`/home/jw/Code/todiist/src/date.ts`:
 
 - `GRAPH_WEEKS = 16` (`date.ts:4`).
 - `dateKey(date)` reads the **local** fields via `getFullYear()`, `getMonth()`, `getDate()`
@@ -61,7 +61,7 @@ this repo's Rust 1.99.1 ([README](https://github.com/BurntSushi/jiff#minimum-rus
 Where `today` comes from: the server builds `today: dateKey(new Date())` on each request
 (`src/entry.server.ts:10-12`) and ships it in Flags (`src/main.ts:20-35`, `src/main.ts:74-81`).
 The client therefore uses the **server's** local date, and the graph does not roll over while
-a tab stays open (`/home/jw/Code/todoist/AGENTS.md:16`). That is the main behaviour the native
+a tab stays open (`/home/jw/Code/todiist/AGENTS.md:16`). That is the main behaviour the native
 app must change: it owns the wall clock and must refresh at midnight and on focus.
 
 Habit completions are stored as date-key strings (`src/domain.ts:5-10`); Todo
@@ -330,9 +330,9 @@ pub fn build_graph(today: Date) -> [Week; GRAPH_WEEKS] {
 - `is_future = date > today` uses `Date: Ord`; no string comparison needed. If a string key is
   needed for the view, `date.to_string()` is already `YYYY-MM-DD`.
 - The grid is 16 columns of 7, newest week last, and the current week's future days are the
-  only future cells. This is the same shape as `buildGraph` (`todoist/src/date.ts:35-47`).
+  only future cells. This is the same shape as `buildGraph` (`todiist/src/date.ts:35-47`).
 - Render a future cell inert: no handler, not focusable, muted fill, matching
-  `dayCellView`'s future branch (`todoist/src/view.ts:214-216`). Also guard the update path so
+  `dayCellView`'s future branch (`todiist/src/view.ts:214-216`). Also guard the update path so
   a future `Date` cannot toggle a completion even if a handler is reached.
 
 ### 5. Injectable "today" for tests
@@ -602,7 +602,7 @@ server.
   returns true.
 - Rune repo: <https://github.com/anomalyco/rune/tree/d03349e25189ce1edc8c26ada6bf6d4aac72c826>
 
-### Foldkit app (`/home/jw/Code/todoist`)
+### Foldkit app (`/home/jw/Code/todiist`)
 
 - `src/date.ts:4` — `GRAPH_WEEKS = 16`.
 - `src/date.ts:13-19` — `dateKey` local fields.

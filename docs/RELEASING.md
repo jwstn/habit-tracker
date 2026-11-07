@@ -1,6 +1,6 @@
-# Releasing todoist Native
+# Releasing Todiist Native
 
-This document describes the v1 release and packaging pipeline for todoist Native.
+This document describes the v1 release and packaging pipeline for Todiist Native.
 The pipeline builds native artifacts on native GitHub runners, signs every
 release artifact with minisign, and publishes a GitHub Release containing the
 artifacts, `SHA256SUMS`, the `update.json` auto-update manifest, and its
@@ -13,19 +13,19 @@ It is triggered by a `v*` tag or by `workflow_dispatch`.
 
 | Platform | Runner | Artifact |
 | --- | --- | --- |
-| macOS 13+ arm64 | `macos-15` | `todoist.app` (inside a `.app.zip`), `.dmg` |
+| macOS 13+ arm64 | `macos-15` | `Todiist.app` (inside a `.app.zip`), `.dmg` |
 | Windows 10+ x86_64 | `windows-2022` | NSIS `-setup.exe` |
 | Linux x86_64 | `ubuntu-22.04` | `.AppImage`, `.deb`, `.rpm` |
 
 Release asset names use one scheme:
 
 ```text
-todoist-native-<version>-macos-aarch64.dmg
-todoist-native-<version>-macos-aarch64.app.zip
-todoist-native-<version>-windows-x86_64-setup.exe
-todoist-native-<version>-linux-x86_64.AppImage
-todoist-native-<version>-linux-amd64.deb
-todoist-native-<version>-linux-x86_64.rpm
+todiist-native-<version>-macos-aarch64.dmg
+todiist-native-<version>-macos-aarch64.app.zip
+todiist-native-<version>-windows-x86_64-setup.exe
+todiist-native-<version>-linux-x86_64.AppImage
+todiist-native-<version>-linux-amd64.deb
+todiist-native-<version>-linux-x86_64.rpm
 SHA256SUMS
 update.json
 update.json.minisig
@@ -116,15 +116,15 @@ scripts/collect-artifacts.sh \
   --version "$(scripts/resolve-version.sh)" \
   --os linux --arch x86_64
 scripts/verify-appimage.sh \
-  --appimage artifacts/todoist-native-*-linux-x86_64.AppImage
+  --appimage artifacts/todiist-native-*-linux-x86_64.AppImage
 ```
 
 For a local build with the updater enabled, export the two compile-time
 variables before `cargo build`:
 
 ```sh
-export todoist_UPDATE_MANIFEST_URL="https://github.com/OWNER/todoist-native/releases/latest/download/update.json"
-export todoist_UPDATE_PUBLIC_KEY="$(tail -n 1 minisign.pub)"
+export TODIIST_UPDATE_MANIFEST_URL="https://github.com/OWNER/todiist-native/releases/latest/download/update.json"
+export TODIIST_UPDATE_PUBLIC_KEY="$(tail -n 1 minisign.pub)"
 cargo build --release --locked --target x86_64-unknown-linux-gnu
 ```
 
@@ -150,9 +150,9 @@ cargo build --release --locked --target aarch64-apple-darwin
 cargo packager --config packager.generated.toml
 ```
 
-`cargo-packager` creates `dist/todoist.app` and
-`dist/todoist_<version>_aarch64.dmg`. The bundle's `Info.plist` gets
-`CFBundleIdentifier=com.todoist.native`, `CFBundleShortVersionString` from
+`cargo-packager` creates `dist/Todiist.app` and
+`dist/Todiist_<version>_aarch64.dmg`. The bundle's `Info.plist` gets
+`CFBundleIdentifier=com.todiist.native`, `CFBundleShortVersionString` from
 `Cargo.toml`, a timestamp-based `CFBundleVersion`, and
 `LSMinimumSystemVersion=13.0`.
 
@@ -222,7 +222,7 @@ with the tag `v<version>`; `update.json` is attached as a release asset.
 | `MINISIGN_PUBLIC_KEY` | yes | base64 of `minisign.pub`; used to verify signatures on every runner and in the release job. The app embeds the bare base64 key (the second line of `minisign.pub`), not the comment line. |
 | `APPLE_CERTIFICATE` | optional | base64 of the Developer ID `.p12` |
 | `APPLE_CERTIFICATE_PASSWORD` | optional | password for the `.p12` |
-| `APPLE_SIGNING_IDENTITY` | optional | e.g. `Developer ID Application: todoist (TEAMID)` |
+| `APPLE_SIGNING_IDENTITY` | optional | e.g. `Developer ID Application: Todiist (TEAMID)` |
 | `APPLE_KEYCHAIN_PASSWORD` | optional | temporary keychain password; generated if omitted |
 | `APPLE_ID` | optional | Apple ID for `notarytool` |
 | `APPLE_PASSWORD` | optional | app-specific password for `notarytool` |
@@ -233,12 +233,12 @@ with the tag `v<version>`; `update.json` is attached as a release asset.
 Optional repository variables:
 
 - `WINDOWS_TIMESTAMP_URL` (default `http://timestamp.digicert.com`).
-- `todoist_UPDATE_MANIFEST_URL` (default
+- `TODIIST_UPDATE_MANIFEST_URL` (default
   `https://github.com/<owner>/<repo>/releases/latest/download/update.json`).
   This is baked into the Linux release build as
-  `todoist_UPDATE_MANIFEST_URL`. Prerelease builds point at the tag-specific
+  `TODIIST_UPDATE_MANIFEST_URL`. Prerelease builds point at the tag-specific
   `update.json` instead of `/latest/`. The Linux build also gets
-  `todoist_UPDATE_PUBLIC_KEY` from the bare key line in `MINISIGN_PUBLIC_KEY`.
+  `TODIIST_UPDATE_PUBLIC_KEY` from the bare key line in `MINISIGN_PUBLIC_KEY`.
   macOS and Windows builds deliberately do not get a feed URL because their OS
   installers are not code-signed/notarized and the app's self-install path is
   Linux-only; their artifacts still carry minisign signatures in the feed.
@@ -300,15 +300,15 @@ The relevant commands, if doing this by hand:
 
 ```sh
 codesign --force --deep --options runtime --timestamp \
-  --sign "Developer ID Application: todoist (TEAMID)" "todoist.app"
-codesign --verify --deep --strict --verbose=2 "todoist.app"
-hdiutil create -volname "todoist" -srcfolder "todoist.app" -ov -format UDZO todoist.dmg
-xcrun notarytool submit todoist.dmg \
+  --sign "Developer ID Application: Todiist (TEAMID)" "Todiist.app"
+codesign --verify --deep --strict --verbose=2 "Todiist.app"
+hdiutil create -volname "Todiist" -srcfolder "Todiist.app" -ov -format UDZO Todiist.dmg
+xcrun notarytool submit Todiist.dmg \
   --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" --team-id "$APPLE_TEAM_ID" --wait
-xcrun stapler staple "todoist.app"
-xcrun stapler staple todoist.dmg
-xcrun stapler validate todoist.dmg
-spctl -a -vvv -t install "todoist.app"
+xcrun stapler staple "Todiist.app"
+xcrun stapler staple Todiist.dmg
+xcrun stapler validate Todiist.dmg
+spctl -a -vvv -t install "Todiist.app"
 ```
 
 Do not ship an ad-hoc-signed `.app`: Gatekeeper treats it as unidentified or
@@ -331,17 +331,17 @@ The manifest is generated from the built artifacts:
 ```sh
 scripts/generate-update-manifest.sh \
   --version 0.1.0 \
-  --url-base https://github.com/OWNER/todoist-native/releases/download/v0.1.0 \
+  --url-base https://github.com/OWNER/todiist-native/releases/download/v0.1.0 \
   --public-key minisign.pub \
   --notes-file release-notes.md \
   --minimum-version 0.1.0 \
-  --artifact macos-aarch64=artifacts/todoist-native-0.1.0-macos-aarch64.app.zip \
-  --artifact darwin-aarch64=artifacts/todoist-native-0.1.0-macos-aarch64.app.zip \
-  --artifact macos-aarch64-dmg=artifacts/todoist-native-0.1.0-macos-aarch64.dmg \
-  --artifact windows-x86_64=artifacts/todoist-native-0.1.0-windows-x86_64-setup.exe \
-  --artifact linux-x86_64=artifacts/todoist-native-0.1.0-linux-x86_64.AppImage \
-  --artifact linux-x86_64-deb=artifacts/todoist-native-0.1.0-linux-amd64.deb \
-  --artifact linux-x86_64-rpm=artifacts/todoist-native-0.1.0-linux-x86_64.rpm \
+  --artifact macos-aarch64=artifacts/todiist-native-0.1.0-macos-aarch64.app.zip \
+  --artifact darwin-aarch64=artifacts/todiist-native-0.1.0-macos-aarch64.app.zip \
+  --artifact macos-aarch64-dmg=artifacts/todiist-native-0.1.0-macos-aarch64.dmg \
+  --artifact windows-x86_64=artifacts/todiist-native-0.1.0-windows-x86_64-setup.exe \
+  --artifact linux-x86_64=artifacts/todiist-native-0.1.0-linux-x86_64.AppImage \
+  --artifact linux-x86_64-deb=artifacts/todiist-native-0.1.0-linux-amd64.deb \
+  --artifact linux-x86_64-rpm=artifacts/todiist-native-0.1.0-linux-x86_64.rpm \
   --output artifacts/update.json
 ```
 
@@ -358,13 +358,13 @@ The generator:
 The stable feed URL for the latest non-prerelease release is:
 
 ```text
-https://github.com/OWNER/todoist-native/releases/latest/download/update.json
+https://github.com/OWNER/todiist-native/releases/latest/download/update.json
 ```
 
 For a specific release, use:
 
 ```text
-https://github.com/OWNER/todoist-native/releases/download/v<version>/update.json
+https://github.com/OWNER/todiist-native/releases/download/v<version>/update.json
 ```
 
 Prereleases are published with `"channel": "beta"` and are not served by the
@@ -381,7 +381,7 @@ is the only enabled self-install channel in v1. The app's canonical target key
 is `macos-aarch64`; `darwin-aarch64` is kept as a Tauri-compatible alias.
 
 If you move the feed to a custom domain (for example
-`https://releases.todoist.app/stable/update.json`), mirror the same
+`https://releases.Todiist.app/stable/update.json`), mirror the same
 `update.json` there and keep the GitHub Release asset as the origin. Artifacts
 are immutable; cache them forever. Cache the manifest for a few minutes.
 
@@ -419,7 +419,7 @@ these one-line changes for packaging and Linux window identity:
 2. In `fn main()`, immediately before `rune::run(...)`:
 
    ```rust
-   rune::set_app_id("com.todoist.native");
+   rune::set_app_id("com.todiist.native");
    ```
 
    Rune forwards this as the Wayland `app_id` and X11 `WM_CLASS`, so the
@@ -437,9 +437,9 @@ these one-line changes for packaging and Linux window identity:
    ```
 
 4. The Cargo package is still `rune-native-app`, but the shipped binary is
-   `todoist-native` (`[[bin]]` in `Cargo.toml`). The Linux desktop file installs
-   as `todoist-native.desktop`, its `Exec` and `Icon` are `todoist-native`, and
-   `StartupWMClass=com.todoist.native` links it to Rune's `set_app_id`. Keep the
+   `todiist-native` (`[[bin]]` in `Cargo.toml`). The Linux desktop file installs
+   as `todiist-native.desktop`, its `Exec` and `Icon` are `todiist-native`, and
+   `StartupWMClass=com.todiist.native` links it to Rune's `set_app_id`. Keep the
    RPM assets, metainfo `<binary>`, and desktop file in sync if the package name
    changes later.
 

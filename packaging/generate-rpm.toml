@@ -1,4 +1,4 @@
-# cargo-generate-rpm metadata for todoist Native.
+# cargo-generate-rpm metadata for todiist Native.
 #
 # cargo-generate-rpm reads [package.metadata.generate-rpm] from Cargo.toml by
 # default. This workstream does not edit Cargo.toml, so the release workflow
@@ -13,26 +13,26 @@
 # Version comes from Cargo.toml (not set here). Pinned tool:
 # cargo-generate-rpm 0.21.1.
 
-name = "todoist-native"
+name = "todiist-native"
 summary = "A local-first habit and todo tracker with a native desktop UI"
 license = "MIT"
-url = "https://github.com/OWNER/todoist-native"
-vendor = "todoist"
+url = "https://github.com/OWNER/todiist-native"
+vendor = "Todiist"
 release = "1"
 # Auto dependency discovery is forced on the CLI with --auto-req builtin.
 require-sh = false
 
 assets = [
-  { source = "target/release/todoist-native", dest = "/usr/bin/todoist-native", mode = "755" },
-  { source = "packaging/com.todoist.native.desktop", dest = "/usr/share/applications/todoist-native.desktop", mode = "644" },
-  { source = "packaging/com.todoist.native.metainfo.xml", dest = "/usr/share/metainfo/com.todoist.native.metainfo.xml", mode = "644" },
-  { source = "packaging/assets/icons/16x16.png", dest = "/usr/share/icons/hicolor/16x16/apps/todoist-native.png", mode = "644" },
-  { source = "packaging/assets/icons/32x32.png", dest = "/usr/share/icons/hicolor/32x32/apps/todoist-native.png", mode = "644" },
-  { source = "packaging/assets/icons/48x48.png", dest = "/usr/share/icons/hicolor/48x48/apps/todoist-native.png", mode = "644" },
-  { source = "packaging/assets/icons/64x64.png", dest = "/usr/share/icons/hicolor/64x64/apps/todoist-native.png", mode = "644" },
-  { source = "packaging/assets/icons/128x128.png", dest = "/usr/share/icons/hicolor/128x128/apps/todoist-native.png", mode = "644" },
-  { source = "packaging/assets/icons/256x256.png", dest = "/usr/share/icons/hicolor/256x256/apps/todoist-native.png", mode = "644" },
-  { source = "packaging/assets/icons/512x512.png", dest = "/usr/share/icons/hicolor/512x512/apps/todoist-native.png", mode = "644" },
+  { source = "target/release/todiist-native", dest = "/usr/bin/todiist-native", mode = "755" },
+  { source = "packaging/com.todiist.native.desktop", dest = "/usr/share/applications/todiist-native.desktop", mode = "644" },
+  { source = "packaging/com.todiist.native.metainfo.xml", dest = "/usr/share/metainfo/com.todiist.native.metainfo.xml", mode = "644" },
+  { source = "packaging/assets/icons/16x16.png", dest = "/usr/share/icons/hicolor/16x16/apps/todiist-native.png", mode = "644" },
+  { source = "packaging/assets/icons/32x32.png", dest = "/usr/share/icons/hicolor/32x32/apps/todiist-native.png", mode = "644" },
+  { source = "packaging/assets/icons/48x48.png", dest = "/usr/share/icons/hicolor/48x48/apps/todiist-native.png", mode = "644" },
+  { source = "packaging/assets/icons/64x64.png", dest = "/usr/share/icons/hicolor/64x64/apps/todiist-native.png", mode = "644" },
+  { source = "packaging/assets/icons/128x128.png", dest = "/usr/share/icons/hicolor/128x128/apps/todiist-native.png", mode = "644" },
+  { source = "packaging/assets/icons/256x256.png", dest = "/usr/share/icons/hicolor/256x256/apps/todiist-native.png", mode = "644" },
+  { source = "packaging/assets/icons/512x512.png", dest = "/usr/share/icons/hicolor/512x512/apps/todiist-native.png", mode = "644" },
 ]
 
 [requires]

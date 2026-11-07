@@ -16,11 +16,11 @@ Lock the SQLite schema and data model for v1. Decide:
 - how settings (appearance/theme) are stored and read
 - the error-handling contract for failed reads and writes
 
-Propose a concrete schema and migration plan for review. Keep parity with the Foldkit domain in `~/Code/todoist/src/domain.ts`.
+Propose a concrete schema and migration plan for review. Keep parity with the Foldkit domain in `~/Code/todiist/src/domain.ts`.
 
 ## Answer
 
-Locked schema v1. `rusqlite` 0.41 with `bundled`, one long-lived `Connection` in `State`, DB at `AppDirs::data()/todoist.sqlite3` (app id `com.todoist.native`). WAL, `synchronous=NORMAL`, `foreign_keys=ON`, `busy_timeout=250ms`.
+Locked schema v1. `rusqlite` 0.41 with `bundled`, one long-lived `Connection` in `State`, DB at `AppDirs::data()/todiist.sqlite3` (app id `com.todiist.native`). WAL, `synchronous=NORMAL`, `foreign_keys=ON`, `busy_timeout=250ms`.
 
 ```sql
 PRAGMA user_version = 1;

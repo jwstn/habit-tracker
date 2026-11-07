@@ -1,4 +1,4 @@
-//! The todoist window: shell, views, and the Settings dialog.
+//! The Todiist window: shell, views, and the Settings dialog.
 //!
 //! Every interactive handler dispatches an [`app::Msg`](crate::app::Msg); the view never
 //! mutates tracker data directly. Components come from rune-kit where one exists, and the

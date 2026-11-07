@@ -1,4 +1,4 @@
-# todoist Native
+# todiist Native
 
 A local-first habit and todo tracker with a native desktop UI.
 

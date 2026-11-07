@@ -56,19 +56,19 @@ jobs:
             target: x86_64-unknown-linux-gnu
             artifact_os: linux
             artifact_arch: x86_64
-            binary: Todoist-native
+            binary: Todiist-native
           - name: windows-x86_64
             os: windows-2022
             target: x86_64-pc-windows-msvc
             artifact_os: windows
             artifact_arch: x86_64
-            binary: todoist-native.exe
+            binary: todiist-native.exe
           - name: macos-aarch64
             os: macos-15
             target: aarch64-apple-darwin
             artifact_os: macos
             artifact_arch: aarch64
-            binary: todoist-native
+            binary: todiist-native
     env:
       APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
       APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
@@ -175,7 +175,7 @@ jobs:
 
       - name: Configure update feed
         env:
-          MANIFEST_URL: ${{ vars.todoist_UPDATE_MANIFEST_URL }}
+          MANIFEST_URL: ${{ vars.TODIIST_UPDATE_MANIFEST_URL }}
           PUBLIC_KEY_B64: ${{ secrets.MINISIGN_PUBLIC_KEY }}
         shell: bash
         run: |
@@ -191,8 +191,8 @@ jobs:
           if [ "${{ github.event.inputs.prerelease }}" = "true" ] || [[ "$RELEASE_TAG" == *-* ]]; then
             channel="beta"
           fi
-          echo "todoist_UPDATE_MANIFEST_URL=$manifest_url" >> "$GITHUB_ENV"
-          echo "todoist_UPDATE_CHANNEL=$channel" >> "$GITHUB_ENV"
+          echo "TODIIST_UPDATE_MANIFEST_URL=$manifest_url" >> "$GITHUB_ENV"
+          echo "TODIIST_UPDATE_CHANNEL=$channel" >> "$GITHUB_ENV"
           if command -v python3 >/dev/null 2>&1; then
             PYTHON=python3
           else
@@ -201,7 +201,7 @@ jobs:
           if [ -n "${PUBLIC_KEY_B64:-}" ]; then
             printf '%s' "$PUBLIC_KEY_B64" | "$PYTHON" -c 'import base64,sys; sys.stdout.buffer.write(base64.b64decode(sys.stdin.read()))' > "$RUNNER_TEMP/minisign.pub"
             public_key="$(tail -n 1 "$RUNNER_TEMP/minisign.pub")"
-            echo "todoist_UPDATE_PUBLIC_KEY=$public_key" >> "$GITHUB_ENV"
+            echo "TODIIST_UPDATE_PUBLIC_KEY=$public_key" >> "$GITHUB_ENV"
           else
             echo "::warning::MINISIGN_PUBLIC_KEY is not set; this build will have no embedded update key."
           fi
@@ -247,7 +247,7 @@ jobs:
         run: |
           set -euo pipefail
           cargo packager --config packager.generated.toml
-          test -d "dist/todoist.app"
+          test -d "dist/Todiist.app"
           ls -l dist
 
       - name: Smoke test packaged macOS app
@@ -259,7 +259,7 @@ jobs:
           set -euo pipefail
           smoke_dir="$RUNNER_TEMP/macos-smoke"
           mkdir -p "$smoke_dir"
-          bin="dist/todoist.app/Contents/MacOS/todoist-native"
+          bin="dist/Todiist.app/Contents/MacOS/todiist-native"
           test -f "$bin"
           "$bin" --snap "$smoke_dir/smoke.png" --size 960x680 --scale 2
           "$bin" --tree "$smoke_dir/tree.json"
@@ -286,7 +286,7 @@ jobs:
             echo "::error::APPLE_CERTIFICATE and APPLE_CERTIFICATE_PASSWORD are required when APPLE_SIGNING_IDENTITY is set." >&2
             exit 1
           fi
-          keychain="$RUNNER_TEMP/todoist-signing.keychain-db"
+          keychain="$RUNNER_TEMP/todiist-signing.keychain-db"
           keychain_password="${APPLE_KEYCHAIN_PASSWORD:-$(openssl rand -hex 24)}"
           security create-keychain -p "$keychain_password" "$keychain"
           security set-keychain-settings -lut 21600 "$keychain"
@@ -300,17 +300,17 @@ jobs:
             -s -k "$keychain_password" "$keychain" >/dev/null
           security default-keychain -s "$keychain"
           codesign --force --deep --options runtime --timestamp \
-            --sign "$APPLE_SIGNING_IDENTITY" "dist/todoist.app"
-          codesign --verify --deep --strict --verbose=2 "dist/todoist.app"
-          dmg="dist/todoist_${VERSION}_${{ matrix.artifact_arch }}.dmg"
+            --sign "$APPLE_SIGNING_IDENTITY" "dist/Todiist.app"
+          codesign --verify --deep --strict --verbose=2 "dist/Todiist.app"
+          dmg="dist/Todiist_${VERSION}_${{ matrix.artifact_arch }}.dmg"
           rm -f "$dmg"
-          hdiutil create -volname "todoist" -srcfolder "dist/todoist.app" \
+          hdiutil create -volname "Todiist" -srcfolder "dist/Todiist.app" \
             -ov -format UDZO "$dmg"
           if [ -n "${APPLE_ID:-}" ] && [ -n "${APPLE_PASSWORD:-}" ] && [ -n "${APPLE_TEAM_ID:-}" ]; then
             xcrun notarytool submit "$dmg" \
               --apple-id "$APPLE_ID" --password "$APPLE_PASSWORD" \
               --team-id "$APPLE_TEAM_ID" --wait
-            xcrun stapler staple "dist/todoist.app"
+            xcrun stapler staple "dist/Todiist.app"
             xcrun stapler staple "$dmg"
             xcrun stapler validate "$dmg"
           else
@@ -336,7 +336,7 @@ jobs:
           if (-not $env:WINDOWS_CERTIFICATE_PASSWORD) {
             throw "WINDOWS_CERTIFICATE_PASSWORD is required when WINDOWS_CERTIFICATE is set."
           }
-          $cert = Join-Path $env:RUNNER_TEMP "todoist-signing.pfx"
+          $cert = Join-Path $env:RUNNER_TEMP "todiist-signing.pfx"
           [IO.File]::WriteAllBytes($cert, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
           $binary = Join-Path "target/${{ matrix.target }}/release" "${{ matrix.binary }}"
           if (-not (Test-Path $binary)) { throw "Windows binary not found: $binary" }
@@ -367,7 +367,7 @@ jobs:
           if (-not $env:WINDOWS_CERTIFICATE_PASSWORD) {
             throw "WINDOWS_CERTIFICATE_PASSWORD is required when WINDOWS_CERTIFICATE is set."
           }
-          $cert = Join-Path $env:RUNNER_TEMP "todoist-signing.pfx"
+          $cert = Join-Path $env:RUNNER_TEMP "todiist-signing.pfx"
           [IO.File]::WriteAllBytes($cert, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
           $installer = Get-ChildItem dist -Filter "*-setup.exe" | Select-Object -First 1
           if (-not $installer) { throw "NSIS installer not found in dist" }
@@ -470,7 +470,7 @@ jobs:
         run: |
           set -euo pipefail
           scripts/verify-appimage.sh \
-            --appimage "artifacts/todoist-native-${VERSION}-linux-${{ matrix.artifact_arch }}.AppImage" \
+            --appimage "artifacts/todiist-native-${VERSION}-linux-${{ matrix.artifact_arch }}.AppImage" \
             --out-dir "$RUNNER_TEMP/appimage-smoke"
 
       - name: Upload artifacts
@@ -534,7 +534,7 @@ jobs:
             if [ -n "$tag_notes" ]; then
               printf '%s\n' "$tag_notes" > release-notes.md
             else
-              printf 'todoist Native %s\n' "$VERSION" > release-notes.md
+              printf 'todiist Native %s\n' "$VERSION" > release-notes.md
             fi
           fi
           cat release-notes.md
@@ -573,13 +573,13 @@ jobs:
             > "$RUNNER_TEMP/minisign.pub"
           args+=(--public-key "$RUNNER_TEMP/minisign.pub")
           for spec in \
-            "macos-aarch64=artifacts/todoist-native-${VERSION}-macos-aarch64.app.zip" \
-            "darwin-aarch64=artifacts/todoist-native-${VERSION}-macos-aarch64.app.zip" \
-            "macos-aarch64-dmg=artifacts/todoist-native-${VERSION}-macos-aarch64.dmg" \
-            "windows-x86_64=artifacts/todoist-native-${VERSION}-windows-x86_64-setup.exe" \
-            "linux-x86_64=artifacts/todoist-native-${VERSION}-linux-x86_64.AppImage" \
-            "linux-x86_64-deb=artifacts/todoist-native-${VERSION}-linux-amd64.deb" \
-            "linux-x86_64-rpm=artifacts/todoist-native-${VERSION}-linux-x86_64.rpm"; do
+            "macos-aarch64=artifacts/todiist-native-${VERSION}-macos-aarch64.app.zip" \
+            "darwin-aarch64=artifacts/todiist-native-${VERSION}-macos-aarch64.app.zip" \
+            "macos-aarch64-dmg=artifacts/todiist-native-${VERSION}-macos-aarch64.dmg" \
+            "windows-x86_64=artifacts/todiist-native-${VERSION}-windows-x86_64-setup.exe" \
+            "linux-x86_64=artifacts/todiist-native-${VERSION}-linux-x86_64.AppImage" \
+            "linux-x86_64-deb=artifacts/todiist-native-${VERSION}-linux-amd64.deb" \
+            "linux-x86_64-rpm=artifacts/todiist-native-${VERSION}-linux-x86_64.rpm"; do
             target="${spec%%=*}"
             path="${spec#*=}"
             if [ -f "$path" ]; then
@@ -626,7 +626,7 @@ jobs:
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" artifacts/* --clobber
             gh release edit "$RELEASE_TAG" \
-              --title "todoist Native $VERSION" \
+              --title "todiist Native $VERSION" \
               --notes-file release-notes.md \
               $prerelease
           else
@@ -635,7 +635,7 @@ jobs:
               target_arg=(--target "$GITHUB_SHA")
             fi
             gh release create "$RELEASE_TAG" \
-              --title "todoist Native $VERSION" \
+              --title "todiist Native $VERSION" \
               --notes-file release-notes.md \
               $prerelease \
               "${target_arg[@]}" \

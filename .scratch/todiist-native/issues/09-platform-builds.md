@@ -6,7 +6,7 @@ Blocked by:
 
 ## Question
 
-How do we build and package todoist Native for every platform Rune supports? Cover:
+How do we build and package Todiist Native for every platform Rune supports? Cover:
 
 - Rune's supported targets (macOS, Windows, Linux, web, iOS) and which are desktop-relevant
 - target-specific Cargo features and dependencies, and what must change per target
@@ -29,7 +29,7 @@ macOS: `.app` + `.dmg`, Developer ID + hardened runtime, `notarytool --wait`, `s
 Windows: NSIS `.exe` first, MSI optional via WiX, Authenticode-sign with `signtool`.
 Linux: `.deb` + `.AppImage` first; add `.rpm`/Flatpak later.
 
-App id is already `com.todoist.native`: call `rune::set_app_id` before `run`, add the Windows `windows_subsystem` attribute, and use `LSMinimumSystemVersion=13.0`.
+App id is already `com.todiist.native`: call `rune::set_app_id` before `run`, add the Windows `windows_subsystem` attribute, and use `LSMinimumSystemVersion=13.0`.
 Name artifacts `<product>-<version>-<os>-<arch>.<ext>`, publish `SHA256SUMS` and a `latest.json` feed for ticket 10.
 
 Verify every runner with `cargo test` plus Rune's headless `--snap`/`--tree`; keep pixel goldens Linux-only (macOS font smoothing is On by default).

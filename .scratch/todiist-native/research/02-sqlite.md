@@ -139,8 +139,8 @@ Source: `crates/rune/src/dirs.rs:10-16`.
 **Recommendation**
 
 ```rust
-const APP_ID: &str = "com.todoist.native";
-const DB_FILE: &str = "todoist.sqlite3";
+const APP_ID: &str = "com.todiist.native";
+const DB_FILE: &str = "todiist.sqlite3";
 
 fn open() -> Result<Db, DbError> {
     let dirs = AppDirs::new(APP_ID).ok_or(DbError::NoHome)?;
@@ -185,11 +185,11 @@ per connection ([pragma foreign_keys](https://www.sqlite.org/pragma.html#pragma_
   error, not silently write to the current directory.
 - **Freeze the app id now.** It becomes the folder name; changing it later makes existing data
   appear lost. `map.md:35` still lists "App identity: final bundle id" as open, so choose the
-  eventual reverse-DNS id (recommend `com.todoist.native`) before shipping v1. If the bundle id
+  eventual reverse-DNS id (recommend `com.todiist.native`) before shipping v1. If the bundle id
   must change later, copy/migrate the old `<old-id>` folder to `<new-id>`.
 - The id is sanitized by `prefs::sanitize` (`crates/rune/src/dirs.rs:164`;
   `crates/rune/src/prefs.rs:147-153`), but use a clean id with no separators.
-- WAL adds `todoist.sqlite3-wal` and `-shm` beside the database while it is open; they are part
+- WAL adds `todiist.sqlite3-wal` and `-shm` beside the database while it is open; they are part
   of the persistent state and must be copied with the database, or use SQLite's backup API /
   `VACUUM INTO` for a consistent copy ([WAL §4](https://www.sqlite.org/wal.html#the-wal-file),
   [backup API](https://www.sqlite.org/backup.html)).
@@ -258,8 +258,8 @@ Rules:
 - `execute_batch` runs multiple statements; a failure rolls the whole transaction back. Use it
   for DDL, not for user input.
 
-**v1 schema** (matches the todoist domain: string ids, epoch-millisecond timestamps, date-only
-completions; see `~/Code/todoist/src/domain.ts:4-24`):
+**v1 schema** (matches the todiist domain: string ids, epoch-millisecond timestamps, date-only
+completions; see `~/Code/todiist/src/domain.ts:4-24`):
 
 ```sql
 CREATE TABLE habit (
@@ -299,7 +299,7 @@ INSERT INTO settings (id) VALUES (1);
   3.37.0 ([STRICT tables](https://www.sqlite.org/stricttables.html)). Bundled 3.54.1 supports it.
 - The `completion` primary key enforces "at most one Completion per date" at the storage layer,
   not just in UI code.
-- Store `created_at`/`completed_at` as `INTEGER` epoch milliseconds to match todoist's
+- Store `created_at`/`completed_at` as `INTEGER` epoch milliseconds to match todiist's
   `Schema.Number` fields. Store completion dates as `TEXT` `YYYY-MM-DD` because "Today" is a
   local calendar date, not an instant. Format it with Rune's `LocalTime::at(now_ms)` fields
   (`crates/rune/src/time/local.rs:5-35`) rather than adding `chrono`.
@@ -350,8 +350,8 @@ fn toggle_completion(&mut self, habit_id: &str, date: &str) -> Result<bool, DbEr
   `INSERT OR IGNORE` also works and returns 1 then 0 for a duplicate (verified in the scratch
   project), but the delete/insert form expresses the toggle directly.
 - **Todo completion** is an idempotent update: `UPDATE todo SET completed_at = ?1 WHERE id = ?2
-  AND completed_at IS NULL`; do not overwrite an existing timestamp (matches todoist's
-  `completeTodo`, `~/Code/todoist/src/domain.ts:37-46`).
+  AND completed_at IS NULL`; do not overwrite an existing timestamp (matches todiist's
+  `completeTodo`, `~/Code/todiist/src/domain.ts:37-46`).
 - **Habit delete** is one `DELETE FROM habit WHERE id = ?1`; `ON DELETE CASCADE` removes its
   completions because `foreign_keys=ON`.
 - **Settings** is one `UPDATE settings SET appearance = ?1 WHERE id = 1` (SQLite wraps a single
@@ -421,7 +421,7 @@ fn setup(s: &mut State, waker: rune::Waker) {
     let (tx, rx) = std::sync::mpsc::channel::<DbCommand>();
     let (event_tx, event_rx) = std::sync::mpsc::channel::<DbEvent>();
     std::thread::Builder::new()
-        .name("todoist-db".into())
+        .name("todiist-db".into())
         .spawn(move || {
             for cmd in rx {
                 let event = run(conn, cmd); // owns the connection
@@ -482,9 +482,9 @@ Suggested user-visible states:
 | Failure | Detection | UX |
 | --- | --- | --- |
 | No home / no writable data folder | `AppDirs::new` returns `None`, `create_dir_all`/`CannotOpen`/`PermissionDenied` | Fatal startup screen with the attempted path; Quit. Do **not** fall back to an in-memory DB, which would silently lose data |
-| Migration failed | any error inside `migrate` | Fatal: "todoist couldn't upgrade its data. Your existing data is unchanged." (the transaction rolled back); Retry/Quit |
-| Database newer than app | `user_version > SCHEMA_VERSION` | Fatal: "This data was created by a newer version of todoist." |
-| Locked/busy | `DatabaseBusy` / `DatabaseLocked` | Banner: "Another copy of todoist may be open." Retry; short `busy_timeout` prevents a long freeze |
+| Migration failed | any error inside `migrate` | Fatal: "todiist couldn't upgrade its data. Your existing data is unchanged." (the transaction rolled back); Retry/Quit |
+| Database newer than app | `user_version > SCHEMA_VERSION` | Fatal: "This data was created by a newer version of todiist." |
+| Locked/busy | `DatabaseBusy` / `DatabaseLocked` | Banner: "Another copy of todiist may be open." Retry; short `busy_timeout` prevents a long freeze |
 | Disk full / I/O error | `DiskFull` / `SystemIoFailure` / `ReadOnly` | Banner with the cause; keep the in-memory model unchanged; allow Retry |
 | Corrupt / not a database | `DatabaseCorrupt` / `NotADatabase` | Fatal, keep the file and show its path; offer Quit. Never auto-delete or auto-replace it |
 | Constraint violation | `ConstraintViolation` | Treat as a bug: log it, show a generic "Couldn't save that change"; do not crash |

@@ -23,7 +23,7 @@ Cite primary sources: `rusqlite` docs/source, Rune's `dirs`/`prefs` source, and 
 
 - Crate: `rusqlite 0.41` with `bundled` (SQLite 3.54.1); no async runtime or pool.
 - Ownership: one long-lived `Connection` in `State`, opened in `AppSpec::init`; `Cx` is view-only.
-- Path: `AppDirs::data()/todoist.sqlite3` (or `state()` on Windows if `%APPDATA%` roams); freeze the app id (`com.todoist.native`); create the folder.
+- Path: `AppDirs::data()/todiist.sqlite3` (or `state()` on Windows if `%APPDATA%` roams); freeze the app id (`com.todiist.native`); create the folder.
 - Pragmas: WAL, `synchronous=NORMAL`, `foreign_keys=ON`, ~250 ms `busy_timeout`.
 - Migrations: `PRAGMA user_version`, one `IMMEDIATE` transaction per step; refuse newer databases.
 - Store: habits, todos and settings in one database; single-row `settings` table for `appearance`.

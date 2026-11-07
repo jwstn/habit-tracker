@@ -52,7 +52,7 @@ if [[ -z "$version" ]]; then
   version="$(scripts/resolve-version.sh)"
 fi
 
-bin="target/$target/release/todoist-native"
+bin="target/$target/release/todiist-native"
 if [[ ! -f "$bin" ]]; then
   echo "error: prebuilt binary not found: $bin" >&2
   exit 1
@@ -70,13 +70,13 @@ ln -s "$(pwd)/target" "$tmp/target"
 cat >> "$tmp/Cargo.toml" <<'EOF'
 
 [package.metadata.bundle]
-name = "todoist"
-identifier = "com.todoist.native"
+name = "todiist"
+identifier = "com.todiist.native"
 version = "__VERSION__"
 icon = ["packaging/assets/icon.png"]
 short_description = "A local-first habit and todo tracker"
-long_description = "todoist Native is a local-first habit and todo tracker with a native desktop UI."
-copyright = "Copyright (c) 2026 todoist contributors"
+long_description = "todiist Native is a local-first habit and todo tracker with a native desktop UI."
+copyright = "Copyright (c) 2026 todiist contributors"
 category = "Utility"
 deb_depends = ["libxkbcommon0", "libxkbcommon-x11-0", "libwayland-client0", "libvulkan1"]
 
@@ -84,7 +84,7 @@ deb_depends = ["libxkbcommon0", "libxkbcommon-x11-0", "libwayland-client0", "lib
 minimum_system_version = "13.0"
 
 [package.metadata.bundle.linux]
-startup_wm_class = "com.todoist.native"
+startup_wm_class = "com.todiist.native"
 EOF
 
 python3 - "$tmp/Cargo.toml" "$version" <<'PY'
@@ -108,16 +108,16 @@ mkdir -p "$out_dir"
 bundle_root="target/$target/release/bundle"
 case "$format" in
   osx)
-    src="$bundle_root/osx/todoist.app"
-    dest="$out_dir/todoist.app"
+    src="$bundle_root/osx/Todiist.app"
+    dest="$out_dir/Todiist.app"
     ;;
   deb)
     src="$(find "$bundle_root/deb" -maxdepth 1 -name '*.deb' -print -quit)"
-    dest="$out_dir/todoist-native-${version}-fallback.deb"
+    dest="$out_dir/todiist-native-${version}-fallback.deb"
     ;;
   rpm)
     src="$(find "$bundle_root/rpm" -maxdepth 1 -name '*.rpm' -print -quit)"
-    dest="$out_dir/todoist-native-${version}-fallback.rpm"
+    dest="$out_dir/todiist-native-${version}-fallback.rpm"
     ;;
 esac
 

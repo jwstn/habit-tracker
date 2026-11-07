@@ -29,7 +29,7 @@ fn brand(k: &Kit) -> El {
                 .key("brand-words")
                 .gap(0.0)
                 .child(
-                    text("todoist")
+                    text("Todiist")
                         .font(TextStyle::new(14.0, 600.0).lh(18.0))
                         .color(k.c.text_base),
                 )
