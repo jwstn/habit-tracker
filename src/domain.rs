@@ -1,4 +1,4 @@
-//! Domain types for Todiist Native.
+//! Domain types for todoist Native.
 //!
 //! These are the plain in-memory values the UI renders and the store loads. All
 //! time-dependent behavior lives in the app layer: a [`Habit`] holds local calendar

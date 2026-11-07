@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Create a minisign key pair for Todiist Native release signing.
+# Create a minisign key pair for todoist Native release signing.
 #
 # Usage:
 #   scripts/generate-update-key.sh [--out-dir DIR] [--ci] [--force]

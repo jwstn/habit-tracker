@@ -1,6 +1,6 @@
 # Rune UI building blocks
 
-Research for ticket `01-rune-ui`, Todiist Native. Rune is pinned at
+Research for ticket `01-rune-ui`, todoist Native. Rune is pinned at
 `d03349e25189ce1edc8c26ada6bf6d4aac72c826` (source at `/tmp/opencode/rune`).
 
 ## Recommendation
@@ -185,7 +185,7 @@ fn nav_row(label: &str, section: Section, s: &State, k: &Kit) -> El {
 
 let sidebar = Sidebar::new()
     .label("Sections")
-    .header(SidebarRow::new("Todiist").height(32.0).build(&k).key("brand"))
+    .header(SidebarRow::new("todoist").height(32.0).build(&k).key("brand"))
     .child(nav_row("Habits", Section::Habits, s, &k))
     .child(nav_row("Todos", Section::Todos, s, &k))
     .child(nav_row("Done", Section::Done, s, &k))

@@ -16,7 +16,7 @@ set -euo pipefail
 target=""
 formats=""
 output="packager.generated.toml"
-bin_name="todiist-native"
+bin_name="todoist-native"
 version=""
 
 usage() {

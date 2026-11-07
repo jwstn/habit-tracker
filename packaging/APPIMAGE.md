@@ -50,9 +50,9 @@ cargo build --release --locked --target x86_64-unknown-linux-gnu
 cargo packager --config packager.generated.toml
 ```
 
-The output is `dist/todiist-native_<version>_x86_64.AppImage`. The release
+The output is `dist/todoist-native_<version>_x86_64.AppImage`. The release
 workflow renames it to
-`todiist-native-<version>-linux-x86_64.AppImage` and signs it with minisign
+`todoist-native-<version>-linux-x86_64.AppImage` and signs it with minisign
 (a detached `.minisig` for the updater). That signature is separate from any
 GPG signature embedded in the AppImage.
 
@@ -72,7 +72,7 @@ library checks and both smoke commands:
 
 ```sh
 scripts/verify-appimage.sh \
-  --appimage dist/todiist-native_0.1.0_x86_64.AppImage \
+  --appimage dist/todoist-native_0.1.0_x86_64.AppImage \
   --out-dir /tmp/appimage-smoke
 ```
 

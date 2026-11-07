@@ -557,7 +557,7 @@ mod tests {
             notes_url: None,
             mandatory: false,
             artifact: crate::update::Artifact {
-                url: "https://releases.todiist.app/Todiist.AppImage".into(),
+                url: "https://releases.todoist.app/todoist.AppImage".into(),
                 signature: Some("untrusted comment: test\n".into()),
                 sha256: "a".repeat(64),
                 size: 10,
@@ -631,7 +631,7 @@ mod tests {
     #[test]
     fn init_reports_a_failed_load_and_stays_usable() {
         let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("todiist.sqlite3");
+        let path = dir.path().join("todoist.sqlite3");
         let store = Store::open(&path).unwrap();
         {
             let conn = rusqlite::Connection::open(&path).unwrap();

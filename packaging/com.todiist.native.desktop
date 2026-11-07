@@ -1,9 +1,9 @@
 [Desktop Entry]
 Categories=Utility;
 Comment=A local-first habit and todo tracker
-Exec=todiist-native
-Icon=todiist-native
-Name=Todiist
-StartupWMClass=com.todiist.native
+Exec=todoist-native
+Icon=todoist-native
+Name=todoist
+StartupWMClass=com.todoist.native
 Terminal=false
 Type=Application

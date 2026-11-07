@@ -9,35 +9,35 @@
   "critical": false,
   "platforms": {
     "macos-aarch64": {
-      "url": "@URL_BASE@/todiist-native-@VERSION@-macos-aarch64.app.zip",
+      "url": "@URL_BASE@/todoist-native-@VERSION@-macos-aarch64.app.zip",
       "size": 0,
       "sha256": "@SHA256@",
       "signature": "@MINISIGN_SIGNATURE@",
       "install": "macos-app-zip"
     },
     "darwin-aarch64": {
-      "url": "@URL_BASE@/todiist-native-@VERSION@-macos-aarch64.app.zip",
+      "url": "@URL_BASE@/todoist-native-@VERSION@-macos-aarch64.app.zip",
       "size": 0,
       "sha256": "@SHA256@",
       "signature": "@MINISIGN_SIGNATURE@",
       "install": "macos-app-zip"
     },
     "macos-aarch64-dmg": {
-      "url": "@URL_BASE@/todiist-native-@VERSION@-macos-aarch64.dmg",
+      "url": "@URL_BASE@/todoist-native-@VERSION@-macos-aarch64.dmg",
       "size": 0,
       "sha256": "@SHA256@",
       "signature": "@MINISIGN_SIGNATURE@",
       "install": "macos-dmg"
     },
     "windows-x86_64": {
-      "url": "@URL_BASE@/todiist-native-@VERSION@-windows-x86_64-setup.exe",
+      "url": "@URL_BASE@/todoist-native-@VERSION@-windows-x86_64-setup.exe",
       "size": 0,
       "sha256": "@SHA256@",
       "signature": "@MINISIGN_SIGNATURE@",
       "install": "windows-nsis"
     },
     "linux-x86_64": {
-      "url": "@URL_BASE@/todiist-native-@VERSION@-linux-x86_64.AppImage",
+      "url": "@URL_BASE@/todoist-native-@VERSION@-linux-x86_64.AppImage",
       "size": 0,
       "sha256": "@SHA256@",
       "signature": "@MINISIGN_SIGNATURE@",

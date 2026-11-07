@@ -1,4 +1,4 @@
-# cargo-packager configuration template for Todiist Native.
+# cargo-packager configuration template for todoist Native.
 #
 # This file is a template, not the file cargo-packager reads directly. Render it
 # with `scripts/render-packager-config.sh`; that script fills in the version from
@@ -14,15 +14,15 @@
 # true in the generated config.
 enabled = false
 
-productName = "Todiist"
+productName = "todoist"
 version = "@VERSION@"
-identifier = "com.todiist.native"
-publisher = "Todiist"
+identifier = "com.todoist.native"
+publisher = "todoist"
 description = "A local-first habit and todo tracker with a native desktop UI."
-longDescription = "Todiist Native is a local-first habit and todo tracker. It stores your data in SQLite on your own machine and renders with Rune, a GPU-accelerated Rust UI framework."
-homepage = "https://github.com/OWNER/todiist-native"
-authors = ["Todiist contributors"]
-copyright = "Copyright (c) 2026 Todiist contributors"
+longDescription = "todoist Native is a local-first habit and todo tracker. It stores your data in SQLite on your own machine and renders with Rune, a GPU-accelerated Rust UI framework."
+homepage = "https://github.com/OWNER/todoist-native"
+authors = ["todoist contributors"]
+copyright = "Copyright (c) 2026 todoist contributors"
 category = "Utility"
 
 outDir = "dist"
@@ -59,7 +59,7 @@ appdataPaths = [
 ]
 
 [deb]
-packageName = "todiist-native"
+packageName = "todoist-native"
 section = "utils"
 priority = "optional"
 # Rune needs X11 or Wayland, XKB and a Vulkan loader. SQLite is bundled by
@@ -71,8 +71,8 @@ depends = [
   "libwayland-client0",
   "libvulkan1",
 ]
-desktopTemplate = "packaging/com.todiist.native.desktop.hbs"
-files = { "packaging/com.todiist.native.metainfo.xml" = "usr/share/metainfo/com.todiist.native.metainfo.xml" }
+desktopTemplate = "packaging/com.todoist.native.desktop.hbs"
+files = { "packaging/com.todoist.native.metainfo.xml" = "usr/share/metainfo/com.todoist.native.metainfo.xml" }
 
 [appimage]
 # cargo-packager copies these into the AppDir explicitly. This matters because
@@ -94,4 +94,4 @@ excludedLibs = [
   "ld-linux-x86-64.so.2",
   "ld-linux-aarch64.so.1",
 ]
-files = { "packaging/com.todiist.native.metainfo.xml" = "usr/share/metainfo/com.todiist.native.metainfo.xml" }
+files = { "packaging/com.todoist.native.metainfo.xml" = "usr/share/metainfo/com.todoist.native.metainfo.xml" }

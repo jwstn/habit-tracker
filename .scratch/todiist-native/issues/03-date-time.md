@@ -15,7 +15,7 @@ Which date/time approach should the app use? Cover:
 - making “today” injectable for deterministic headless tests
 - whether the web app's `dateKey`/`buildGraph` logic can be ported directly
 
-Cite primary sources and the todiist `src/date.ts` behavior.
+Cite primary sources and the todoist `src/date.ts` behavior.
 
 ## Answer
 

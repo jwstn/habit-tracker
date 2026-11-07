@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the Todiist Native update manifest.
+"""Generate the todoist Native update manifest.
 
 The schema is deliberately close to Tauri's static updater manifest, with the
 extra fields this project needs (`sha256`, `size`, `install`, `minimum_version`).
@@ -136,9 +136,15 @@ def main() -> int:
         metavar="TARGET=KIND",
         help="override the inferred install kind",
     )
-    parser.add_argument("--pub-date", default="", help="RFC 3339 timestamp; defaults to now (UTC)")
-    parser.add_argument("--notes", default="", help="short release notes for the banner")
-    parser.add_argument("--notes-file", default="", help="read release notes from a file")
+    parser.add_argument(
+        "--pub-date", default="", help="RFC 3339 timestamp; defaults to now (UTC)"
+    )
+    parser.add_argument(
+        "--notes", default="", help="short release notes for the banner"
+    )
+    parser.add_argument(
+        "--notes-file", default="", help="read release notes from a file"
+    )
     parser.add_argument("--notes-url", default="", help="URL to the full changelog")
     parser.add_argument(
         "--minimum-version",
@@ -146,7 +152,9 @@ def main() -> int:
         help="running versions below this are mandatory updates; omit for a non-mandatory release",
     )
     parser.add_argument("--channel", default="stable", choices=("stable", "beta"))
-    parser.add_argument("--critical", action="store_true", help="mark the update as critical")
+    parser.add_argument(
+        "--critical", action="store_true", help="mark the update as critical"
+    )
     parser.add_argument(
         "--public-key",
         default="",
@@ -197,10 +205,14 @@ def main() -> int:
 
     unknown_targets = set(signatures) - set(artifacts)
     if unknown_targets:
-        fail(f"--signature targets without an artifact: {', '.join(sorted(unknown_targets))}")
+        fail(
+            f"--signature targets without an artifact: {', '.join(sorted(unknown_targets))}"
+        )
     unknown_targets = set(install_overrides) - set(artifacts)
     if unknown_targets:
-        fail(f"--install targets without an artifact: {', '.join(sorted(unknown_targets))}")
+        fail(
+            f"--install targets without an artifact: {', '.join(sorted(unknown_targets))}"
+        )
 
     public_key = Path(args.public_key) if args.public_key else None
     if public_key is not None and not public_key.is_file():
@@ -239,7 +251,12 @@ def main() -> int:
 
     pub_date = args.pub_date
     if not pub_date:
-        pub_date = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+        pub_date = (
+            datetime.now(timezone.utc)
+            .replace(microsecond=0)
+            .isoformat()
+            .replace("+00:00", "Z")
+        )
 
     manifest = {
         "schema": 1,

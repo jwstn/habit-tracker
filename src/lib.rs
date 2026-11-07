@@ -1,4 +1,4 @@
-//! Todiist Native: domain, date and SQLite persistence.
+//! todoist Native: domain, date and SQLite persistence.
 
 pub mod app;
 pub mod date;

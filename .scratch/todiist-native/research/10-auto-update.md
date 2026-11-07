@@ -1,8 +1,8 @@
-# Auto-update workflow for Todiist Native
+# Auto-update workflow for todoist Native
 
 Research for [ticket 10](../issues/10-auto-update.md). Rune is pinned at
 `d03349e25189ce1edc8c26ada6bf6d4aac72c826` (`/tmp/opencode/rune`); the app is
-`rune-native-app` (Rust 1.99.1, edition 2024, app id `com.todiist.native`).
+`rune-native-app` (Rust 1.99.1, edition 2024, app id `com.todoist.native`).
 
 **Verification.** This is a source review, not a build test. Rune paths and line numbers below are
 from the pinned checkout. Crate/API claims are from the current docs.rs pages and the upstream
@@ -13,7 +13,7 @@ does **not** ship an updater, an HTTP client, or Windows/Linux packaging.
 
 ## Verdict
 
-Build a **small first-party updater module** in Todiist, not a Tauri/Sparkle/cargo-dist updater:
+Build a **small first-party updater module** in todoist, not a Tauri/Sparkle/cargo-dist updater:
 
 - **Feed:** one static, versioned JSON document over HTTPS, shaped like Tauri's static updater
   manifest, extended with `sha256`, `size`, and an `install` kind. Sign the artifact with
@@ -103,7 +103,7 @@ user with a broken app.
 ### Recommended shape
 
 Use one static JSON file at a stable HTTPS URL, e.g.
-`https://releases.todiist.app/stable/latest.json`. It is deliberately close to Tauri's static
+`https://releases.todoist.app/stable/latest.json`. It is deliberately close to Tauri's static
 updater format so existing signing scripts and mental models transfer, with three additions:
 `sha256`, `size`, and `install`.
 
@@ -114,33 +114,33 @@ updater format so existing signing scripts and mental models transfer, with thre
   "version": "1.4.0",
   "pub_date": "2026-11-06T18:00:00Z",
   "notes": "Fix habit graph rollover; add a Settings update check.",
-  "notes_url": "https://todiist.app/releases/1.4.0",
+  "notes_url": "https://todoist.app/releases/1.4.0",
   "minimum_version": "1.2.0",
   "critical": false,
   "platforms": {
     "darwin-aarch64": {
-      "url": "https://releases.todiist.app/1.4.0/Todiist-1.4.0-arm64.app.zip",
+      "url": "https://releases.todoist.app/1.4.0/todoist-1.4.0-arm64.app.zip",
       "size": 18432123,
       "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
       "signature": "untrusted comment: signature from minisign secret key\nRWQ...\n",
       "install": "macos-app-zip"
     },
     "darwin-x86_64": {
-      "url": "https://releases.todiist.app/1.4.0/Todiist-1.4.0-x86_64.app.zip",
+      "url": "https://releases.todoist.app/1.4.0/todoist-1.4.0-x86_64.app.zip",
       "size": 19100412,
       "sha256": "…",
       "signature": "…",
       "install": "macos-app-zip"
     },
     "windows-x86_64": {
-      "url": "https://releases.todiist.app/1.4.0/Todiist-1.4.0-x64-setup.exe",
+      "url": "https://releases.todoist.app/1.4.0/todoist-1.4.0-x64-setup.exe",
       "size": 12039488,
       "sha256": "…",
       "signature": "…",
       "install": "windows-nsis"
     },
     "linux-x86_64": {
-      "url": "https://releases.todiist.app/1.4.0/Todiist-1.4.0-x86_64.AppImage",
+      "url": "https://releases.todoist.app/1.4.0/todoist-1.4.0-x86_64.AppImage",
       "size": 24576000,
       "sha256": "…",
       "signature": "…",
@@ -248,7 +248,7 @@ Idle
 2. On the UI thread, read `Prefs` for `last_check`, `skipped_version`, `channel`, `auto_check`.
    If `auto_check` is off, do nothing until the user asks.
 3. Spawn a worker thread; `ureq::get(manifest_url).timeout(...).call()`. Send `User-Agent:
-   Todiist/<version> (<os>-<arch>)`, `Accept: application/json`, and optionally
+   todoist/<version> (<os>-<arch>)`, `Accept: application/json`, and optionally
    `If-None-Match` with a stored ETag. A 304 or 204 means "no update".
 4. Parse with `serde_json`; reject `schema != 1`, invalid SemVer, missing target, or a `url` that
    is not HTTPS. Compare `version` with `env!("CARGO_PKG_VERSION")` using `semver`; ignore
@@ -321,7 +321,7 @@ Order matters: cheap checks first, then cryptographic ones, then install.
   installers cannot replace files held open by a running app
   (`https://learn.microsoft.com/en-us/windows/win32/rstmgr/restart-manager-portal`).
 - **Linux AppImage:** the AppImage is one file. Write the new file in the same directory (same
-  filesystem), `chmod +x`, rename the old to `Todiist.AppImage.old`, rename the new into place,
+  filesystem), `chmod +x`, rename the old to `todoist.AppImage.old`, rename the new into place,
   then `exec` the new AppImage. Linux permits renaming/unlinking a running executable, so this
   can be done while the app is running; still quit cleanly first to avoid two instances. Keep
   `.old` until the new version has started successfully. AppImageUpdate does the same with zsync
@@ -329,7 +329,7 @@ Order matters: cheap checks first, then cryptographic ones, then install.
 - **Linux `.deb`:** do not self-update. The package manager owns the files; an in-app updater
   would have to invoke `dpkg -i`/`apt` with root/polkit. Tauri's updater shells out to `dpkg -i`
   through `pkexec`, `sudo` or a graphical password prompt (`tauri_updater.rs`,
-  `try_install_with_privileges`). For Todiist, publish a `.deb` for apt users and tell them to
+  `try_install_with_privileges`). For todoist, publish a `.deb` for apt users and tell them to
   update through the package manager; the AppImage is the self-updating channel.
 
 ## 4. Self-replacing executable vs external updater, per platform
@@ -376,11 +376,11 @@ Key platform facts:
 | Tool / crate | What it actually does | Fit for a Rune app | Verdict |
 | --- | --- | --- | --- |
 | `self_update` 1.3.3 (27 Oct 2026) | GitHub/GitLab/Gitea/Gitee/S3/manifest backends; single-exe and macOS `.app` bundle installs; checksums; zipsign signatures; `verify_archive`/`verify_binary` hooks; `restart`; `UpdateCheckGuard` stamp file | Good library for download/verify/extract and for a manifest backend. No readiness handshake, no launch rollback, no notarization; Windows bundle swap fails if a DLL in the bundle is open; `.deb`/`.msi` are explicitly out of scope | **Use as a component** (manifest/download/extract), not as the whole macOS installer. Set `.no_confirm(true).show_output(false)` or it blocks on stdin in a GUI (`https://docs.rs/self_update/latest/self_update/`). |
-| `update-informer` 1.3.0 (18 Oct 2026) | Checks Crates.io, GitHub, npm, PyPI for a newer version; 24 h cache by default; first check only after the interval expires; no download/install | Good for a notification-only "new version, open download page" MVP; not a full updater | **Not enough** for Todiist's "download and offer restart" goal. If used, set `interval(Duration::ZERO)` for a launch check, but you lose caching. |
+| `update-informer` 1.3.0 (18 Oct 2026) | Checks Crates.io, GitHub, npm, PyPI for a newer version; 24 h cache by default; first check only after the interval expires; no download/install | Good for a notification-only "new version, open download page" MVP; not a full updater | **Not enough** for todoist's "download and offer restart" goal. If used, set `interval(Duration::ZERO)` for a launch check, but you lose caching. |
 | `cargo-dist` | Builds shell/PowerShell/npm/Homebrew installers and Windows MSI; generates CI; `install-updater = true` adds a standalone `yourpackage-update` binary (experimental) | Good for release CI and a Windows MSI. It does **not** build macOS `.app`/`.dmg`, `.deb`, or AppImage installers; its updater is a separate CLI for shell/PowerShell installs, not an in-app banner/dialog | **Use for CI/MSI**, not as the in-app updater (`https://axodotdev.github.io/cargo-dist/book/installers/index.html`, `.../installers/updater.html`). |
 | Tauri updater (v2 plugin) | Static/dynamic JSON manifest, minisign signatures, HTTPS enforcement, download/install/relaunch, Windows installer modes, macOS bundle swap, Linux AppImage/deb/rpm | The **schema and flow** are the best reference. The crate is Tauri-coupled (`tauri::AppHandle`, `tauri::utils::config::BundleType`, `current_exe`, `package_info`), so it cannot be dropped into a Rune app | **Reuse the design, not the crate** (`https://v2.tauri.app/plugin/updater/`; source `tauri_updater.rs`). |
 | `self-replace` 1.5.1 (26 Oct 2026) | Replaces the running executable on Unix/Windows; self-delete; Windows uses rename + a copy + delete-on-close hack | Good for a single portable exe or an AppImage; wrong for a macOS bundle or a Program Files install | **Use only for single-file artifacts** (`https://docs.rs/self-replace/latest/self_replace/`). |
-| `axoupdater` | The library behind cargo-dist's standalone updater; GitHub Releases; installs into the cargo bin dir | Not an app-bundle updater; no GUI; assumes cargo-dist install layout | **No** for Todiist. |
+| `axoupdater` | The library behind cargo-dist's standalone updater; GitHub Releases; installs into the cargo bin dir | Not an app-bundle updater; no GUI; assumes cargo-dist install layout | **No** for todoist. |
 | `minisign-verify` | Verifies minisign/Ed25519 signatures and trusted comments | Exactly what the feed needs; Tauri uses it | **Yes** (or `ed25519-dalek` if you define your own key/signature format). |
 | `ureq` | Small blocking HTTP client with rustls | Simplest fit: run it on a worker thread and land results with `AppHandle::update`; no async runtime | **Yes** for the updater. |
 | `reqwest` | Async/blocking HTTP client; larger dependency tree; tokio for async | Works, but Rune has no async runtime; blocking reqwest is heavier than needed | **Only if** you already need it for something else. |
@@ -458,7 +458,7 @@ Key platform facts:
 - **HTTPS:** use TLS 1.2+ with a normal CA certificate; HSTS on the release host. Tauri enforces
   HTTPS for endpoints in release builds (and warns, rather than blocks, for the artifact URL in
   its current implementation) (`https://v2.tauri.app/plugin/updater/`; `tauri_updater.rs`,
-  `download`). For Todiist, reject non-HTTPS URLs in the manifest parser.
+  `download`). For todoist, reject non-HTTPS URLs in the manifest parser.
 - **Signature over the artifact, not the manifest.** A signed manifest alone does not stop a
   compromised server from pointing at a different artifact; the artifact signature is what
   matters. Tauri's `verify_signature` verifies the downloaded bytes with the configured public
@@ -502,10 +502,10 @@ Key platform facts:
 ### Banner vs dialog
 
 - **Banner** for the normal case: a non-modal strip at the top of the content or above the
-  sidebar: "Todiist 1.4.0 is available · What's new" with `Later` and `Download`. It must not
+  sidebar: "todoist 1.4.0 is available · What's new" with `Later` and `Download`. It must not
   steal focus or block habit/todo interaction.
 - **Dialog** only for a mandatory `minimum_version` update or a destructive choice ("Restart now?
-  Unsaved changes are saved automatically."). Todiist's writes are synchronous SQLite
+  Unsaved changes are saved automatically."). todoist's writes are synchronous SQLite
   transactions, so "unsaved changes" should be zero; still offer "Restart later".
 - **Settings** shows current version, channel, last checked, auto-check toggle, and a manual
   button. Keep the version string copyable for support.
@@ -572,14 +572,14 @@ Source: `https://developer.apple.com/app-store/review/guidelines/` (section 2.4.
 
 Consequences:
 
-- A Mac App Store build **must not** include the Todiist updater. Build two artifacts from the
+- A Mac App Store build **must not** include the todoist updater. Build two artifacts from the
   same source: `MAS` (sandboxed, no updater, Store updates) and `direct` (Developer ID,
   notarized, self-updating). Gate the updater behind a Cargo feature or a runtime check of the
   receipt/bundle path.
 - Rune's `mac-app` installer writes to `~/Applications`, spawns a helper, and replaces the bundle
   — incompatible with the MAS sandbox and the "no third-party installers" rule. Do not ship it in
   the MAS build.
-- If Todiist is direct-download only, none of this applies; the direct build is the one with the
+- If todoist is direct-download only, none of this applies; the direct build is the one with the
   updater.
 
 ### Microsoft Store / MSIX
@@ -612,11 +612,11 @@ Flatpak/Snap manifest. The current realistic distribution is: direct-download ma
 Windows NSIS/MSI, Linux AppImage, plus a `.deb` for apt users. Store channels are a separate
 packaging project, not an updater feature.
 
-## 9. Concrete recommendation for Todiist Native
+## 9. Concrete recommendation for todoist Native
 
 ### Architecture
 
-Add a `src/update.rs` module (or a small `todiist-update` crate) with these seams:
+Add a `src/update.rs` module (or a small `todoist-update` crate) with these seams:
 
 ```text
 manifest.rs   serde types, schema validation, target selection, semver/rollout
@@ -633,7 +633,7 @@ Do not put network or file I/O in `view`. The worker thread does the blocking wo
 ### Feed and hosting
 
 - Publish `stable/latest.json` and immutable per-version artifacts on GitHub Releases, Cloudflare
-  R2, or S3+CDN. Use a custom domain (`releases.todiist.app`) so the feed URL is stable if the
+  R2, or S3+CDN. Use a custom domain (`releases.todoist.app`) so the feed URL is stable if the
   host changes.
 - Cache `latest.json` for 5 minutes at the CDN; artifacts are immutable and cacheable forever.
 - Keep the previous release's manifest and artifacts online for rollback.
@@ -723,12 +723,12 @@ Do not put network or file I/O in `view`. The worker thread does the blocking wo
   and the app sandboxed; Rune has no sandbox packaging today. Treat that as a separate project.
 - **Rune's macOS swap has no fallback.** `mac-app.md:34-36` says there is no remove-then-rename
   fallback; the swap assumes `renamex_np(RENAME_SWAP)` works. APFS does; a non-APFS volume may
-  not. If Todiist can be installed outside APFS, add the two-rename fallback Tauri uses
+  not. If todoist can be installed outside APFS, add the two-rename fallback Tauri uses
   (`replace_bundle`) rather than failing the update.
 - **App Translocation / read-only installs.** An app launched from a quarantined DMG or a
   read-only mount cannot replace itself in place; `self_update` detects this as
   `Error::AppTranslocated` (`https://docs.rs/self_update/latest/self_update/`). Detect it and
-  tell the user to move Todiist to `~/Applications` (or `/Applications`) before updating.
+  tell the user to move todoist to `~/Applications` (or `/Applications`) before updating.
 - **Feed compromise.** A compromised feed can serve any signed artifact for a version the
   attacker chooses. Keep the minisign private key offline/HSM, use short-lived CI credentials,
   and publish signed version metadata so a feed cannot pair a new version with an old artifact.

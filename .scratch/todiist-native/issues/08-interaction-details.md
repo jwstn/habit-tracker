@@ -18,7 +18,7 @@ Lock the interaction details and parity edge cases:
 - behavior when the SQLite read or write fails
 - anything the Foldkit app does that the prototype should preserve or intentionally change
 
-Use `~/Code/todiist/src/view.ts` and its tests as the behavior reference.
+Use `~/Code/todoist/src/view.ts` and its tests as the behavior reference.
 
 ## Answer
 

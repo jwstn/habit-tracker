@@ -1,8 +1,8 @@
-# Todiist Native
+# todoist Native
 
 A native habit and todo tracker built with [Rune](https://github.com/anomalyco/rune),
 a GPU-rendered Rust UI framework. It is a desktop port of the
-[todiist](https://github.com/jwstn/todiist) Foldkit app with the same product behavior:
+[todoist](https://github.com/jwstn/todoist) Foldkit app with the same product behavior:
 
 - **Habits** — add, delete, a 16-week Sunday-start contribution graph, toggle today/past days
 - **Todos** — add, complete, and see the active list newest-first
@@ -53,7 +53,7 @@ cargo run -- --snap empty.png --scene empty
 cargo run -- --tree tree.json --scene populated
 ```
 
-Use `RUNE_DIRS_ROOT=/tmp/todiist-db` to keep a headless run away from the real database.
+Use `RUNE_DIRS_ROOT=/tmp/todoist-db` to keep a headless run away from the real database.
 
 ## Test
 
@@ -76,14 +76,14 @@ src/date.rs    local date keys, 16-week graph, DST-safe midnight
 src/theme.rs   Appearance -> rune-kit Kit / core tokens
 src/update.rs  update manifest, download, verification and AppImage install
 src/ui/        shell, Habits, Todos, Done, Settings and update banner
-.scratch/      the Todiist Native wayfinder map, tickets and research
+.scratch/      the todoist Native wayfinder map, tickets and research
 docs/          release and packaging notes
 ```
 
 ## Data
 
-The database lives at `AppDirs::data()/todiist.sqlite3` for the app id
-`com.todiist.native` (`~/.local/share/com.todiist.native/todiist.sqlite3` on Linux).
+The database lives at `AppDirs::data()/todoist.sqlite3` for the app id
+`com.todoist.native` (`~/.local/share/com.todoist.native/todoist.sqlite3` on Linux).
 If it cannot be opened, the app falls back to an in-memory database and keeps a
 visible banner so it is clear that changes will not persist.
 
@@ -95,8 +95,8 @@ reports “Updates are not configured in this build.”
 Configure them at build time:
 
 ```sh
-TODIIST_UPDATE_MANIFEST_URL=https://github.com/<owner>/<repo>/releases/latest/download/update.json \
-TODIIST_UPDATE_PUBLIC_KEY="$(cat minisign.pub)" \
+todoist_UPDATE_MANIFEST_URL=https://github.com/<owner>/<repo>/releases/latest/download/update.json \
+todoist_UPDATE_PUBLIC_KEY="$(cat minisign.pub)" \
 cargo build --release
 ```
 
