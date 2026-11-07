@@ -48,7 +48,7 @@ fn habit_graph(s: &AppState, weeks: &Graph, habit: &Habit, k: &Kit) -> El {
             let mut cell = el()
                 .key(format!("day-{}", day.date))
                 .size(11.0, 11.0)
-                .radius(3.0)
+                .radius(0.0)
                 .fill(if done {
                     c.bg_accent
                 } else if day.is_future {

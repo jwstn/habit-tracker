@@ -5,7 +5,7 @@ a GPU-rendered Rust UI framework. It is a desktop port of the
 [todoist](https://github.com/jwstn/todiist) Foldkit app with the same product behavior:
 
 - **Habits** — add, delete, a 16-week Sunday-start contribution graph, toggle today/past days
-- **Todos** — add, complete, and see the active list newest-first
+- **Todos** — add, complete by clicking the box, remove on hover, and see the active list newest-first
 - **Done** — completed todos newest-first with completion dates
 - **Settings** — Appearance (System / Light / Dark), Color theme (Default / Tokyo Night) and keyboard shortcuts
 - **Command palette** — `Cmd/Ctrl+K` navigation, bulk add, search, settings and keyboard shortcuts

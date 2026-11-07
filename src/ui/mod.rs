@@ -179,7 +179,7 @@ pub(crate) fn empty_state(k: &Kit, key: &str, mark: &str, message: &str) -> El {
         .child(
             el().key("empty-mark")
                 .size(36.0, 36.0)
-                .radius(18.0)
+                .radius(0.0)
                 .fill(k.c.layer_02)
                 .center()
                 .child(

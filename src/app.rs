@@ -111,6 +111,7 @@ pub enum Msg {
     ToggleHabitDay { habit_id: String, date: Date },
     DeleteHabit(String),
     CompleteTodo(String),
+    DeleteTodo(String),
     SetAppearance(Appearance),
     SetColorTheme(ColorTheme),
     OpenSettings,
@@ -473,6 +474,13 @@ pub fn update(state: &mut AppState, msg: Msg) {
             let result = state.store.complete_todo(&todo_id, completed_at);
             if record_write(state, result) {
                 state.todos[index].complete(completed_at);
+            }
+        }
+
+        Msg::DeleteTodo(todo_id) => {
+            let result = state.store.delete_todo(&todo_id);
+            if record_write(state, result) {
+                state.todos.retain(|todo| todo.id != todo_id);
             }
         }
 
@@ -1024,6 +1032,16 @@ mod tests {
             state.store.load().unwrap().todos[0].completed_at,
             Some(1_000)
         );
+    }
+
+    #[test]
+    fn deleting_a_todo_removes_it() {
+        let mut state = state_with_todo();
+
+        update(&mut state, Msg::DeleteTodo("todo-1".into()));
+
+        assert!(state.todos.is_empty());
+        assert!(state.store.load().unwrap().todos.is_empty());
     }
 
     #[test]

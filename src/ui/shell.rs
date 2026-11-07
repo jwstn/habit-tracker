@@ -19,7 +19,7 @@ fn brand(k: &Kit) -> El {
         .child(
             el().key("brand-mark")
                 .size(26.0, 26.0)
-                .radius(8.0)
+                .radius(0.0)
                 .fill(k.c.bg_accent)
                 .center()
                 .child(mark)

@@ -27,7 +27,7 @@ fn done_row(todo: &Todo, k: &Kit) -> El {
         .child(
             el().key("done-mark")
                 .size(18.0, 18.0)
-                .radius(9.0)
+                .radius(0.0)
                 .fill(c.success.bg)
                 .center()
                 .child(text("✓").font(k.ty.small_medium).color(c.success.fg))

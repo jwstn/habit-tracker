@@ -305,7 +305,15 @@ fn bulk_body(s: &AppState, k: &Kit) -> El {
                         .control_size(ControlSize::Small)
                         .on_press(move |s: &mut AppState| update(s, Msg::BulkRemoveRow(index)))
                         .build(k)
-                        .key(format!("bulk-remove-{index}")),
+                        .key(format!("bulk-remove-{index}"))
+                        .on_key(move |s: &mut AppState, event: &KeyEvent, _: &mut Tx| {
+                            if event.key == Key::Enter {
+                                update(s, Msg::BulkRemoveRow(index));
+                                true
+                            } else {
+                                false
+                            }
+                        }),
                 );
             }
             item

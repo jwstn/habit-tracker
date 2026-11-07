@@ -334,6 +334,12 @@ impl Store {
         Ok(())
     }
 
+    /// Deletes a todo. An unknown id is a no-op.
+    pub fn delete_todo(&mut self, id: &str) -> Result<(), StoreError> {
+        self.conn.execute("DELETE FROM todos WHERE id = ?1", [id])?;
+        Ok(())
+    }
+
     /// Replaces the persisted appearance choice.
     pub fn set_appearance(&mut self, appearance: Appearance) -> Result<(), StoreError> {
         self.conn.execute(
@@ -510,6 +516,18 @@ mod tests {
 
         store.complete_todo("missing", 1_000).unwrap();
         assert_eq!(store.load().unwrap().todos.len(), 1);
+    }
+
+    #[test]
+    fn todo_delete_removes_it() {
+        let mut store = Store::open_in_memory().unwrap();
+        store.create_todo(&todo("todo-1", "Ship it", 100)).unwrap();
+
+        store.delete_todo("todo-1").unwrap();
+        assert!(store.load().unwrap().todos.is_empty());
+
+        store.delete_todo("missing").unwrap();
+        assert!(store.load().unwrap().todos.is_empty());
     }
 
     #[test]

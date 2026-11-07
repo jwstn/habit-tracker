@@ -1,6 +1,6 @@
-//! The Todos view: composer, active rows newest first, one-click Done.
+//! The Todos view: composer and active rows newest first.
 
-use rune::{El, Tx, col, el, row, text};
+use rune::{El, Key, KeyEvent, Tx, col, el, row, text};
 use rune_kit::{Button, ButtonVariant, ControlSize, Kit, TextInput};
 
 use crate::app::{AppState, Msg, update};
@@ -13,14 +13,41 @@ fn submit_todo(s: &mut AppState) {
 
 fn todo_row(todo: &Todo, k: &Kit) -> El {
     let c = &k.c;
-    let id = todo.id.clone();
-    let done = Button::new("Done")
-        .variant(ButtonVariant::Ghost)
+    let complete_id = todo.id.clone();
+    let remove_id = todo.id.clone();
+    let remove_key_id = todo.id.clone();
+    let title = todo.title.clone();
+
+    let mark = k
+        .interactive(
+            el().key(format!("complete-todo-{}", todo.id))
+                .size(14.0, 14.0)
+                .radius(0.0)
+                .border(1.5, c.border_strong)
+                .role("checkbox")
+                .label(format!("Mark {title} complete"))
+                .checked(false),
+        )
+        .focusable(true)
+        .on_press(move |s: &mut AppState| update(s, Msg::CompleteTodo(complete_id.clone())));
+
+    let remove = Button::new("Remove")
+        .variant(ButtonVariant::GhostMuted)
         .control_size(ControlSize::Small)
-        .on_press(move |s: &mut AppState| update(s, Msg::CompleteTodo(id.clone())))
-        .help("Mark this todo complete")
+        .on_press(move |s: &mut AppState| update(s, Msg::DeleteTodo(remove_id.clone())))
+        .help(format!("Remove {title}"))
         .build(k)
-        .key(format!("complete-todo-{}", todo.id));
+        .key(format!("remove-todo-{}", todo.id))
+        .label(format!("Remove {title}"))
+        .group_opacity(0.0, 1.0)
+        .on_key(move |s: &mut AppState, event: &KeyEvent, _: &mut Tx| {
+            if event.key == Key::Enter {
+                update(s, Msg::DeleteTodo(remove_key_id.clone()));
+                true
+            } else {
+                false
+            }
+        });
 
     row()
         .key(format!("todo-{}", todo.id))
@@ -31,13 +58,8 @@ fn todo_row(todo: &Todo, k: &Kit) -> El {
         .fill(c.layer_01)
         .radius(k.radius.lg)
         .border(1.0, c.border_muted)
-        .child(
-            el().key("todo-mark")
-                .size(14.0, 14.0)
-                .radius(7.0)
-                .border(1.5, c.border_strong)
-                .a11y_hidden(),
-        )
+        .hover_group()
+        .child(mark)
         .child(
             text(todo.title.clone())
                 .font(k.ty.ui)
@@ -45,7 +67,7 @@ fn todo_row(todo: &Todo, k: &Kit) -> El {
                 .truncate()
                 .grow(1.0),
         )
-        .child(done)
+        .child(remove)
 }
 
 /// Builds the Todos view.

@@ -582,6 +582,15 @@ mod tests {
 
         click(&mut rt, "nav-todos");
         settle(&mut rt);
+        assert!(
+            find_role_name(
+                &rt.accessibility_json(),
+                "check-box",
+                "Mark Ship it complete"
+            )
+            .is_some(),
+            "the todo box is the completion control"
+        );
         click(&mut rt, "complete-todo-todo-1");
         assert!(rt.state.todos[0].is_complete());
 
@@ -590,6 +599,90 @@ mod tests {
         let tree = rt.accessibility_json();
         assert!(find_key(&tree, "done-todo-1").is_some());
         assert!(find_text(&tree, "Ship it").is_some());
+    }
+
+    #[test]
+    fn todo_remove_appears_on_hover_and_deletes() {
+        let mut rt = runtime(state_with_todo());
+        click(&mut rt, "nav-todos");
+        settle(&mut rt);
+
+        let remove = |rt: &Runtime<AppState>| {
+            rt.elements()
+                .into_iter()
+                .find(|element| element.key.as_deref() == Some("remove-todo-todo-1"))
+                .expect("the todo remove action")
+        };
+        assert_eq!(remove(&rt).opacity, 0.0);
+
+        let (x, y) = rt.find("todo-todo-1").expect("the todo row");
+        rt.pointer_move(x, y);
+        settle(&mut rt);
+        assert!(remove(&rt).opacity > 0.5);
+
+        click(&mut rt, "remove-todo-todo-1");
+        settle(&mut rt);
+        assert!(rt.state.todos.is_empty());
+    }
+
+    #[test]
+    fn enter_removes_a_todo_when_remove_has_focus() {
+        let mut rt = runtime(state_with_todo());
+        click(&mut rt, "nav-todos");
+        settle(&mut rt);
+
+        let mut focused = None;
+        for _ in 0..12 {
+            rt.key(KeyEvent {
+                key: Key::Tab,
+                mods: Mods::default(),
+            });
+            rt.frame(0.0);
+            focused = rt
+                .elements()
+                .into_iter()
+                .find(|element| element.focused)
+                .and_then(|element| element.key);
+            if focused.as_deref() == Some("remove-todo-todo-1") {
+                break;
+            }
+        }
+        assert_eq!(focused.as_deref(), Some("remove-todo-todo-1"));
+
+        rt.key(KeyEvent {
+            key: Key::Enter,
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+
+        assert!(rt.state.todos.is_empty());
+    }
+
+    #[test]
+    fn enter_removes_a_bulk_row_when_remove_has_focus() {
+        let mut rt = runtime(base());
+        rt.key(KeyEvent {
+            key: Key::Command('n'),
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+        click(&mut rt, "bulk-add-row");
+        settle(&mut rt);
+        type_into(&mut rt, "bulk-row-1", "Walk");
+
+        rt.key(KeyEvent {
+            key: Key::Tab,
+            mods: Mods::default(),
+        });
+        rt.frame(0.0);
+        rt.key(KeyEvent {
+            key: Key::Enter,
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+
+        assert_eq!(rt.state.palette.bulk_rows.len(), 1);
+        assert!(rt.state.palette.bulk_rows[0].focused);
     }
 
     #[test]

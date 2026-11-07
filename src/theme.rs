@@ -8,7 +8,7 @@
 use rune::Color;
 use rune::color::hex;
 use rune::tok::{self, Theme};
-use rune_kit::{Kit, PaletteSeed, StateColors};
+use rune_kit::{Kit, PaletteSeed, Radius, StateColors};
 
 use crate::domain::{Appearance, ColorTheme};
 
@@ -24,10 +24,18 @@ pub fn is_dark(appearance: Appearance, system_dark: bool) -> bool {
 /// The rune-kit component tokens for one appearance and colour theme.
 pub fn kit(appearance: Appearance, system_dark: bool, color_theme: ColorTheme) -> Kit {
     let dark = is_dark(appearance, system_dark);
-    match color_theme {
+    let mut kit = match color_theme {
         ColorTheme::Default => Kit::neutral(dark),
         ColorTheme::TokyoNight => tokyo_night_kit(dark),
-    }
+    };
+    kit.radius = Radius {
+        xs: 0.0,
+        sm: 0.0,
+        md: 0.0,
+        lg: 0.0,
+        xl: 0.0,
+    };
+    kit
 }
 
 /// The core Rune tokens for one appearance and colour theme.
@@ -144,4 +152,29 @@ fn tokyo_night_tokens(dark: bool) -> Theme {
     }
 
     t
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::domain::{Appearance, ColorTheme};
+
+    #[test]
+    fn every_kit_has_square_corners() {
+        for theme in [ColorTheme::Default, ColorTheme::TokyoNight] {
+            for appearance in [Appearance::Light, Appearance::Dark] {
+                let k = kit(appearance, false, theme);
+                assert_eq!(
+                    [
+                        k.radius.xs,
+                        k.radius.sm,
+                        k.radius.md,
+                        k.radius.lg,
+                        k.radius.xl
+                    ],
+                    [0.0; 5]
+                );
+            }
+        }
+    }
 }

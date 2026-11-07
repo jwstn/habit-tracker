@@ -498,12 +498,31 @@
                                         "children": [
                                           {
                                             "actions": [
+                                              "click",
+                                              "focus",
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              262.0,
+                                              279.0,
+                                              14.0,
+                                              14.0
+                                            ],
+                                            "key": "complete-todo-todo-passport",
+                                            "name": "Mark Renew passport complete",
+                                            "role": "check-box",
+                                            "states": [
+                                              "unchecked"
+                                            ]
+                                          },
+                                          {
+                                            "actions": [
                                               "scroll-into-view"
                                             ],
                                             "bounds": [
                                               288.0,
                                               276.0,
-                                              566.0,
+                                              552.0,
                                               20.0
                                             ],
                                             "name": "Renew passport",
@@ -516,14 +535,14 @@
                                               "scroll-into-view"
                                             ],
                                             "bounds": [
-                                              866.0,
+                                              852.0,
                                               276.0,
-                                              48.0,
+                                              62.0,
                                               20.0
                                             ],
-                                            "description": "Mark this todo complete",
-                                            "key": "complete-todo-todo-passport",
-                                            "name": "Done",
+                                            "description": "Remove Renew passport",
+                                            "key": "remove-todo-todo-passport",
+                                            "name": "Remove Renew passport",
                                             "role": "button"
                                           }
                                         ],
@@ -543,12 +562,31 @@
                                         "children": [
                                           {
                                             "actions": [
+                                              "click",
+                                              "focus",
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              262.0,
+                                              335.0,
+                                              14.0,
+                                              14.0
+                                            ],
+                                            "key": "complete-todo-todo-goals",
+                                            "name": "Mark Draft Q4 goals complete",
+                                            "role": "check-box",
+                                            "states": [
+                                              "unchecked"
+                                            ]
+                                          },
+                                          {
+                                            "actions": [
                                               "scroll-into-view"
                                             ],
                                             "bounds": [
                                               288.0,
                                               332.0,
-                                              566.0,
+                                              552.0,
                                               20.0
                                             ],
                                             "name": "Draft Q4 goals",
@@ -561,14 +599,14 @@
                                               "scroll-into-view"
                                             ],
                                             "bounds": [
-                                              866.0,
+                                              852.0,
                                               332.0,
-                                              48.0,
+                                              62.0,
                                               20.0
                                             ],
-                                            "description": "Mark this todo complete",
-                                            "key": "complete-todo-todo-goals",
-                                            "name": "Done",
+                                            "description": "Remove Draft Q4 goals",
+                                            "key": "remove-todo-todo-goals",
+                                            "name": "Remove Draft Q4 goals",
                                             "role": "button"
                                           }
                                         ],
@@ -588,12 +626,31 @@
                                         "children": [
                                           {
                                             "actions": [
+                                              "click",
+                                              "focus",
+                                              "scroll-into-view"
+                                            ],
+                                            "bounds": [
+                                              262.0,
+                                              391.0,
+                                              14.0,
+                                              14.0
+                                            ],
+                                            "key": "complete-todo-todo-cleaning",
+                                            "name": "Mark Pick up dry cleaning complete",
+                                            "role": "check-box",
+                                            "states": [
+                                              "unchecked"
+                                            ]
+                                          },
+                                          {
+                                            "actions": [
                                               "scroll-into-view"
                                             ],
                                             "bounds": [
                                               288.0,
                                               388.0,
-                                              566.0,
+                                              552.0,
                                               20.0
                                             ],
                                             "name": "Pick up dry cleaning",
@@ -606,14 +663,14 @@
                                               "scroll-into-view"
                                             ],
                                             "bounds": [
-                                              866.0,
+                                              852.0,
                                               388.0,
-                                              48.0,
+                                              62.0,
                                               20.0
                                             ],
-                                            "description": "Mark this todo complete",
-                                            "key": "complete-todo-todo-cleaning",
-                                            "name": "Done",
+                                            "description": "Remove Pick up dry cleaning",
+                                            "key": "remove-todo-todo-cleaning",
+                                            "name": "Remove Pick up dry cleaning",
                                             "role": "button"
                                           }
                                         ],
@@ -1749,20 +1806,21 @@
       "blur": 0.0,
       "fill": "#00000000",
       "focusVisible": false,
-      "focusable": false,
+      "focusable": true,
       "focused": false,
       "inert": false,
-      "key": "todo-mark",
+      "key": "complete-todo-todo-passport",
+      "label": "Mark Renew passport complete",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/shell/main-pane/main-content/todos-view/todos-scroll-scroll-area/todos-scroll/todos-scroll-content/todo-todo-passport/todo-mark",
+      "path": "app-root/shell/main-pane/main-content/todos-view/todos-scroll-scroll-area/todos-scroll/todos-scroll-content/todo-todo-passport/complete-todo-todo-passport",
       "rect": [
         262.0,
         279.0,
         14.0,
         14.0
       ],
-      "role": "group",
+      "role": "checkbox",
       "scale": 1.0
     },
     {
@@ -1779,7 +1837,7 @@
       "rect": [
         288.0,
         276.0,
-        566.0,
+        552.0,
         20.0
       ],
       "role": "text",
@@ -1792,17 +1850,17 @@
       "focusVisible": false,
       "focusable": true,
       "focused": false,
-      "help": "Mark this todo complete",
+      "help": "Remove Renew passport",
       "inert": false,
-      "key": "complete-todo-todo-passport",
-      "label": "Done",
+      "key": "remove-todo-todo-passport",
+      "label": "Remove Renew passport",
       "loopPhase": null,
-      "opacity": 1.0,
-      "path": "app-root/shell/main-pane/main-content/todos-view/todos-scroll-scroll-area/todos-scroll/todos-scroll-content/todo-todo-passport/complete-todo-todo-passport",
+      "opacity": 0.0,
+      "path": "app-root/shell/main-pane/main-content/todos-view/todos-scroll-scroll-area/todos-scroll/todos-scroll-content/todo-todo-passport/remove-todo-todo-passport",
       "rect": [
-        866.0,
+        852.0,
         276.0,
-        48.0,
+        62.0,
         20.0
       ],
       "role": "button",
@@ -1810,7 +1868,7 @@
     },
     {
       "blur": 0.0,
-      "color": "#eff0f2ff",
+      "color": "#a2a5aaff",
       "fill": "#00000000",
       "focusVisible": false,
       "focusable": false,
@@ -1818,17 +1876,17 @@
       "inert": false,
       "key": "label",
       "loopPhase": null,
-      "opacity": 1.0,
-      "path": "app-root/shell/main-pane/main-content/todos-view/todos-scroll-scroll-area/todos-scroll/todos-scroll-content/todo-todo-passport/complete-todo-todo-passport/label",
+      "opacity": 0.0,
+      "path": "app-root/shell/main-pane/main-content/todos-view/todos-scroll-scroll-area/todos-scroll/todos-scroll-content/todo-todo-passport/remove-todo-todo-passport/label",
       "rect": [
-        876.0,
+        862.0,
         280.0,
-        28.0,
+        42.0,
         12.0
       ],
       "role": "text",
       "scale": 1.0,
-      "text": "Done"
+      "text": "Remove"
     },
     {
       "blur": 0.0,
@@ -1854,20 +1912,21 @@
       "blur": 0.0,
       "fill": "#00000000",
       "focusVisible": false,
-      "focusable": false,
+      "focusable": true,
       "focused": false,
       "inert": false,
-      "key": "todo-mark",
+      "key": "complete-todo-todo-goals",
+      "label": "Mark Draft Q4 goals complete",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/shell/main-pane/main-content/todos-view/todos-scroll-scroll-area/todos-scroll/todos-scroll-content/todo-todo-goals/todo-mark",
+      "path": "app-root/shell/main-pane/main-content/todos-view/todos-scroll-scroll-area/todos-scroll/todos-scroll-content/todo-todo-goals/complete-todo-todo-goals",
       "rect": [
         262.0,
         335.0,
         14.0,
         14.0
       ],
-      "role": "group",
+      "role": "checkbox",
       "scale": 1.0
     },
     {
@@ -1884,7 +1943,7 @@
       "rect": [
         288.0,
         332.0,
-        566.0,
+        552.0,
         20.0
       ],
       "role": "text",
@@ -1897,17 +1956,17 @@
       "focusVisible": false,
       "focusable": true,
       "focused": false,
-      "help": "Mark this todo complete",
+      "help": "Remove Draft Q4 goals",
       "inert": false,
-      "key": "complete-todo-todo-goals",
-      "label": "Done",
+      "key": "remove-todo-todo-goals",
+      "label": "Remove Draft Q4 goals",
       "loopPhase": null,
-      "opacity": 1.0,
-      "path": "app-root/shell/main-pane/main-content/todos-view/todos-scroll-scroll-area/todos-scroll/todos-scroll-content/todo-todo-goals/complete-todo-todo-goals",
+      "opacity": 0.0,
+      "path": "app-root/shell/main-pane/main-content/todos-view/todos-scroll-scroll-area/todos-scroll/todos-scroll-content/todo-todo-goals/remove-todo-todo-goals",
       "rect": [
-        866.0,
+        852.0,
         332.0,
-        48.0,
+        62.0,
         20.0
       ],
       "role": "button",
@@ -1915,7 +1974,7 @@
     },
     {
       "blur": 0.0,
-      "color": "#eff0f2ff",
+      "color": "#a2a5aaff",
       "fill": "#00000000",
       "focusVisible": false,
       "focusable": false,
@@ -1923,17 +1982,17 @@
       "inert": false,
       "key": "label",
       "loopPhase": null,
-      "opacity": 1.0,
-      "path": "app-root/shell/main-pane/main-content/todos-view/todos-scroll-scroll-area/todos-scroll/todos-scroll-content/todo-todo-goals/complete-todo-todo-goals/label",
+      "opacity": 0.0,
+      "path": "app-root/shell/main-pane/main-content/todos-view/todos-scroll-scroll-area/todos-scroll/todos-scroll-content/todo-todo-goals/remove-todo-todo-goals/label",
       "rect": [
-        876.0,
+        862.0,
         336.0,
-        28.0,
+        42.0,
         12.0
       ],
       "role": "text",
       "scale": 1.0,
-      "text": "Done"
+      "text": "Remove"
     },
     {
       "blur": 0.0,
@@ -1959,20 +2018,21 @@
       "blur": 0.0,
       "fill": "#00000000",
       "focusVisible": false,
-      "focusable": false,
+      "focusable": true,
       "focused": false,
       "inert": false,
-      "key": "todo-mark",
+      "key": "complete-todo-todo-cleaning",
+      "label": "Mark Pick up dry cleaning complete",
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/shell/main-pane/main-content/todos-view/todos-scroll-scroll-area/todos-scroll/todos-scroll-content/todo-todo-cleaning/todo-mark",
+      "path": "app-root/shell/main-pane/main-content/todos-view/todos-scroll-scroll-area/todos-scroll/todos-scroll-content/todo-todo-cleaning/complete-todo-todo-cleaning",
       "rect": [
         262.0,
         391.0,
         14.0,
         14.0
       ],
-      "role": "group",
+      "role": "checkbox",
       "scale": 1.0
     },
     {
@@ -1989,7 +2049,7 @@
       "rect": [
         288.0,
         388.0,
-        566.0,
+        552.0,
         20.0
       ],
       "role": "text",
@@ -2002,17 +2062,17 @@
       "focusVisible": false,
       "focusable": true,
       "focused": false,
-      "help": "Mark this todo complete",
+      "help": "Remove Pick up dry cleaning",
       "inert": false,
-      "key": "complete-todo-todo-cleaning",
-      "label": "Done",
+      "key": "remove-todo-todo-cleaning",
+      "label": "Remove Pick up dry cleaning",
       "loopPhase": null,
-      "opacity": 1.0,
-      "path": "app-root/shell/main-pane/main-content/todos-view/todos-scroll-scroll-area/todos-scroll/todos-scroll-content/todo-todo-cleaning/complete-todo-todo-cleaning",
+      "opacity": 0.0,
+      "path": "app-root/shell/main-pane/main-content/todos-view/todos-scroll-scroll-area/todos-scroll/todos-scroll-content/todo-todo-cleaning/remove-todo-todo-cleaning",
       "rect": [
-        866.0,
+        852.0,
         388.0,
-        48.0,
+        62.0,
         20.0
       ],
       "role": "button",
@@ -2020,7 +2080,7 @@
     },
     {
       "blur": 0.0,
-      "color": "#eff0f2ff",
+      "color": "#a2a5aaff",
       "fill": "#00000000",
       "focusVisible": false,
       "focusable": false,
@@ -2028,17 +2088,17 @@
       "inert": false,
       "key": "label",
       "loopPhase": null,
-      "opacity": 1.0,
-      "path": "app-root/shell/main-pane/main-content/todos-view/todos-scroll-scroll-area/todos-scroll/todos-scroll-content/todo-todo-cleaning/complete-todo-todo-cleaning/label",
+      "opacity": 0.0,
+      "path": "app-root/shell/main-pane/main-content/todos-view/todos-scroll-scroll-area/todos-scroll/todos-scroll-content/todo-todo-cleaning/remove-todo-todo-cleaning/label",
       "rect": [
-        876.0,
+        862.0,
         392.0,
-        28.0,
+        42.0,
         12.0
       ],
       "role": "text",
       "scale": 1.0,
-      "text": "Done"
+      "text": "Remove"
     },
     {
       "blur": 0.0,
