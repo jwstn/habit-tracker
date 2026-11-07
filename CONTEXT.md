@@ -37,12 +37,16 @@ The concrete token set used to render the app for an Appearance. Tokyo Night is 
 _Avoid_: skin, palette
 
 **Settings**:
-The window for user preferences and app-level actions: Appearance, Color theme and a manual update check.
+The window for user preferences and app-level actions: Appearance, Color theme, keyboard shortcuts and a manual update check.
 _Avoid_: prefs, config
 
 **Command palette**:
-The `Cmd/Ctrl+K` modal for navigation, bulk add, search and settings commands.
+The `Cmd/Ctrl+K` modal for navigation, bulk add, search, settings and keyboard shortcuts.
 _Avoid_: launcher, search box
+
+**Keyboard shortcuts**:
+The in-app table of every shortcut, shown in Settings and in its own dialog.
+_Avoid_: hotkeys, key map
 
 **Bulk add**:
 Creating several Habits or Todos from one multi-line panel.

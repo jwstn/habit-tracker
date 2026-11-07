@@ -576,6 +576,7 @@ fn run_palette_action(state: &mut AppState, action: PaletteAction) {
         PaletteAction::OpenBulk(mode) => state.palette.open_bulk(mode),
         PaletteAction::OpenSettings => {
             state.palette.close();
+            state.hotkeys_open = false;
             state.settings_open = true;
         }
         PaletteAction::SetAppearance(appearance) => {

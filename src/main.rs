@@ -60,7 +60,7 @@ fn setup(s: &mut AppState, waker: rune::Waker) {
     s.start_updater(waker);
 }
 
-/// Global hotkeys. The palette and Settings modals handle Escape themselves.
+/// Global hotkeys. The palette, Settings and keyboard shortcuts dialogs handle Escape themselves.
 fn on_key(s: &mut AppState, event: &KeyEvent, _tx: &mut Tx) -> bool {
     if event.is_command('k') {
         update(s, Msg::TogglePalette);
@@ -911,12 +911,13 @@ mod tests {
     }
 
     #[test]
-    fn settings_and_palette_show_the_hotkeys_table() {
+    fn settings_and_palette_show_the_shortcuts_overview() {
         let mut rt = runtime(base());
         click(&mut rt, "nav-settings");
         settle(&mut rt);
         let tree = rt.accessibility_json();
         assert!(find_key(&tree, "hotkeys-table").is_some());
+        assert!(find_role_name(&tree, "table", "Keyboard shortcuts").is_some());
         assert!(find_text(&tree, "Open command palette").is_some());
 
         rt.key(KeyEvent {

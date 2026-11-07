@@ -40,6 +40,7 @@ const GENERAL: &[(&str, &str)] = &[
     ("Done", DONE),
     ("New habit or todo", NEW),
     ("Settings", SETTINGS),
+    ("Close palette or dialog", CLOSE),
 ];
 
 const PALETTE_KEYS: &[(&str, &str)] = &[
@@ -47,7 +48,6 @@ const PALETTE_KEYS: &[(&str, &str)] = &[
     ("Move by page", PAGE),
     ("First / last result", FIRST_LAST),
     ("Run or jump", RUN),
-    ("Close", CLOSE),
 ];
 
 const BULK: &[(&str, &str)] = &[

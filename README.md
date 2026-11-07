@@ -7,8 +7,8 @@ a GPU-rendered Rust UI framework. It is a desktop port of the
 - **Habits** — add, delete, a 16-week Sunday-start contribution graph, toggle today/past days
 - **Todos** — add, complete, and see the active list newest-first
 - **Done** — completed todos newest-first with completion dates
-- **Settings** — Appearance (System / Light / Dark) and Color theme (Default / Tokyo Night), applied live and persisted
-- **Command palette** — `Cmd/Ctrl+K` navigation, bulk add, search and settings commands
+- **Settings** — Appearance (System / Light / Dark), Color theme (Default / Tokyo Night) and keyboard shortcuts
+- **Command palette** — `Cmd/Ctrl+K` navigation, bulk add, search, settings and keyboard shortcuts
 - **SQLite** — habits, completions, todos and settings in one local database
 
 ## Run
@@ -76,7 +76,9 @@ See [docs/RELEASING.md](docs/RELEASING.md) for the `cargo-generate-rpm` flow.
 | `Cmd/Ctrl+1/2/3` | Habits / Todos / Done |
 | `Cmd/Ctrl+N` | New habit or todo bulk add for the current view |
 | `Cmd/Ctrl+,` | Settings |
-| `↑/↓`, `Enter`, `Esc` | Move, run and close the palette |
+| `↑/↓`, `PageUp/PageDown`, `Home/End` | Move through the palette |
+| `Enter` | Run the selected command or jump to the result |
+| `Esc` | Close the palette or a dialog |
 | `Enter` in bulk add | Insert a new line |
 | `Ctrl+Enter` in bulk add | Save and stay |
 | `Cmd/Ctrl+Shift+Enter` in bulk add | Save and follow the new items |
@@ -118,13 +120,14 @@ the command palette, bulk add, search, accessibility tree and update states).
 ```text
 src/main.rs    window wiring, scenes, keyboard and midnight poll
 src/app.rs     AppState, Msg and the reducer
+src/hotkeys.rs platform-aware shortcut labels and sections
 src/palette.rs palette commands, search and fuzzy scoring
 src/domain.rs  Habit, Todo, Completion, Appearance and Settings
 src/store.rs   SQLite schema, migrations and CRUD
 src/date.rs    local date keys, 16-week graph, DST-safe midnight
 src/theme.rs   Appearance -> rune-kit Kit / core tokens
 src/update.rs  update manifest, download, verification and AppImage install
-src/ui/        shell, Habits, Todos, Done, Settings, command palette and update banner
+src/ui/        shell, Habits, Todos, Done, Settings, command palette, shortcuts and update banner
 .scratch/      the todoist Native wayfinder map, tickets and research
 docs/          release and packaging notes
 ```

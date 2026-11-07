@@ -44,7 +44,7 @@ impl PaletteMode {
 
     pub fn description(self) -> &'static str {
         match self {
-            Self::Commands => "Navigate, create, search and change settings",
+            Self::Commands => "Navigate, create, search, settings and help",
             Self::SearchHabits => "Filter habits by title",
             Self::SearchTodos => "Filter open todos by title",
             Self::SearchDone => "Filter completed todos by title",

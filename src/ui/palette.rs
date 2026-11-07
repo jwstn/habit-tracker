@@ -4,6 +4,7 @@ use rune::{El, Key, KeyEvent, LiveRegion, ScrollSpec, Tx, col, el, row, text};
 use rune_kit::{Dialog, Kit, TextArea, TextInput};
 
 use crate::app::{AppState, Msg, update};
+use crate::hotkeys;
 use crate::palette::{self, PaletteItem, PaletteMode};
 
 /// Appends the palette modal to `layer` when it is open.
@@ -317,8 +318,13 @@ fn bulk_body(s: &AppState, k: &Kit) -> El {
         .child(text(placeholder).font(k.ty.small).color(k.c.text_muted))
         .child(input)
         .child(
-            text("↵ new line · Ctrl+Enter save & stay · Cmd/Ctrl+Shift+Enter save & follow")
-                .font(k.ty.small)
-                .color(k.c.text_faint),
+            text(format!(
+                "{} new line · {} save & stay · {} save & follow",
+                hotkeys::NEW_LINE,
+                hotkeys::SAVE_STAY,
+                hotkeys::FOLLOW
+            ))
+            .font(k.ty.small)
+            .color(k.c.text_faint),
         )
 }
