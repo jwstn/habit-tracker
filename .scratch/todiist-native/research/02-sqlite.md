@@ -259,7 +259,7 @@ Rules:
   for DDL, not for user input.
 
 **v1 schema** (matches the todoist domain: string ids, epoch-millisecond timestamps, date-only
-completions; see `~/Code/todoist/src/domain.ts:4-24`):
+completions; see `~/Code/todiist/src/domain.ts:4-24`):
 
 ```sql
 CREATE TABLE habit (
@@ -351,7 +351,7 @@ fn toggle_completion(&mut self, habit_id: &str, date: &str) -> Result<bool, DbEr
   project), but the delete/insert form expresses the toggle directly.
 - **Todo completion** is an idempotent update: `UPDATE todo SET completed_at = ?1 WHERE id = ?2
   AND completed_at IS NULL`; do not overwrite an existing timestamp (matches todoist's
-  `completeTodo`, `~/Code/todoist/src/domain.ts:37-46`).
+  `completeTodo`, `~/Code/todiist/src/domain.ts:37-46`).
 - **Habit delete** is one `DELETE FROM habit WHERE id = ?1`; `ON DELETE CASCADE` removes its
   completions because `foreign_keys=ON`.
 - **Settings** is one `UPDATE settings SET appearance = ?1 WHERE id = 1` (SQLite wraps a single

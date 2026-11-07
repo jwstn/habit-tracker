@@ -4,13 +4,13 @@ Label: wayfinder:map
 
 ## Destination
 
-A working native desktop app in `~/Code/rune-native-app`, built with Rune, that reproduces the todoist Foldkit app's product behavior — Habits, Todos and Done with SQLite persistence — plus a System/Light/Dark setting and an extensible theme seam. Also ship it for every platform Rune supports, with an auto-update flow that downloads the newest build and offers a restart. Web-platform concerns are out of scope unless the platform-scope decision brings them in.
+A working native desktop app in `~/Code/rune-native-app`, built with Rune, that reproduces the todiist Foldkit app's product behavior — Habits, Todos and Done with SQLite persistence — plus a System/Light/Dark setting and an extensible theme seam. Also ship it for every platform Rune supports, with an auto-update flow that downloads the newest build and offers a restart. Web-platform concerns are out of scope unless the platform-scope decision brings them in.
 
 ## Notes
 
 - Target repo: `~/Code/rune-native-app` (existing Rune starter; replace its demo UI).
 - Stack: Rune, pinned to `d03349e25189ce1edc8c26ada6bf6d4aac72c826`; Rust 1.99.1.
-- Source of truth for behavior: `~/Code/todoist` (Foldkit app, commit `cd2fa27`).
+- Source of truth for behavior: `~/Code/todiist` (Foldkit app, commit `cd2fa27`).
 - Persistence: SQLite for all persisted app data (habits, todos, settings), via `rusqlite` with the `bundled` feature. A scratch test confirmed `rusqlite` builds and runs in this environment.
 - Theme: v1 ships System / Light / Dark in a settings dialog; design a registry so a later Tokyo Night theme is data, not a rewrite.
 - No web-data import.

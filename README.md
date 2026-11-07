@@ -2,7 +2,7 @@
 
 A native habit and todo tracker built with [Rune](https://github.com/anomalyco/rune),
 a GPU-rendered Rust UI framework. It is a desktop port of the
-[todoist](https://github.com/jwstn/todoist) Foldkit app with the same product behavior:
+[todoist](https://github.com/jwstn/todiist) Foldkit app with the same product behavior:
 
 - **Habits** — add, delete, a 16-week Sunday-start contribution graph, toggle today/past days
 - **Todos** — add, complete, and see the active list newest-first
