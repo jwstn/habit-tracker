@@ -20,9 +20,11 @@ use crate::theme;
 
 /// Builds the whole window for one frame.
 pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
-    let dark = theme::is_dark(s.settings.appearance, cx.system_dark());
-    let k = theme::kit(dark);
-    let t = theme::tokens(dark);
+    let appearance = s.settings.appearance;
+    let color_theme = s.settings.color_theme;
+    let system_dark = cx.system_dark();
+    let k = theme::kit(appearance, system_dark, color_theme);
+    let t = theme::tokens(appearance, system_dark, color_theme);
 
     let content = match s.route {
         Route::Habits => habits::view(s, &k),

@@ -26,15 +26,15 @@
               {
                 "bounds": [
                   270.0,
-                  197.5,
+                  145.0,
                   420.0,
-                  285.0
+                  390.0
                 ],
                 "children": [
                   {
                     "bounds": [
                       270.0,
-                      197.5,
+                      145.0,
                       420.0,
                       76.0
                     ],
@@ -42,7 +42,7 @@
                       {
                         "bounds": [
                           286.0,
-                          213.5,
+                          161.0,
                           370.0,
                           20.0
                         ],
@@ -52,11 +52,11 @@
                       {
                         "bounds": [
                           286.0,
-                          237.5,
+                          185.0,
                           370.0,
                           20.0
                         ],
-                        "name": "Appearance and updates",
+                        "name": "Appearance, theme and updates",
                         "role": "label"
                       },
                       {
@@ -66,7 +66,7 @@
                         ],
                         "bounds": [
                           656.0,
-                          211.5,
+                          159.0,
                           20.0,
                           20.0
                         ],
@@ -84,23 +84,23 @@
                   {
                     "bounds": [
                       270.0,
-                      273.5,
+                      221.0,
                       420.0,
-                      209.0
+                      314.0
                     ],
                     "children": [
                       {
                         "bounds": [
                           270.0,
-                          273.5,
+                          221.0,
                           420.0,
-                          209.0
+                          314.0
                         ],
                         "children": [
                           {
                             "bounds": [
                               286.0,
-                              273.5,
+                              221.0,
                               388.0,
                               20.0
                             ],
@@ -110,7 +110,7 @@
                           {
                             "bounds": [
                               286.0,
-                              301.5,
+                              249.0,
                               388.0,
                               12.0
                             ],
@@ -120,7 +120,7 @@
                           {
                             "bounds": [
                               286.0,
-                              321.5,
+                              269.0,
                               388.0,
                               28.0
                             ],
@@ -132,7 +132,7 @@
                                 ],
                                 "bounds": [
                                   286.0,
-                                  321.5,
+                                  269.0,
                                   129.3,
                                   28.0
                                 ],
@@ -151,7 +151,7 @@
                                 ],
                                 "bounds": [
                                   415.3,
-                                  321.5,
+                                  269.0,
                                   129.3,
                                   28.0
                                 ],
@@ -170,7 +170,7 @@
                                 ],
                                 "bounds": [
                                   544.7,
-                                  321.5,
+                                  269.0,
                                   129.3,
                                   28.0
                                 ],
@@ -191,17 +191,89 @@
                           {
                             "bounds": [
                               286.0,
-                              357.5,
+                              314.0,
                               388.0,
-                              12.0
+                              20.0
                             ],
-                            "name": "The window updates immediately. The choice is remembered in Settings.",
+                            "name": "Color theme",
                             "role": "label"
                           },
                           {
                             "bounds": [
                               286.0,
-                              377.5,
+                              342.0,
+                              388.0,
+                              12.0
+                            ],
+                            "name": "Each theme has light and dark variants; Appearance chooses which one.",
+                            "role": "label"
+                          },
+                          {
+                            "bounds": [
+                              286.0,
+                              362.0,
+                              388.0,
+                              28.0
+                            ],
+                            "children": [
+                              {
+                                "actions": [
+                                  "click",
+                                  "focus"
+                                ],
+                                "bounds": [
+                                  286.0,
+                                  362.0,
+                                  194.0,
+                                  28.0
+                                ],
+                                "key": "segment0",
+                                "name": "Default",
+                                "position": 1,
+                                "role": "radio-button",
+                                "states": [
+                                  "checked"
+                                ]
+                              },
+                              {
+                                "actions": [
+                                  "click",
+                                  "focus"
+                                ],
+                                "bounds": [
+                                  480.0,
+                                  362.0,
+                                  194.0,
+                                  28.0
+                                ],
+                                "key": "segment1",
+                                "name": "Tokyo Night",
+                                "position": 2,
+                                "role": "radio-button",
+                                "states": [
+                                  "unchecked"
+                                ]
+                              }
+                            ],
+                            "key": "color-theme-picker",
+                            "name": "Color theme",
+                            "role": "radio-group",
+                            "setSize": 2
+                          },
+                          {
+                            "bounds": [
+                              286.0,
+                              398.0,
+                              388.0,
+                              24.0
+                            ],
+                            "name": "The window updates immediately. Both choices are remembered in Settings.",
+                            "role": "label"
+                          },
+                          {
+                            "bounds": [
+                              286.0,
+                              430.0,
                               388.0,
                               89.0
                             ],
@@ -209,7 +281,7 @@
                               {
                                 "bounds": [
                                   286.0,
-                                  384.5,
+                                  437.0,
                                   388.0,
                                   20.0
                                 ],
@@ -219,7 +291,7 @@
                               {
                                 "bounds": [
                                   286.0,
-                                  410.5,
+                                  463.0,
                                   388.0,
                                   12.0
                                 ],
@@ -227,7 +299,7 @@
                                   {
                                     "bounds": [
                                       286.0,
-                                      410.5,
+                                      463.0,
                                       313.5,
                                       12.0
                                     ],
@@ -237,7 +309,7 @@
                                   {
                                     "bounds": [
                                       607.5,
-                                      410.5,
+                                      463.0,
                                       66.5,
                                       12.0
                                     ],
@@ -251,7 +323,7 @@
                               {
                                 "bounds": [
                                   286.0,
-                                  428.5,
+                                  481.0,
                                   388.0,
                                   12.0
                                 ],
@@ -262,7 +334,7 @@
                               {
                                 "bounds": [
                                   286.0,
-                                  446.5,
+                                  499.0,
                                   388.0,
                                   20.0
                                 ],
@@ -286,7 +358,7 @@
                     "role": "group"
                   }
                 ],
-                "description": "Appearance and updates",
+                "description": "Appearance, theme and updates",
                 "key": "settings-dialog",
                 "name": "Settings",
                 "role": "dialog",
@@ -9986,9 +10058,9 @@
       "path": "app-root/settings-layer/settings-dialog",
       "rect": [
         270.0,
-        197.5,
+        145.0,
         420.0,
-        285.0
+        390.0
       ],
       "role": "dialog",
       "scale": 1.0
@@ -10006,7 +10078,7 @@
       "path": "app-root/settings-layer/settings-dialog/header",
       "rect": [
         270.0,
-        197.5,
+        145.0,
         420.0,
         76.0
       ],
@@ -10025,7 +10097,7 @@
       "path": "app-root/settings-layer/settings-dialog/header/#0",
       "rect": [
         286.0,
-        213.5,
+        161.0,
         370.0,
         44.0
       ],
@@ -10045,7 +10117,7 @@
       "path": "app-root/settings-layer/settings-dialog/header/#0/#0",
       "rect": [
         286.0,
-        213.5,
+        161.0,
         370.0,
         20.0
       ],
@@ -10066,13 +10138,13 @@
       "path": "app-root/settings-layer/settings-dialog/header/#0/#1",
       "rect": [
         286.0,
-        237.5,
+        185.0,
         370.0,
         20.0
       ],
       "role": "text",
       "scale": 1.0,
-      "text": "Appearance and updates"
+      "text": "Appearance, theme and updates"
     },
     {
       "blur": 0.0,
@@ -10088,7 +10160,7 @@
       "path": "app-root/settings-layer/settings-dialog/header/close",
       "rect": [
         656.0,
-        211.5,
+        159.0,
         20.0,
         20.0
       ],
@@ -10109,7 +10181,7 @@
       "path": "app-root/settings-layer/settings-dialog/header/close/icon",
       "rect": [
         658.0,
-        213.5,
+        161.0,
         16.0,
         16.0
       ],
@@ -10129,9 +10201,9 @@
       "path": "app-root/settings-layer/settings-dialog/body",
       "rect": [
         270.0,
-        273.5,
+        221.0,
         420.0,
-        209.0
+        314.0
       ],
       "role": "group",
       "scale": 1.0
@@ -10149,9 +10221,9 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body",
       "rect": [
         270.0,
-        273.5,
+        221.0,
         420.0,
-        209.0
+        314.0
       ],
       "role": "group",
       "scale": 1.0
@@ -10169,7 +10241,7 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body/#0",
       "rect": [
         286.0,
-        273.5,
+        221.0,
         388.0,
         20.0
       ],
@@ -10190,7 +10262,7 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body/#1",
       "rect": [
         286.0,
-        301.5,
+        249.0,
         388.0,
         12.0
       ],
@@ -10212,7 +10284,7 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body/appearance-picker",
       "rect": [
         286.0,
-        321.5,
+        269.0,
         388.0,
         28.0
       ],
@@ -10234,7 +10306,7 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body/appearance-picker/segment0",
       "rect": [
         286.0,
-        321.5,
+        269.0,
         129.34,
         28.0
       ],
@@ -10255,7 +10327,7 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body/appearance-picker/segment0/label",
       "rect": [
         327.66,
-        329.0,
+        276.5,
         46.0,
         13.0
       ],
@@ -10277,7 +10349,7 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body/appearance-picker/segment1",
       "rect": [
         415.34,
-        321.5,
+        269.0,
         129.34,
         28.0
       ],
@@ -10298,7 +10370,7 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body/appearance-picker/segment1/label",
       "rect": [
         464.75,
-        329.0,
+        276.5,
         30.5,
         13.0
       ],
@@ -10320,7 +10392,7 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body/appearance-picker/segment2",
       "rect": [
         544.66,
-        321.5,
+        269.0,
         129.34,
         28.0
       ],
@@ -10341,13 +10413,182 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body/appearance-picker/segment2/label",
       "rect": [
         594.84,
-        329.0,
+        276.5,
         29.0,
         13.0
       ],
       "role": "text",
       "scale": 1.0,
       "text": "Dark"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#ffffff0d",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-body/#3",
+      "rect": [
+        286.0,
+        305.0,
+        388.0,
+        1.0
+      ],
+      "role": "separator",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-body/#4",
+      "rect": [
+        286.0,
+        314.0,
+        388.0,
+        20.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Color theme"
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-body/#5",
+      "rect": [
+        286.0,
+        342.0,
+        388.0,
+        12.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Each theme has light and dark variants; Appearance chooses which one."
+    },
+    {
+      "blur": 0.0,
+      "fill": "#121314ff",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "color-theme-picker",
+      "label": "Color theme",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-body/color-theme-picker",
+      "rect": [
+        286.0,
+        362.0,
+        388.0,
+        28.0
+      ],
+      "role": "radiogroup",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "fill": "#1c1d20ff",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "itemSelected": true,
+      "key": "segment0",
+      "label": "Default",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-body/color-theme-picker/segment0",
+      "rect": [
+        286.0,
+        362.0,
+        194.0,
+        28.0
+      ],
+      "role": "radio",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#eff0f2ff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-body/color-theme-picker/segment0/label",
+      "rect": [
+        360.75,
+        369.5,
+        44.5,
+        13.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Default"
+    },
+    {
+      "blur": 0.0,
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": true,
+      "focused": false,
+      "inert": false,
+      "key": "segment1",
+      "label": "Tokyo Night",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-body/color-theme-picker/segment1",
+      "rect": [
+        480.0,
+        362.0,
+        194.0,
+        28.0
+      ],
+      "role": "radio",
+      "scale": 1.0
+    },
+    {
+      "blur": 0.0,
+      "color": "#a2a5aaff",
+      "fill": "#00000000",
+      "focusVisible": false,
+      "focusable": false,
+      "focused": false,
+      "inert": false,
+      "key": "label",
+      "loopPhase": null,
+      "opacity": 1.0,
+      "path": "app-root/settings-layer/settings-dialog/body/settings-body/color-theme-picker/segment1/label",
+      "rect": [
+        540.0,
+        369.5,
+        74.0,
+        13.0
+      ],
+      "role": "text",
+      "scale": 1.0,
+      "text": "Tokyo Night"
     },
     {
       "blur": 0.0,
@@ -10359,16 +10600,16 @@
       "inert": false,
       "loopPhase": null,
       "opacity": 1.0,
-      "path": "app-root/settings-layer/settings-dialog/body/settings-body/#3",
+      "path": "app-root/settings-layer/settings-dialog/body/settings-body/#7",
       "rect": [
         286.0,
-        357.5,
+        398.0,
         388.0,
-        12.0
+        24.0
       ],
       "role": "text",
       "scale": 1.0,
-      "text": "The window updates immediately. The choice is remembered in Settings."
+      "text": "The window updates immediately. Both choices are remembered in Settings."
     },
     {
       "blur": 0.0,
@@ -10383,7 +10624,7 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body/settings-updates",
       "rect": [
         286.0,
-        377.5,
+        430.0,
         388.0,
         89.0
       ],
@@ -10402,7 +10643,7 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body/settings-updates/#0",
       "rect": [
         286.0,
-        377.5,
+        430.0,
         388.0,
         1.0
       ],
@@ -10422,7 +10663,7 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body/settings-updates/#1",
       "rect": [
         286.0,
-        384.5,
+        437.0,
         388.0,
         20.0
       ],
@@ -10443,7 +10684,7 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body/settings-updates/settings-version",
       "rect": [
         286.0,
-        410.5,
+        463.0,
         388.0,
         12.0
       ],
@@ -10463,7 +10704,7 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body/settings-updates/settings-version/#0",
       "rect": [
         286.0,
-        410.5,
+        463.0,
         313.5,
         12.0
       ],
@@ -10484,7 +10725,7 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body/settings-updates/settings-version/#1",
       "rect": [
         607.5,
-        410.5,
+        463.0,
         66.5,
         12.0
       ],
@@ -10506,7 +10747,7 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body/settings-updates/update-status",
       "rect": [
         286.0,
-        428.5,
+        481.0,
         388.0,
         12.0
       ],
@@ -10528,7 +10769,7 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body/settings-updates/check-for-updates",
       "rect": [
         286.0,
-        446.5,
+        499.0,
         388.0,
         20.0
       ],
@@ -10549,7 +10790,7 @@
       "path": "app-root/settings-layer/settings-dialog/body/settings-body/settings-updates/check-for-updates/label",
       "rect": [
         431.5,
-        450.5,
+        503.0,
         97.0,
         12.0
       ],

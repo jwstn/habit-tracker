@@ -14,7 +14,7 @@ use jiff::civil::Date;
 use rune::{TextEdit, Tx};
 use uuid::Uuid;
 
-use crate::domain::{Appearance, Habit, Settings, Todo};
+use crate::domain::{Appearance, ColorTheme, Habit, Settings, Todo};
 use crate::store::{Store, StoreError};
 use crate::update::{self, UpdateEvent, UpdateService, UpdateState};
 
@@ -105,6 +105,7 @@ pub enum Msg {
     DeleteHabit(String),
     CompleteTodo(String),
     SetAppearance(Appearance),
+    SetColorTheme(ColorTheme),
     OpenSettings,
     CloseSettings,
     TodayChanged(Date),
@@ -457,6 +458,13 @@ pub fn update(state: &mut AppState, msg: Msg) {
             }
         }
 
+        Msg::SetColorTheme(color_theme) => {
+            let result = state.store.set_color_theme(color_theme);
+            if record_write(state, result) {
+                state.settings.color_theme = color_theme;
+            }
+        }
+
         Msg::OpenSettings => state.settings_open = true,
         Msg::CloseSettings => state.settings_open = false,
         Msg::TodayChanged(today) => state.today = today,
@@ -799,11 +807,17 @@ mod tests {
         let mut state = base();
 
         update(&mut state, Msg::SetAppearance(Appearance::Dark));
-
         assert_eq!(state.settings.appearance, Appearance::Dark);
         assert_eq!(
             state.store.load().unwrap().settings.appearance,
             Appearance::Dark
+        );
+
+        update(&mut state, Msg::SetColorTheme(ColorTheme::TokyoNight));
+        assert_eq!(state.settings.color_theme, ColorTheme::TokyoNight);
+        assert_eq!(
+            state.store.load().unwrap().settings.color_theme,
+            ColorTheme::TokyoNight
         );
     }
 

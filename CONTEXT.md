@@ -29,11 +29,11 @@ The 16-week, Sunday-through-Saturday grid of day cells for one Habit. Future day
 _Avoid_: heatmap, calendar
 
 **Appearance**:
-The user's choice of System, Light, or Dark. System follows the operating system.
+The user's choice of System, Light, Dark, or Tokyo Night. System follows the operating system.
 _Avoid_: theme mode
 
 **Theme**:
-The concrete token set used to render the app for an Appearance. A future named Theme, such as Tokyo Night, is a Theme, not an Appearance.
+The concrete token set used to render the app for an Appearance. Tokyo Night is a Theme; future named themes can be added without changing the views.
 _Avoid_: skin, palette
 
 **Settings**:

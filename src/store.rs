@@ -13,14 +13,14 @@ use jiff::civil::Date;
 use rune::dirs::AppDirs;
 use rusqlite::{Connection, TransactionBehavior, params};
 
-use crate::domain::{Appearance, Habit, Settings, Snapshot, Todo};
+use crate::domain::{Appearance, ColorTheme, Habit, Settings, Snapshot, Todo};
 
 /// Reverse-DNS app id; also the folder name under the platform data directory.
 pub const APP_ID: &str = "com.todoist.native";
 /// Database file name inside the data directory.
 pub const DB_FILE: &str = "todoist.sqlite3";
 
-const SCHEMA_VERSION: i64 = 1;
+const SCHEMA_VERSION: i64 = 2;
 
 const SCHEMA_V1: &str = "
 CREATE TABLE habits (
@@ -51,6 +51,21 @@ CREATE TABLE settings (
 INSERT INTO settings (id, appearance) VALUES (1, 'system');
 ";
 
+const SCHEMA_V2: &str = "
+CREATE TABLE settings_v2 (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  appearance TEXT NOT NULL DEFAULT 'system'
+    CHECK (appearance IN ('system', 'light', 'dark')),
+  color_theme TEXT NOT NULL DEFAULT 'default'
+    CHECK (color_theme IN ('default', 'tokyo-night'))
+);
+
+INSERT INTO settings_v2 (id, appearance, color_theme)
+  SELECT id, appearance, 'default' FROM settings;
+DROP TABLE settings;
+ALTER TABLE settings_v2 RENAME TO settings;
+";
+
 /// Everything that can go wrong while opening or using the store.
 #[derive(Debug, thiserror::Error)]
 pub enum StoreError {
@@ -62,6 +77,8 @@ pub enum StoreError {
     UnsupportedSchema { found: i64 },
     #[error("unknown appearance value {value:?}")]
     InvalidAppearance { value: String },
+    #[error("unknown colour theme value {value:?}")]
+    InvalidColorTheme { value: String },
     #[error("no data directory is available")]
     NoDataDirectory,
 }
@@ -130,6 +147,7 @@ impl Store {
                 .transaction_with_behavior(TransactionBehavior::Immediate)?;
             match version {
                 0 => tx.execute_batch(SCHEMA_V1)?,
+                1 => tx.execute_batch(SCHEMA_V2)?,
                 _ => unreachable!("no migration step for version {version}"),
             }
             tx.pragma_update(None, "user_version", version + 1)?;
@@ -204,16 +222,31 @@ impl Store {
     }
 
     fn load_settings(&self) -> Result<Settings, StoreError> {
-        let value: String =
-            self.conn
-                .query_row("SELECT appearance FROM settings WHERE id = 1", [], |row| {
-                    row.get(0)
-                })?;
-        let appearance = match Appearance::from_str(&value) {
+        let (appearance_value, color_theme_value): (String, String) = self.conn.query_row(
+            "SELECT appearance, color_theme FROM settings WHERE id = 1",
+            [],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )?;
+        let appearance = match Appearance::from_str(&appearance_value) {
             Some(appearance) => appearance,
-            None => return Err(StoreError::InvalidAppearance { value }),
+            None => {
+                return Err(StoreError::InvalidAppearance {
+                    value: appearance_value,
+                });
+            }
         };
-        Ok(Settings { appearance })
+        let color_theme = match ColorTheme::from_str(&color_theme_value) {
+            Some(color_theme) => color_theme,
+            None => {
+                return Err(StoreError::InvalidColorTheme {
+                    value: color_theme_value,
+                });
+            }
+        };
+        Ok(Settings {
+            appearance,
+            color_theme,
+        })
     }
 
     /// Inserts a habit and all of its completions atomically.
@@ -311,6 +344,19 @@ impl Store {
         tx.commit()?;
         Ok(())
     }
+
+    /// Replaces the persisted colour theme.
+    pub fn set_color_theme(&mut self, color_theme: ColorTheme) -> Result<(), StoreError> {
+        let tx = self
+            .conn
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        tx.execute(
+            "UPDATE settings SET color_theme = ?1 WHERE id = 1",
+            [color_theme.as_str()],
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
 }
 
 fn parse_date(value: &str) -> Result<Date, StoreError> {
@@ -350,10 +396,10 @@ mod tests {
     }
 
     #[test]
-    fn fresh_database_migrates_to_version_one() {
+    fn fresh_database_migrates_to_the_current_version() {
         let mut store = Store::open_in_memory().unwrap();
 
-        assert_eq!(user_version(&store), 1);
+        assert_eq!(user_version(&store), 2);
         let tables: i64 = store
             .conn
             .query_row(
@@ -367,12 +413,30 @@ mod tests {
         assert_eq!(tables, 4);
 
         store.migrate().unwrap();
-        assert_eq!(user_version(&store), 1);
+        assert_eq!(user_version(&store), 2);
 
         let snapshot = store.load().unwrap();
         assert!(snapshot.habits.is_empty());
         assert!(snapshot.todos.is_empty());
         assert_eq!(snapshot.settings.appearance, Appearance::System);
+        assert_eq!(snapshot.settings.color_theme, ColorTheme::Default);
+    }
+
+    #[test]
+    fn version_one_migrates_and_keeps_the_appearance() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("todoist.sqlite3");
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch(SCHEMA_V1).unwrap();
+            conn.pragma_update(None, "user_version", 1).unwrap();
+            conn.execute("UPDATE settings SET appearance = 'dark' WHERE id = 1", [])
+                .unwrap();
+        }
+
+        let store = Store::open(&path).unwrap();
+        assert_eq!(user_version(&store), 2);
+        assert_eq!(store.load().unwrap().settings.appearance, Appearance::Dark);
     }
 
     #[test]
@@ -381,11 +445,11 @@ mod tests {
         let path = dir.path().join("todoist.sqlite3");
         {
             let conn = Connection::open(&path).unwrap();
-            conn.pragma_update(None, "user_version", 2).unwrap();
+            conn.pragma_update(None, "user_version", 3).unwrap();
         }
 
         match Store::open(&path) {
-            Err(StoreError::UnsupportedSchema { found }) => assert_eq!(found, 2),
+            Err(StoreError::UnsupportedSchema { found }) => assert_eq!(found, 3),
             Err(err) => panic!("expected UnsupportedSchema, got {err:?}"),
             Ok(_) => panic!("expected UnsupportedSchema, but the store opened"),
         }
@@ -467,6 +531,18 @@ mod tests {
 
         store.set_appearance(Appearance::Light).unwrap();
         assert_eq!(store.load().unwrap().settings.appearance, Appearance::Light);
+
+        store.set_color_theme(ColorTheme::TokyoNight).unwrap();
+        assert_eq!(
+            store.load().unwrap().settings.color_theme,
+            ColorTheme::TokyoNight
+        );
+
+        store.set_color_theme(ColorTheme::Default).unwrap();
+        assert_eq!(
+            store.load().unwrap().settings.color_theme,
+            ColorTheme::Default
+        );
     }
 
     #[test]
@@ -484,6 +560,24 @@ mod tests {
         assert!(
             matches!(err, StoreError::InvalidAppearance { ref value } if value == "neon"),
             "expected InvalidAppearance, got {err:?}"
+        );
+    }
+
+    #[test]
+    fn unknown_color_theme_is_rejected() {
+        let store = Store::open_in_memory().unwrap();
+        store
+            .conn
+            .execute_batch(
+                "PRAGMA ignore_check_constraints = ON;
+                 UPDATE settings SET color_theme = 'neon' WHERE id = 1;",
+            )
+            .unwrap();
+
+        let err = store.load().unwrap_err();
+        assert!(
+            matches!(err, StoreError::InvalidColorTheme { ref value } if value == "neon"),
+            "expected InvalidColorTheme, got {err:?}"
         );
     }
 
@@ -558,6 +652,7 @@ mod tests {
                 .create_todo(&Todo::completed("todo-1", "Ship it", 200, 300))
                 .unwrap();
             store.set_appearance(Appearance::Dark).unwrap();
+            store.set_color_theme(ColorTheme::TokyoNight).unwrap();
         }
 
         let store = Store::open(&path).unwrap();
@@ -568,5 +663,6 @@ mod tests {
         assert_eq!(snapshot.todos.len(), 1);
         assert_eq!(snapshot.todos[0].completed_at, Some(300));
         assert_eq!(snapshot.settings.appearance, Appearance::Dark);
+        assert_eq!(snapshot.settings.color_theme, ColorTheme::TokyoNight);
     }
 }

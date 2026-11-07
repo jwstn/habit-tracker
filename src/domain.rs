@@ -22,7 +22,7 @@ pub enum Appearance {
 }
 
 impl Appearance {
-    /// The three choices, in the order the Settings picker shows them.
+    /// The choices, in the order the Settings picker shows them.
     pub const ALL: [Self; 3] = [Self::System, Self::Light, Self::Dark];
 
     /// The label shown in the Settings picker.
@@ -78,10 +78,72 @@ impl fmt::Display for Appearance {
     }
 }
 
+/// The colour palette applied on top of the appearance. Every theme has both a
+/// light and a dark variant; the appearance chooses which one is used.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
+pub enum ColorTheme {
+    /// Rune's neutral token set.
+    #[default]
+    Default,
+    /// The Tokyo Night palette.
+    TokyoNight,
+}
+
+impl ColorTheme {
+    /// The choices, in the order the Settings picker shows them.
+    pub const ALL: [Self; 2] = [Self::Default, Self::TokyoNight];
+
+    /// The label shown in the Settings picker.
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::Default => "Default",
+            Self::TokyoNight => "Tokyo Night",
+        }
+    }
+
+    /// The picker index for this colour theme.
+    pub const fn index(self) -> usize {
+        match self {
+            Self::Default => 0,
+            Self::TokyoNight => 1,
+        }
+    }
+
+    /// The colour theme at a picker index, if it is in range.
+    pub fn from_index(index: usize) -> Option<Self> {
+        Self::ALL.get(index).copied()
+    }
+
+    /// The stable database value for this colour theme.
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Default => "default",
+            Self::TokyoNight => "tokyo-night",
+        }
+    }
+
+    /// Parses a stored colour theme value, returning `None` for anything else.
+    #[allow(clippy::should_implement_trait)]
+    pub fn from_str(value: &str) -> Option<Self> {
+        match value {
+            "default" => Some(Self::Default),
+            "tokyo-night" => Some(Self::TokyoNight),
+            _ => None,
+        }
+    }
+}
+
+impl fmt::Display for ColorTheme {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
 /// User preferences persisted with the app's data.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Settings {
     pub appearance: Appearance,
+    pub color_theme: ColorTheme,
 }
 
 /// A recurring activity tracked across local calendar dates.
@@ -252,9 +314,30 @@ mod tests {
     }
 
     #[test]
-    fn settings_default_to_system_appearance() {
+    fn color_theme_round_trips_and_rejects_unknown_values() {
+        for (theme, key) in [
+            (ColorTheme::Default, "default"),
+            (ColorTheme::TokyoNight, "tokyo-night"),
+        ] {
+            assert_eq!(theme.as_str(), key);
+            assert_eq!(ColorTheme::from_str(key), Some(theme));
+            assert_eq!(theme.to_string(), key);
+        }
+
+        assert_eq!(ColorTheme::from_str("neon"), None);
+        assert_eq!(ColorTheme::from_str("Tokyo Night"), None);
+        assert_eq!(ColorTheme::from_str(""), None);
+    }
+
+    #[test]
+    fn settings_default_to_system_appearance_and_default_theme() {
         assert_eq!(Settings::default().appearance, Appearance::System);
+        assert_eq!(Settings::default().color_theme, ColorTheme::Default);
         assert_eq!(Snapshot::default().settings.appearance, Appearance::System);
+        assert_eq!(
+            Snapshot::default().settings.color_theme,
+            ColorTheme::Default
+        );
         assert!(Snapshot::default().habits.is_empty());
         assert!(Snapshot::default().todos.is_empty());
     }

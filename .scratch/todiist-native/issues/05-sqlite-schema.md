@@ -62,3 +62,4 @@ INSERT INTO settings (id, appearance) VALUES (1, 'system');
 - Settings: single row `id = 1`; `appearance` is `system`, `light`, or `dark`. A future `theme` column arrives by migration.
 - Errors: `StoreError` enum; open failure falls back to an in-memory store and a visible banner; write failure keeps memory and shows a banner; never delete a corrupt DB; return errors to the caller.
 - Tests: in-memory DB for store tests; `tempfile::tempdir()` for reopen, migration, and WAL tests; `AppDirs::rooted`/`from_env` for path tests.
+- Schema v2 (Tokyo Night): rebuilds `settings` so the CHECK also accepts `tokyo-night`; v1 databases migrate on open and keep their current appearance. `SCHEMA_VERSION` is now 2.

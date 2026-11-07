@@ -7,7 +7,7 @@ a GPU-rendered Rust UI framework. It is a desktop port of the
 - **Habits** — add, delete, a 16-week Sunday-start contribution graph, toggle today/past days
 - **Todos** — add, complete, and see the active list newest-first
 - **Done** — completed todos newest-first with completion dates
-- **Settings** — System / Light / Dark, applied live and persisted
+- **Settings** — Appearance (System / Light / Dark) and Color theme (Default / Tokyo Night), applied live and persisted
 - **SQLite** — habits, completions, todos and settings in one local database
 
 ## Run

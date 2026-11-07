@@ -23,6 +23,7 @@ A working native desktop app in `~/Code/rune-native-app`, built with Rune, that 
 - Prototype approved 2026-11-06: fixed sidebar, 960×680, 16-week graph, segmented appearance picker.
 - Domain glossary: `CONTEXT.md` at the repo root.
 - Implementation complete 2026-11-07: data layer, final Rune UI, updater and release pipeline.
+- Tokyo Night theme added 2026-11-07 (ticket 12); `color_theme` is separate from `appearance` and has light/dark variants.
 
 ## Decisions so far
 
@@ -37,6 +38,7 @@ A working native desktop app in `~/Code/rune-native-app`, built with Rune, that 
 - [Auto-update workflow](issues/10-auto-update.md): first-party updater over a signed static JSON manifest; background check/download, size + SHA-256 + minisign verification; macOS app-bundle swap, Windows installer after exit, Linux AppImage replacement; non-modal banner with Later/restart.
 - [Cross-platform builds and packaging](issues/09-platform-builds.md): desktop targets are macOS/Windows/Linux (web is an experimental port, iOS has no shell, Android unsupported); native CI runners; macOS `.app`/`.dmg`, Windows NSIS, Linux `.deb` + `.AppImage`; cargo-packager; signing/notarization per platform.
 - [Release platforms and update channels](issues/11-release-scope.md): desktop only; Linux AppImage + `.deb` + `.rpm`, Flatpak later; no signing certificates yet, so macOS/Windows auto-update stays gated; GitHub Releases feed; non-modal update banner and manual check.
+- [Tokyo Night theme](issues/12-tokyo-night.md): separate Color theme picker (Default/Tokyo Night); Tokyo Night `Kit`/`Theme` with light and dark variants; schema v2 adds `color_theme` and migrates v1 databases.
 
 ## Not yet specified
 
@@ -51,7 +53,6 @@ A working native desktop app in `~/Code/rune-native-app`, built with Rune, that 
 
 - Web-only concerns: SSR, URL routing, hydration/build ids, `localStorage`, Foldkit/Effect architecture, Tailwind.
 - Importing existing web-app data.
-- Tokyo Night theme implementation (later effort); only the theme seam is in scope.
 - Todo editing/deletion/uncomplete, habit editing/renaming, undo/redo.
 - Auth, sync, cloud, multi-user.
 - Web, iOS and Android targets.

@@ -11,7 +11,7 @@ use jiff::civil::Date;
 use rune::{AppSpec, KeyEvent, Tx};
 
 use rune_native_app::app::{self, AppState, Clock, Msg, Route, update};
-use rune_native_app::domain::{Appearance, Habit, Todo};
+use rune_native_app::domain::{Appearance, ColorTheme, Habit, Todo};
 use rune_native_app::store::Store;
 use rune_native_app::update::{Artifact, InstallKind, Release, UpdateState};
 use rune_native_app::{date, ui};
@@ -100,6 +100,7 @@ fn populate(s: &mut AppState) {
     s.route = Route::Habits;
     s.settings_open = false;
     s.settings.appearance = Appearance::System;
+    s.settings.color_theme = ColorTheme::Default;
     s.habits = vec![
         Habit::with_completions(
             "habit-read",
@@ -189,6 +190,25 @@ fn scene_dark(s: &mut AppState) {
     s.settings.appearance = Appearance::Dark;
 }
 
+fn scene_tokyo_night(s: &mut AppState) {
+    populate(s);
+    s.settings.appearance = Appearance::Dark;
+    s.settings.color_theme = ColorTheme::TokyoNight;
+}
+
+fn scene_tokyo_night_light(s: &mut AppState) {
+    populate(s);
+    s.settings.appearance = Appearance::Light;
+    s.settings.color_theme = ColorTheme::TokyoNight;
+}
+
+fn scene_tokyo_night_settings(s: &mut AppState) {
+    populate(s);
+    s.settings.appearance = Appearance::Dark;
+    s.settings.color_theme = ColorTheme::TokyoNight;
+    s.settings_open = true;
+}
+
 fn sample_release() -> Release {
     Release {
         version: "0.2.0".parse().expect("a valid snapshot version"),
@@ -241,6 +261,9 @@ const SCENES: &[Scene] = &[
     ("empty-done", scene_empty_done),
     ("light", scene_light),
     ("dark", scene_dark),
+    ("tokyo-night", scene_tokyo_night),
+    ("tokyo-night-light", scene_tokyo_night_light),
+    ("tokyo-night-settings", scene_tokyo_night_settings),
     ("update-available", scene_update_available),
     ("update-downloading", scene_update_downloading),
     ("update-settings", scene_update_settings),
@@ -513,12 +536,26 @@ mod tests {
         click(&mut rt, "appearance-picker/segment1");
         settle(&mut rt);
         assert_eq!(rt.state.settings.appearance, Appearance::Light);
-        assert_eq!(root_fill(&rt), theme::tokens(false).bg);
+        assert_eq!(
+            root_fill(&rt),
+            theme::tokens(Appearance::Light, false, ColorTheme::Default).bg
+        );
 
         click(&mut rt, "appearance-picker/segment2");
         settle(&mut rt);
         assert_eq!(rt.state.settings.appearance, Appearance::Dark);
-        assert_eq!(root_fill(&rt), theme::tokens(true).bg);
+        assert_eq!(
+            root_fill(&rt),
+            theme::tokens(Appearance::Dark, true, ColorTheme::Default).bg
+        );
+
+        click(&mut rt, "color-theme-picker/segment1");
+        settle(&mut rt);
+        assert_eq!(rt.state.settings.color_theme, ColorTheme::TokyoNight);
+        assert_eq!(
+            root_fill(&rt),
+            theme::tokens(Appearance::Dark, true, ColorTheme::TokyoNight).bg
+        );
 
         rt.key(KeyEvent {
             key: Key::Escape,
