@@ -23,11 +23,16 @@ use rune_native_app::update::{Artifact, InstallKind, Release, UpdateState};
 use rune_native_app::{date, hotkeys, ui};
 
 /// Reads the persisted Note editor family before the window's fonts are registered.
-fn startup_note_font() -> String {
-    Store::open_default()
+fn startup_fonts() -> rune_native_app::fonts::StartupFonts {
+    let editor = Store::open_default()
         .and_then(|store| store.load_settings())
         .map(|settings| settings.notes.font_family)
-        .unwrap_or_else(|_| rune_native_app::fonts::SANS.to_owned())
+        .unwrap_or_else(|_| rune_native_app::fonts::SANS.to_owned());
+    rune_native_app::fonts::StartupFonts::new(
+        rune_native_app::fonts::SANS,
+        rune_native_app::fonts::MONO,
+        &editor,
+    )
 }
 
 /// Opens the real database, falling back to memory with a visible banner if it cannot.
@@ -472,13 +477,17 @@ const SCENES: &[Scene] = &[
 
 fn main() {
     rune::set_app_id(rune_native_app::store::APP_ID);
-    let app_fonts = rune_native_app::fonts::app_fonts(&startup_note_font());
+    let startup = startup_fonts();
+    let app_fonts = rune_native_app::fonts::app_fonts(&startup);
     rune::App::new(AppSpec {
         title: "todoist",
         size: (960.0, 680.0),
         scenes: SCENES,
         fonts: app_fonts,
-        families: (rune_native_app::fonts::SANS, rune_native_app::fonts::MONO),
+        families: (
+            rune_native_app::fonts::intern(&startup.sans),
+            rune_native_app::fonts::intern(&startup.mono),
+        ),
         setup: Some(setup),
         poll: Some(poll),
         on_key: Some(on_key),
