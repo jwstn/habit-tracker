@@ -6,10 +6,11 @@ use rune_kit::{Kit, shell::Sidebar, shell::SidebarRow};
 use crate::app::{AppState, Msg, Route, update};
 use crate::domain::{active_todos, completed_todos};
 use crate::hotkeys;
+use crate::theme;
 
 fn brand(k: &Kit) -> El {
     let mark = text("T")
-        .font(TextStyle::new(14.0, 700.0).lh(14.0))
+        .font(theme::scale_style(TextStyle::new(14.0, 700.0).lh(14.0), k))
         .color(k.c.text_contrast);
     row()
         .key("brand")
@@ -31,7 +32,7 @@ fn brand(k: &Kit) -> El {
                 .gap(0.0)
                 .child(
                     text("todoist")
-                        .font(TextStyle::new(14.0, 600.0).lh(18.0))
+                        .font(theme::scale_style(TextStyle::new(14.0, 600.0).lh(18.0), k))
                         .color(k.c.text_base),
                 )
                 .child(

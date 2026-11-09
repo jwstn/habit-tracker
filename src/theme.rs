@@ -7,10 +7,10 @@
 
 use rune::Color;
 use rune::color::hex;
-use rune::tok::{self, Theme};
+use rune::tok::{self, TextStyle, Theme};
 use rune_kit::{Kit, PaletteSeed, Radius, StateColors};
 
-use crate::domain::{Appearance, ColorTheme};
+use crate::domain::{Appearance, ColorTheme, DEFAULT_APP_FONT_SIZE};
 
 /// Whether `appearance` resolves to the dark variant.
 pub fn is_dark(appearance: Appearance, system_dark: bool) -> bool {
@@ -21,8 +21,13 @@ pub fn is_dark(appearance: Appearance, system_dark: bool) -> bool {
     }
 }
 
-/// The rune-kit component tokens for one appearance and colour theme.
-pub fn kit(appearance: Appearance, system_dark: bool, color_theme: ColorTheme) -> Kit {
+/// The rune-kit component tokens for one appearance, colour theme and App font size.
+pub fn kit(
+    appearance: Appearance,
+    system_dark: bool,
+    color_theme: ColorTheme,
+    ui_size: u32,
+) -> Kit {
     let dark = is_dark(appearance, system_dark);
     let mut kit = match color_theme {
         ColorTheme::Default => Kit::neutral(dark),
@@ -35,7 +40,41 @@ pub fn kit(appearance: Appearance, system_dark: bool, color_theme: ColorTheme) -
         lg: 0.0,
         xl: 0.0,
     };
+    scale_type(&mut kit.ty, ui_size as f32 / DEFAULT_APP_FONT_SIZE as f32);
     kit
+}
+
+/// Scales every point size and line height in the kit's typography from the
+/// App font UI size. The family slots are left alone: those are set from the
+/// persisted App font families at startup and swapped live through `Tx`.
+/// Scales a style built outside the kit (a hardcoded `TextStyle::new`) to the
+/// App font UI size, so every piece of chrome typography follows the setting.
+pub fn scale_style(style: TextStyle, k: &Kit) -> TextStyle {
+    let scale = k.ty.ui.size / DEFAULT_APP_FONT_SIZE as f32;
+    TextStyle {
+        size: style.size * scale,
+        line_height: style.line_height * scale,
+        ..style
+    }
+}
+
+fn scale_type(ty: &mut rune_kit::Type, scale: f32) {
+    fn one(style: &mut TextStyle, scale: f32) {
+        style.size *= scale;
+        style.line_height *= scale;
+    }
+    one(&mut ty.ui, scale);
+    one(&mut ty.ui_medium, scale);
+    one(&mut ty.ui_compact, scale);
+    one(&mut ty.small, scale);
+    one(&mut ty.small_medium, scale);
+    one(&mut ty.body, scale);
+    one(&mut ty.body_medium, scale);
+    one(&mut ty.text_small, scale);
+    one(&mut ty.text_small_medium, scale);
+    one(&mut ty.text_xsmall, scale);
+    one(&mut ty.text_xsmall_medium, scale);
+    one(&mut ty.mono, scale);
 }
 
 /// The core Rune tokens for one appearance and colour theme.
@@ -163,7 +202,7 @@ mod tests {
     fn every_kit_has_square_corners() {
         for theme in [ColorTheme::Default, ColorTheme::TokyoNight] {
             for appearance in [Appearance::Light, Appearance::Dark] {
-                let k = kit(appearance, false, theme);
+                let k = kit(appearance, false, theme, DEFAULT_APP_FONT_SIZE);
                 assert_eq!(
                     [
                         k.radius.xs,
@@ -175,6 +214,41 @@ mod tests {
                     [0.0; 5]
                 );
             }
+        }
+    }
+
+    #[test]
+    fn ui_size_scales_all_typography() {
+        let base = kit(Appearance::Dark, false, ColorTheme::Default, DEFAULT_APP_FONT_SIZE);
+        let bigger = kit(Appearance::Dark, false, ColorTheme::Default, DEFAULT_APP_FONT_SIZE * 2);
+        assert_eq!(bigger.ty.ui.size, base.ty.ui.size * 2.0);
+        assert_eq!(bigger.ty.ui.line_height, base.ty.ui.line_height * 2.0);
+        assert_eq!(bigger.ty.small.size, base.ty.small.size * 2.0);
+        assert_eq!(bigger.ty.mono.size, base.ty.mono.size * 2.0);
+        // The family slots are untouched by scaling, so a live swap still reaches every style.
+        assert_eq!(bigger.ty.ui.family, base.ty.ui.family);
+    }
+
+    #[test]
+    fn hardcoded_styles_follow_the_app_font_size() {
+        let k = kit(
+            Appearance::Dark,
+            false,
+            ColorTheme::Default,
+            DEFAULT_APP_FONT_SIZE * 2,
+        );
+        let s = scale_style(TextStyle::new(22.0, 600.0).lh(28.0), &k);
+        assert_eq!(s.size, 44.0);
+        assert_eq!(s.line_height, 56.0);
+    }
+
+    #[test]
+    fn typography_uses_the_sans_and_mono_slots() {
+        use rune::Family;
+        for theme in [ColorTheme::Default, ColorTheme::TokyoNight] {
+            let k = kit(Appearance::Dark, false, theme, DEFAULT_APP_FONT_SIZE);
+            assert_eq!(k.ty.ui.family, Family::Sans);
+            assert_eq!(k.ty.mono.family, Family::Mono);
         }
     }
 }

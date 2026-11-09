@@ -135,6 +135,24 @@ fn face_bytes(path: &PathBuf) -> Option<u64> {
         .filter(|&len| len <= MAX_REGISTERED_FACE_BYTES)
 }
 
+/// One small face of an installed family, for live family swaps. Prefer a
+/// Regular/Roman face so the chrome never lands on a Thin or Italic variant;
+/// fall back to the smallest face when no Regular one is available.
+fn registerable_face(paths: &[PathBuf]) -> Option<&PathBuf> {
+    let is_regular = |path: &PathBuf| {
+        let name = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or_default()
+            .to_lowercase();
+        name.contains("regular") || name.contains("-r.") || name.contains("_r.")
+    };
+    let small = || paths.iter().filter(|p| face_bytes(p).is_some());
+    small()
+        .find(|p| is_regular(p))
+        .or_else(|| small().min_by_key(|p| face_bytes(p).unwrap_or(u64::MAX)))
+}
+
 /// The registered font bytes for the app's startup families.
 ///
 /// The bundled faces stay first so the app UI keeps its own typography. Every
@@ -175,18 +193,13 @@ pub fn app_fonts(startup: &StartupFonts) -> AppFontSet {
     }
 
     if !rune::is_headless() {
-        for (name, paths) in &catalog().files {
-            let smallest = paths
-                .iter()
-                .filter_map(|p| face_bytes(p).map(|len| (len, p)))
-                .min_by_key(|(len, _)| *len);
-            if let Some((_, path)) = smallest
+        for paths in catalog().files.values() {
+            if let Some(path) = registerable_face(paths)
                 && seen.insert(path.clone())
                 && let Ok(data) = std::fs::read(path)
             {
                 fonts.push(Box::leak(data.into_boxed_slice()));
             }
-            let _ = name;
         }
     }
 
@@ -204,7 +217,12 @@ pub fn active() -> &'static str {
 ///
 /// Every name resolves by NAME, never through the sans/mono slots: the app chrome
 /// owns those slots, and a change to them must never retarget the Notes editor.
+/// A family that is neither bundled nor installed resolves to the bundled sans
+/// face, so a stale persisted choice cannot fall through to the App font.
 pub fn family(name: &str) -> Family {
+    if !bundled(name) && !is_installed(name) {
+        return Family::Named(intern(SANS));
+    }
     Family::Named(intern(name))
 }
 
@@ -250,10 +268,10 @@ mod tests {
     }
 
     #[test]
-    fn unknown_families_fall_back_to_a_named_family() {
+    fn an_uninstalled_family_falls_back_to_bundled_sans_not_the_app_slot() {
         assert!(matches!(
             family("A Font Nobody Installed"),
-            Family::Named(_)
+            Family::Named(n) if n == SANS
         ));
     }
 

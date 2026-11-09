@@ -148,6 +148,35 @@ pub const DEFAULT_NOTE_FONT_SIZE: u32 = 16;
 /// The bundled sans family the app uses until another installed family is chosen.
 pub const DEFAULT_NOTE_FONT_FAMILY: &str = crate::fonts::SANS;
 
+/// The default App font sans family, mono family and UI point size.
+pub const DEFAULT_APP_FONT_SANS: &str = crate::fonts::SANS;
+pub const DEFAULT_APP_FONT_MONO: &str = crate::fonts::MONO;
+pub const DEFAULT_APP_FONT_SIZE: u32 = 13;
+pub const MIN_APP_FONT_SIZE: u32 = 10;
+pub const MAX_APP_FONT_SIZE: u32 = 20;
+
+/// The App font: the typeface and scale of the whole app chrome, independent of
+/// the Notes editor's own Editor font.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AppFontSettings {
+    /// Installed family behind the sans slot (general UI text).
+    pub sans: String,
+    /// Installed family behind the mono slot (inline and code text).
+    pub mono: String,
+    /// UI point size; the kit's typography is scaled from this base.
+    pub size: u32,
+}
+
+impl Default for AppFontSettings {
+    fn default() -> Self {
+        Self {
+            sans: DEFAULT_APP_FONT_SANS.to_owned(),
+            mono: DEFAULT_APP_FONT_MONO.to_owned(),
+            size: DEFAULT_APP_FONT_SIZE,
+        }
+    }
+}
+
 /// The notes folder and Markdown editor preferences.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NoteSettings {
@@ -180,6 +209,7 @@ impl Default for NoteSettings {
 pub struct Settings {
     pub appearance: Appearance,
     pub color_theme: ColorTheme,
+    pub app_font: AppFontSettings,
     pub notes: NoteSettings,
 }
 
@@ -378,6 +408,10 @@ mod tests {
             DEFAULT_NOTE_FONT_FAMILY
         );
         assert_eq!(Settings::default().notes.font_size, DEFAULT_NOTE_FONT_SIZE);
+        assert_eq!(Settings::default().app_font, AppFontSettings::default());
+        assert_eq!(Settings::default().app_font.sans, DEFAULT_APP_FONT_SANS);
+        assert_eq!(Settings::default().app_font.mono, DEFAULT_APP_FONT_MONO);
+        assert_eq!(Settings::default().app_font.size, DEFAULT_APP_FONT_SIZE);
         assert_eq!(Snapshot::default().settings.appearance, Appearance::System);
         assert_eq!(
             Snapshot::default().settings.color_theme,

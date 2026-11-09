@@ -5,32 +5,22 @@
 # A selected installed (non-bundled) family used to be ignored: in a headless
 # render the font catalogue skipped system fonts, so app_fonts() registered only
 # the bundled faces and Family::Named silently fell back to Inter. This script
-# seeds the real DB, renders the note-editor scene headlessly and hashes the
-# writing column, asserting the two renders differ.
+# renders the note-editor scene headlessly for Inter and for an installed family
+# and asserts the writing column differs.
+#
+# It runs against a throwaway database under RUNE_DIRS_ROOT, so it never reads
+# or writes the user's real settings.
 #
 # Usage: scripts/font-loop.sh [INSTALLED_FAMILY]
 # Red on the bug: renders are IDENTICAL. Green after the fix: DIFFERENT.
 set -euo pipefail
 
-DB=/home/jw/.local/share/com.todoist.native/todoist.sqlite3
-OUT=/tmp/opencode/font-loop
+OUT=${TMPDIR:-/tmp}/opencode/font-loop
 mkdir -p "$OUT"
-
-set_font() {
-    python3 -c "
-import sqlite3,sys
-c=sqlite3.connect('$DB'); c.execute('UPDATE settings SET notes_font=? WHERE id=1',(sys.argv[1],)); c.commit(); c.close()
-" "$1"
-}
-current_font() {
-    python3 -c "
-import sqlite3
-c=sqlite3.connect('$DB'); print(c.execute('SELECT notes_font FROM settings WHERE id=1').fetchone()[0]); c.close()
-"
-}
-ORIGINAL=$(current_font)
-restore() { set_font "$ORIGINAL"; }
-trap restore EXIT
+ROOT="$OUT/rune-dirs"
+rm -rf "$ROOT"
+mkdir -p "$ROOT"
+export RUNE_DIRS_ROOT="$ROOT"
 
 # Pick an installed family that is not one of the two bundled faces.
 family="${1:-}"
@@ -44,15 +34,30 @@ if [[ -z "$family" ]]; then
     echo "SKIP: no installed non-bundled font family available to exercise the editor" >&2
     exit 0
 fi
+if ! python3 -c "import PIL" >/dev/null 2>&1; then
+    echo "SKIP: Pillow (PIL) is not installed" >&2
+    exit 0
+fi
 
 render() {
-    local f="$1" out="$2"
-    set_font "$f"
-    cargo run --quiet -- --snap "$OUT/$out.png" --scene note-editor 2>/dev/null
+    cargo run --quiet -- --snap "$OUT/$1.png" --scene note-editor 2>/dev/null
 }
 
-render "Inter" inter
-render "$family" selected
+# The first launch creates and migrates the throwaway DB with the default Inter
+# Editor font; that render is the "Inter" half of the comparison.
+render inter
+
+DB=$(find "$ROOT" -name todoist.sqlite3 -type f | head -n1)
+if [[ -z "$DB" ]]; then
+    echo "FAIL: the app did not create its database under RUNE_DIRS_ROOT" >&2
+    exit 1
+fi
+python3 -c "
+import sqlite3,sys
+c=sqlite3.connect(sys.argv[1]); c.execute('UPDATE settings SET notes_font=? WHERE id=1',(sys.argv[2],)); c.commit(); c.close()
+" "$DB" "$family"
+
+render selected
 
 python3 -c "
 from PIL import Image, ImageChops

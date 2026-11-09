@@ -6,6 +6,7 @@ use rune_kit::{Button, ButtonVariant, ControlSize, Kit, TextInput};
 use crate::app::{AppState, Msg, update};
 use crate::date::{GRAPH_WEEKS, Graph, build_graph};
 use crate::domain::Habit;
+use crate::theme;
 use crate::ui::{empty_state, full_date, page_header, scroll_list, short_date};
 
 /// Submits the live editor; the reducer reads and clears it.
@@ -28,7 +29,7 @@ fn habit_graph(s: &AppState, weeks: &Graph, habit: &Habit, k: &Kit) -> El {
                 _ => "",
             };
             text(label.to_owned())
-                .font(TextStyle::new(9.0, 500.0).lh(11.0))
+                .font(theme::scale_style(TextStyle::new(9.0, 500.0).lh(11.0), k))
                 .color(c.text_faint)
                 .h(11.0)
         }));
@@ -149,7 +150,7 @@ fn habit_card(s: &AppState, weeks: &Graph, habit: &Habit, k: &Kit) -> El {
                 .center_y()
                 .child(
                     text(habit.title.clone())
-                        .font(TextStyle::new(15.0, 600.0).lh(20.0).tracking(-0.1))
+                        .font(theme::scale_style(TextStyle::new(15.0, 600.0).lh(20.0).tracking(-0.1), k))
                         .color(c.text_base)
                         .truncate(),
                 )
@@ -163,7 +164,7 @@ fn habit_card(s: &AppState, weeks: &Graph, habit: &Habit, k: &Kit) -> El {
                 .center_y()
                 .child(
                     text(habit.completions.len().to_string())
-                        .font(TextStyle::new(20.0, 600.0).lh(24.0).tracking(-0.2))
+                        .font(theme::scale_style(TextStyle::new(20.0, 600.0).lh(24.0).tracking(-0.2), k))
                         .color(c.text_base),
                 )
                 .child(text("days").font(k.ty.small).color(c.text_muted)),

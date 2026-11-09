@@ -8,7 +8,7 @@
 use rune::{AppSpec, Cx, El, ScrollSpec, TextEdit, col, row, text};
 use rune_kit::{Dialog, Kit, TextArea, TextInput};
 
-use rune_native_app::domain::{Appearance, ColorTheme};
+use rune_native_app::domain::{Appearance, ColorTheme, DEFAULT_APP_FONT_SIZE};
 use rune_native_app::theme;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -98,7 +98,7 @@ const SCENES: &[SceneFn] = &[
 ];
 
 fn view(s: &State, _: &mut Cx<State>) -> El {
-    let k = theme::kit(Appearance::Dark, true, ColorTheme::Default);
+    let k = theme::kit(Appearance::Dark, true, ColorTheme::Default, DEFAULT_APP_FONT_SIZE);
     let shell = app_shell(&k);
     let mut layer = Vec::new();
 

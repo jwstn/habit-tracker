@@ -22,16 +22,16 @@ use rune_native_app::store::Store;
 use rune_native_app::update::{Artifact, InstallKind, Release, UpdateState};
 use rune_native_app::{date, hotkeys, ui};
 
-/// Reads the persisted Note editor family before the window's fonts are registered.
+/// Reads the persisted App font and Note editor families before the window's
+/// fonts are registered.
 fn startup_fonts() -> rune_native_app::fonts::StartupFonts {
-    let editor = Store::open_default()
+    let settings = Store::open_default()
         .and_then(|store| store.load_settings())
-        .map(|settings| settings.notes.font_family)
-        .unwrap_or_else(|_| rune_native_app::fonts::SANS.to_owned());
+        .unwrap_or_default();
     rune_native_app::fonts::StartupFonts::new(
-        rune_native_app::fonts::SANS,
-        rune_native_app::fonts::MONO,
-        &editor,
+        &settings.app_font.sans,
+        &settings.app_font.mono,
+        &settings.notes.font_family,
     )
 }
 
@@ -173,10 +173,12 @@ fn populate(s: &mut AppState) {
     s.settings_open = false;
     s.settings.appearance = Appearance::System;
     s.settings.color_theme = ColorTheme::Default;
+    s.settings.app_font = Default::default();
     s.settings.notes = Default::default();
     s.notes_folder_input.text.clear();
     s.notes_pattern_input.text = s.settings.notes.date_pattern.clone();
     s.notes_font_size_input.text = s.settings.notes.font_size.to_string();
+    s.app_font_size_input.text = s.settings.app_font.size.to_string();
     s.notes.clear();
     s.note_editor = None;
     s.notes_error = None;
@@ -271,6 +273,19 @@ fn scene_settings_font_picker(s: &mut AppState) {
     s.note_font_combo.open = true;
     s.note_font_combo.search.focused = true;
     s.note_font_combo.active = Some("IBM Plex Mono".into());
+}
+
+fn scene_settings_app_font_picker(s: &mut AppState) {
+    scene_settings(s);
+    s.app_font_sans_combo.open = true;
+    s.app_font_sans_combo.search.focused = true;
+    s.app_font_sans_combo.active = Some("IBM Plex Mono".into());
+}
+
+fn scene_settings_app_font_large(s: &mut AppState) {
+    scene_settings(s);
+    s.settings.app_font.size = 16;
+    s.app_font_size_input.text = "16".into();
 }
 
 fn scene_empty_todos(s: &mut AppState) {
@@ -454,6 +469,8 @@ const SCENES: &[Scene] = &[
     ("settings", scene_settings),
     ("settings-editor", scene_settings_editor),
     ("settings-font-picker", scene_settings_font_picker),
+    ("settings-app-font-picker", scene_settings_app_font_picker),
+    ("settings-app-font-large", scene_settings_app_font_large),
     ("settings-help", scene_settings_help),
     ("empty-todos", scene_empty_todos),
     ("empty-done", scene_empty_done),
@@ -503,6 +520,7 @@ mod tests {
     use rune::{Env, Key, KeyEvent, Mods, Runtime};
     use serde_json::Value;
 
+    use rune_native_app::domain::MAX_APP_FONT_SIZE;
     use rune_native_app::palette::PaletteMode;
     use rune_native_app::theme;
 
@@ -541,6 +559,11 @@ mod tests {
 
     fn runtime(state: AppState) -> Runtime<AppState> {
         let mut rt = Runtime::new(state, ui::view, (960.0, 680.0), Env::new(false, 1.0));
+        // Match the window's AppSpec.families, which Runtime::new does not read.
+        rt.set_font_families(
+            rune_native_app::fonts::SANS,
+            rune_native_app::fonts::MONO,
+        );
         rt.poll = Some(poll);
         rt.on_key = Some(on_key);
         rt.frame(0.0);
@@ -1546,6 +1569,186 @@ mod tests {
         click(&mut rt, "note-font-option-Inter");
         settle(&mut rt);
         assert_eq!(rt.state.settings.notes.font_family, "Inter");
+    }
+
+    #[test]
+    fn alignment_general_app_font_labels_and_controls_share_columns() {
+        let mut rt = runtime(base());
+        click(&mut rt, "nav-settings");
+        settle(&mut rt);
+
+        assert_left_aligned(
+            &rt,
+            &[
+                "settings-appearance-label",
+                "settings-theme-label",
+                "settings-app-font-label",
+                "settings-app-font-mono-label",
+                "settings-app-font-size-label",
+            ],
+        );
+        assert_left_aligned(
+            &rt,
+            &[
+                "appearance-picker",
+                "color-theme-picker",
+                "app-font-sans-trigger",
+                "app-font-mono-trigger",
+                "app-font-size-input",
+            ],
+        );
+    }
+
+    #[test]
+    fn alignment_general_controls_stay_aligned_at_the_largest_ui_size() {
+        let mut state = base();
+        state.settings.app_font.size = MAX_APP_FONT_SIZE;
+        state.app_font_size_input.text = MAX_APP_FONT_SIZE.to_string();
+        let mut rt = runtime(state);
+        click(&mut rt, "nav-settings");
+        settle(&mut rt);
+
+        assert_left_aligned(
+            &rt,
+            &[
+                "settings-appearance-label",
+                "settings-app-font-label",
+                "settings-app-font-mono-label",
+                "settings-app-font-size-label",
+            ],
+        );
+        assert_left_aligned(
+            &rt,
+            &[
+                "appearance-picker",
+                "app-font-sans-trigger",
+                "app-font-mono-trigger",
+                "app-font-size-input",
+            ],
+        );
+        // Every control is still present in the tree at the largest size; the
+        // settings body scrolls, so none is clipped away.
+        let tree = rt.accessibility_json();
+        for key in [
+            "app-font-sans-trigger",
+            "app-font-mono-trigger",
+            "app-font-size-input",
+        ] {
+            assert!(find_key(&tree, key).is_some(), "{key} must remain present");
+        }
+    }
+
+    #[test]
+    fn general_settings_exposes_the_three_app_font_controls() {
+        let mut rt = runtime(base());
+        click(&mut rt, "nav-settings");
+        settle(&mut rt);
+        let tree = rt.accessibility_json();
+        assert!(find_key(&tree, "app-font-sans-trigger").is_some());
+        assert!(find_key(&tree, "app-font-mono-trigger").is_some());
+        assert!(find_key(&tree, "app-font-size-input").is_some());
+    }
+
+    #[test]
+    fn choosing_an_app_font_family_swaps_the_slots_live() {
+        let mut rt = runtime(base());
+        click(&mut rt, "nav-settings");
+        settle(&mut rt);
+        assert_eq!(rt.font_families(), ("Inter", "IBM Plex Mono"));
+
+        click(&mut rt, "app-font-sans-trigger");
+        settle(&mut rt);
+        assert!(rt.state.app_font_sans_combo.open, "the App font picker opens");
+        type_focused(&mut rt, "IBM Plex Mono");
+        rt.key(KeyEvent {
+            key: Key::Enter,
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+
+        assert_eq!(rt.state.settings.app_font.sans, "IBM Plex Mono");
+        assert_eq!(
+            rt.font_families(),
+            ("IBM Plex Mono", "IBM Plex Mono"),
+            "the sans slot swaps in the running window without a restart"
+        );
+        assert_eq!(
+            rt.state.settings.notes.font_family,
+            rune_native_app::domain::DEFAULT_NOTE_FONT_FAMILY,
+            "the Editor font is untouched"
+        );
+    }
+
+    #[test]
+    fn a_live_app_font_swap_resolves_an_installed_family() {
+        use rune::TextStyle;
+        use rune::text::TextSystem;
+        use rune_native_app::fonts::{self, StartupFonts, MONO, SANS};
+
+        // Hosts with no installed families beyond the bundled faces have nothing to prove.
+        let Some(family) = fonts::families()
+            .iter()
+            .find(|f| *f != SANS && *f != MONO && fonts::is_installed(f))
+            .cloned()
+        else {
+            return;
+        };
+
+        let bytes = fonts::app_fonts(&StartupFonts::new(SANS, MONO, SANS));
+        let mut ts = TextSystem::new(bytes, (SANS, MONO));
+        let style = TextStyle::new(16.0, 400.0);
+        let fonts_of = |ts: &mut TextSystem| {
+            ts.layout_rich("Hamburgefonstiv 0123", &[], style, 1.0, None)
+                .lines()
+                .flat_map(|l| l.runs())
+                .map(|r| r.font().data.len())
+                .collect::<Vec<usize>>()
+        };
+        let before = fonts_of(&mut ts);
+        ts.set_families(&family, &family);
+        let after = fonts_of(&mut ts);
+        assert_ne!(
+            before, after,
+            "swapping to {family:?} must resolve a different registered face"
+        );
+    }
+
+    #[test]
+    fn choosing_a_mono_family_swaps_the_mono_slot_live() {
+        let mut rt = runtime(base());
+        click(&mut rt, "nav-settings");
+        settle(&mut rt);
+
+        click(&mut rt, "app-font-mono-trigger");
+        settle(&mut rt);
+        assert!(rt.state.app_font_mono_combo.open, "the Mono font picker opens");
+        type_focused(&mut rt, "Inter");
+        rt.key(KeyEvent {
+            key: Key::Enter,
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+
+        assert_eq!(rt.state.settings.app_font.mono, "Inter");
+        assert_eq!(rt.font_families(), ("Inter", "Inter"));
+    }
+
+    #[test]
+    fn typing_a_ui_size_applies_it_live() {
+        let mut rt = runtime(base());
+        click(&mut rt, "nav-settings");
+        settle(&mut rt);
+        click(&mut rt, "app-font-size-input");
+        rt.key(KeyEvent {
+            key: Key::Command('a'),
+            mods: Mods::default(),
+        });
+        rt.frame(0.0);
+        type_focused(&mut rt, "18");
+        settle(&mut rt);
+
+        assert_eq!(rt.state.settings.app_font.size, 18);
+        assert_eq!(rt.state.app_font_size_input.text, "18");
     }
 
     #[test]

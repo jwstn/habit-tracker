@@ -3,13 +3,71 @@
 use rune::tok::motion;
 use rune::{El, FileDialogOptions, ScrollSpec, Tx, col, el, row, text};
 use rune_kit::{
-    Button, ButtonVariant, Combobox, ComboboxOption, ControlSize, Dialog, Divider, Kit,
-    SegmentedControl, SidebarRow, Switch, TextInput,
+    Button, ButtonVariant, Combobox, ComboboxOption, ComboboxState, ControlSize, Dialog, Divider,
+    Kit, SegmentedControl, SidebarRow, Switch, TextInput,
 };
 
 use crate::app::{AppState, Msg, SettingsSection, update};
-use crate::domain::{Appearance, ColorTheme};
+use crate::domain::{
+    Appearance, ColorTheme, MAX_APP_FONT_SIZE, MIN_APP_FONT_SIZE,
+};
 use crate::{fonts, notes};
+
+/// Pushes the current App font families into the sans/mono slots so the whole
+/// chrome re-shapes in the running window, without a restart.
+fn apply_app_font_live(s: &mut AppState, tx: &mut Tx) {
+    tx.set_font_families(
+        s.settings.app_font.sans.clone(),
+        s.settings.app_font.mono.clone(),
+    );
+}
+
+/// One App font family picker. Both slots share the same options, live-swap
+/// handler and shape; only the key, label, state and message differ.
+fn app_font_picker(
+    k: &Kit,
+    popups: &mut Vec<El>,
+    key: &str,
+    label: &str,
+    state: &ComboboxState,
+    access: fn(&mut AppState) -> &mut ComboboxState,
+    current: &str,
+    choose: fn(String) -> Msg,
+    options: &[ComboboxOption],
+) -> El {
+    Combobox::new(key, state, options, access)
+        .label(label)
+        .current(Some(current))
+        .placeholder("Choose a font…")
+        .search_placeholder("Search installed fonts…")
+        .width(360.0)
+        .max_height(220.0)
+        .on_choose(move |s: &mut AppState, family: &str, tx: &mut Tx| {
+            update(s, choose(family.to_owned()));
+            apply_app_font_live(s, tx);
+        })
+        .build(k, popups)
+}
+
+fn font_options(s: &AppState) -> Vec<ComboboxOption> {
+    s.font_families
+        .iter()
+        .map(|family| ComboboxOption {
+            id: family.clone(),
+            label: family.clone(),
+            detail: if family.eq_ignore_ascii_case(fonts::SANS)
+                || family.eq_ignore_ascii_case(fonts::MONO)
+            {
+                "Bundled".into()
+            } else if fonts::is_installed(family) {
+                "Installed".into()
+            } else {
+                "Not installed".into()
+            },
+            disabled: false,
+        })
+        .collect()
+}
 
 fn settings_body(s: &AppState, k: &Kit, popups: &mut Vec<El>) -> El {
     let nav = col()
@@ -28,7 +86,7 @@ fn settings_body(s: &AppState, k: &Kit, popups: &mut Vec<El>) -> El {
         }));
 
     let content = match s.settings_section {
-        SettingsSection::General => general_section(s, k),
+        SettingsSection::General => general_section(s, k, popups),
         SettingsSection::Editor => editor_section(s, k, popups),
         SettingsSection::Help => help_section(s, k),
     };
@@ -80,7 +138,7 @@ fn field(k: &Kit, label_key: &str, label: &str, description: &str, control: El) 
         .child(col().grow(1.0).min_w(0.0).child(control))
 }
 
-fn general_section(s: &AppState, k: &Kit) -> El {
+fn general_section(s: &AppState, k: &Kit, popups: &mut Vec<El>) -> El {
     let appearance_labels = Appearance::ALL.map(Appearance::label);
     let appearance_picker =
         SegmentedControl::new(&appearance_labels, Some(s.settings.appearance.index()))
@@ -108,6 +166,57 @@ fn general_section(s: &AppState, k: &Kit) -> El {
         .build(k)
         .key("color-theme-picker");
 
+    let options = font_options(s);
+    let sans_picker = app_font_picker(
+        k,
+        popups,
+        "app-font-sans",
+        "Sans family",
+        &s.app_font_sans_combo,
+        |s: &mut AppState| &mut s.app_font_sans_combo,
+        &s.settings.app_font.sans,
+        Msg::SetAppFontSans,
+        &options,
+    );
+
+    let mono_picker = app_font_picker(
+        k,
+        popups,
+        "app-font-mono",
+        "Mono family",
+        &s.app_font_mono_combo,
+        |s: &mut AppState| &mut s.app_font_mono_combo,
+        &s.settings.app_font.mono,
+        Msg::SetAppFontMono,
+        &options,
+    );
+
+    let size = TextInput::new(&s.app_font_size_input)
+        .label("UI point size")
+        .width(Some(72.0))
+        .on_edit(|s: &mut AppState| &mut s.app_font_size_input)
+        .on_change(|s: &mut AppState, _: &mut Tx| {
+            if let Ok(size) = s.app_font_size_input.text.trim().parse::<u32>()
+                && (MIN_APP_FONT_SIZE..=MAX_APP_FONT_SIZE).contains(&size)
+            {
+                update(s, Msg::SetAppFontSize(size));
+            }
+        })
+        .on_submit(|s: &mut AppState, _: &mut Tx| {
+            let size = s
+                .app_font_size_input
+                .text
+                .trim()
+                .parse::<u32>()
+                .unwrap_or(s.settings.app_font.size)
+                .clamp(MIN_APP_FONT_SIZE, MAX_APP_FONT_SIZE);
+            update(s, Msg::SetAppFontSize(size));
+            s.app_font_size_input.text = s.settings.app_font.size.to_string();
+            s.app_font_size_input.focused = false;
+        })
+        .build(k)
+        .key("app-font-size-input");
+
     col()
         .key("settings-general")
         .w_full()
@@ -127,8 +236,30 @@ fn general_section(s: &AppState, k: &Kit) -> El {
             "Each theme has light and dark variants; Appearance chooses which one.",
             theme_picker,
         ))
+        .child(Divider::horizontal().build(k))
+        .child(field(
+            k,
+            "settings-app-font-label",
+            "App font",
+            "The sans family for the app chrome. Changes apply immediately.",
+            sans_picker,
+        ))
+        .child(field(
+            k,
+            "settings-app-font-mono-label",
+            "Mono family",
+            "The mono family for inline and code text.",
+            mono_picker,
+        ))
+        .child(field(
+            k,
+            "settings-app-font-size-label",
+            "UI point size",
+            "Scales the app chrome's typography, from 10 to 20.",
+            size,
+        ))
         .child(
-            text("The window updates immediately. Both choices are remembered in Settings.")
+            text("The window updates immediately. All choices are remembered in Settings.")
                 .font(k.ty.small)
                 .color(k.c.text_faint)
                 .wrap(),
@@ -227,24 +358,7 @@ fn editor_section(s: &AppState, k: &Kit, popups: &mut Vec<El>) -> El {
         .build(k)
         .key("notes-center-toggle");
 
-    let options: Vec<ComboboxOption> = s
-        .note_font_families
-        .iter()
-        .map(|family| ComboboxOption {
-            id: family.clone(),
-            label: family.clone(),
-            detail: if family.eq_ignore_ascii_case(fonts::SANS)
-                || family.eq_ignore_ascii_case(fonts::MONO)
-            {
-                "Bundled".into()
-            } else if fonts::is_installed(family) {
-                "Installed".into()
-            } else {
-                "Not installed".into()
-            },
-            disabled: false,
-        })
-        .collect();
+    let options = font_options(s);
     let font = Combobox::new(
         "note-font",
         &s.note_font_combo,

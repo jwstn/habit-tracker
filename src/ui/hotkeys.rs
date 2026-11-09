@@ -42,7 +42,7 @@ pub fn table(k: &Kit) -> El {
                     )
                     .child(
                         text((*keys).to_owned())
-                            .font(k.ty.small)
+                            .font(k.ty.mono)
                             .color(k.c.text_muted)
                             .role("cell"),
                     ),

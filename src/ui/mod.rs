@@ -26,7 +26,7 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
     let appearance = s.settings.appearance;
     let color_theme = s.settings.color_theme;
     let system_dark = cx.system_dark();
-    let k = theme::kit(appearance, system_dark, color_theme);
+    let k = theme::kit(appearance, system_dark, color_theme, s.settings.app_font.size);
     let t = theme::tokens(appearance, system_dark, color_theme);
 
     if s.focus_mode && s.note_editor.is_some() {
@@ -146,7 +146,7 @@ pub(crate) fn page_header(k: &Kit, title: &str, subtitle: String) -> El {
             text(title.to_owned())
                 .key("page-title")
                 .role("heading")
-                .font(TextStyle::new(22.0, 600.0).lh(28.0).tracking(-0.2))
+                .font(theme::scale_style(TextStyle::new(22.0, 600.0).lh(28.0).tracking(-0.2), k))
                 .color(k.c.text_base),
         )
         .child(
@@ -198,7 +198,7 @@ pub(crate) fn empty_state(k: &Kit, key: &str, mark: &str, message: &str) -> El {
                 .center()
                 .child(
                     text(mark.to_owned())
-                        .font(TextStyle::new(17.0, 500.0).lh(18.0))
+                        .font(theme::scale_style(TextStyle::new(17.0, 500.0).lh(18.0), k))
                         .color(k.c.text_faint),
                 )
                 .a11y_hidden(),

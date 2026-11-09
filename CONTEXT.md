@@ -38,8 +38,8 @@ _Avoid_: skin, palette
 
 **Settings**:
 The window for user preferences and app-level actions, split into General
-(Appearance, Color theme), Editor (Notes folder, date pattern, focus column,
-font family and size) and Help (keyboard shortcuts, update check).
+(Appearance, Color theme, App font), Editor (Notes folder, date pattern, focus
+column, Editor font family and size) and Help (keyboard shortcuts, update check).
 _Avoid_: prefs, config
 
 **Command palette**:
@@ -73,6 +73,14 @@ _Avoid_: vault, workspace
 The installed font family used by the Notes editor, plus its point size. A new
 family takes effect on the next launch because Rune registers fonts at startup.
 _Avoid_: font type, editor typeface
+
+**App font**:
+The installed sans and mono families and the UI point size used by the whole
+app chrome — sidebar, headers, buttons, dialogs and command palette. Chosen in
+Settings → General and applied immediately, without a restart. It is independent
+of the Editor font: changing it never retargets the Notes editor's writing
+surface.
+_Avoid_: UI font, chrome typeface
 
 **Date pattern**:
 The literal-token pattern that renders a new Note's first line, such as

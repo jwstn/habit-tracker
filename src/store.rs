@@ -13,14 +13,17 @@ use jiff::civil::Date;
 use rune::dirs::AppDirs;
 use rusqlite::{Connection, TransactionBehavior, params};
 
-use crate::domain::{Appearance, ColorTheme, Habit, NoteSettings, Settings, Snapshot, Todo};
+use crate::domain::{
+    Appearance, AppFontSettings, ColorTheme, Habit, NoteSettings, Settings, Snapshot, Todo,
+    DEFAULT_APP_FONT_MONO, DEFAULT_APP_FONT_SANS, MAX_APP_FONT_SIZE, MIN_APP_FONT_SIZE,
+};
 
 /// Reverse-DNS app id; also the folder name under the platform data directory.
 pub const APP_ID: &str = "com.todoist.native";
 /// Database file name inside the data directory.
 pub const DB_FILE: &str = "todoist.sqlite3";
 
-const SCHEMA_VERSION: i64 = 4;
+const SCHEMA_VERSION: i64 = 5;
 
 const SCHEMA_V1: &str = "
 CREATE TABLE habits (
@@ -109,6 +112,13 @@ DROP TABLE settings;
 ALTER TABLE settings_v4 RENAME TO settings;
 ";
 
+const SCHEMA_V5: &str = "
+ALTER TABLE settings ADD COLUMN app_font_sans TEXT NOT NULL DEFAULT 'Inter';
+ALTER TABLE settings ADD COLUMN app_font_mono TEXT NOT NULL DEFAULT 'IBM Plex Mono';
+ALTER TABLE settings ADD COLUMN app_font_size INTEGER NOT NULL DEFAULT 13
+  CHECK (app_font_size BETWEEN 10 AND 20);
+";
+
 /// Everything that can go wrong while opening or using the store.
 #[derive(Debug, thiserror::Error)]
 pub enum StoreError {
@@ -193,6 +203,7 @@ impl Store {
                 1 => tx.execute_batch(SCHEMA_V2)?,
                 2 => tx.execute_batch(SCHEMA_V3)?,
                 3 => tx.execute_batch(SCHEMA_V4)?,
+                4 => tx.execute_batch(SCHEMA_V5)?,
                 _ => unreachable!("no migration step for version {version}"),
             }
             tx.pragma_update(None, "user_version", version + 1)?;
@@ -276,9 +287,24 @@ impl Store {
             notes_center_focus,
             notes_font,
             notes_font_size,
-        ): (String, String, String, String, bool, String, i64) = self.conn.query_row(
+            app_font_sans,
+            app_font_mono,
+            app_font_size,
+        ): (
+            String,
+            String,
+            String,
+            String,
+            bool,
+            String,
+            i64,
+            String,
+            String,
+            i64,
+        ) = self.conn.query_row(
             "SELECT appearance, color_theme, notes_folder, notes_date_pattern,
-                    notes_center_focus, notes_font, notes_font_size
+                    notes_center_focus, notes_font, notes_font_size,
+                    app_font_sans, app_font_mono, app_font_size
                FROM settings WHERE id = 1",
             [],
             |row| {
@@ -290,6 +316,9 @@ impl Store {
                     row.get(4)?,
                     row.get(5)?,
                     row.get(6)?,
+                    row.get(7)?,
+                    row.get(8)?,
+                    row.get(9)?,
                 ))
             },
         )?;
@@ -304,6 +333,19 @@ impl Store {
         Ok(Settings {
             appearance,
             color_theme,
+            app_font: AppFontSettings {
+                sans: if app_font_sans.is_empty() {
+                    DEFAULT_APP_FONT_SANS.to_owned()
+                } else {
+                    app_font_sans
+                },
+                mono: if app_font_mono.is_empty() {
+                    DEFAULT_APP_FONT_MONO.to_owned()
+                } else {
+                    app_font_mono
+                },
+                size: (app_font_size as u32).clamp(MIN_APP_FONT_SIZE, MAX_APP_FONT_SIZE),
+            },
             notes: NoteSettings {
                 folder: notes_folder,
                 date_pattern: notes_date_pattern,
@@ -431,6 +473,23 @@ impl Store {
         Ok(())
     }
 
+    /// Replaces the persisted App font choices.
+    pub fn set_app_font(&mut self, app_font: &AppFontSettings) -> Result<(), StoreError> {
+        self.conn.execute(
+            "UPDATE settings
+                SET app_font_sans = ?1,
+                    app_font_mono = ?2,
+                    app_font_size = ?3
+              WHERE id = 1",
+            params![
+                app_font.sans,
+                app_font.mono,
+                app_font.size.clamp(MIN_APP_FONT_SIZE, MAX_APP_FONT_SIZE)
+            ],
+        )?;
+        Ok(())
+    }
+
     /// Replaces the persisted notes folder and Markdown editor preferences.
     pub fn set_note_settings(&mut self, notes: &NoteSettings) -> Result<(), StoreError> {
         self.conn.execute(
@@ -466,7 +525,9 @@ fn parse_date(value: &str) -> Result<Date, StoreError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::domain::{Appearance, Habit, Todo, active_todos, completed_todos};
+    use crate::domain::{
+        Appearance, Habit, Todo, active_todos, completed_todos, DEFAULT_APP_FONT_SIZE,
+    };
     use jiff::civil::Date;
     use rusqlite::Connection;
 
@@ -493,7 +554,7 @@ mod tests {
     fn fresh_database_migrates_to_the_current_version() {
         let mut store = Store::open_in_memory().unwrap();
 
-        assert_eq!(user_version(&store), 4);
+        assert_eq!(user_version(&store), 5);
         let tables: i64 = store
             .conn
             .query_row(
@@ -507,7 +568,7 @@ mod tests {
         assert_eq!(tables, 4);
 
         store.migrate().unwrap();
-        assert_eq!(user_version(&store), 4);
+        assert_eq!(user_version(&store), 5);
 
         let snapshot = store.load().unwrap();
         assert!(snapshot.habits.is_empty());
@@ -530,7 +591,7 @@ mod tests {
         }
 
         let store = Store::open(&path).unwrap();
-        assert_eq!(user_version(&store), 4);
+        assert_eq!(user_version(&store), 5);
         let settings = store.load().unwrap().settings;
         assert_eq!(settings.appearance, Appearance::Dark);
         assert_eq!(settings.notes, NoteSettings::default());
@@ -553,7 +614,7 @@ mod tests {
         }
 
         let store = Store::open(&path).unwrap();
-        assert_eq!(user_version(&store), 4);
+        assert_eq!(user_version(&store), 5);
         let settings = store.load().unwrap().settings;
         assert_eq!(settings.color_theme, ColorTheme::TokyoNight);
         assert_eq!(settings.notes, NoteSettings::default());
@@ -582,11 +643,57 @@ mod tests {
             }
 
             let store = Store::open(&path).unwrap();
-            assert_eq!(user_version(&store), 4);
+            assert_eq!(user_version(&store), 5);
             let settings = store.load().unwrap().settings;
             assert_eq!(settings.notes.folder, "/notes");
             assert_eq!(settings.notes.font_family, expected, "for {stored}");
         }
+    }
+
+    #[test]
+    fn version_four_migrates_app_font_defaults_and_keeps_editor_settings() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("todoist.sqlite3");
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch(SCHEMA_V1).unwrap();
+            conn.execute_batch(SCHEMA_V2).unwrap();
+            conn.execute_batch(SCHEMA_V3).unwrap();
+            conn.execute_batch(SCHEMA_V4).unwrap();
+            conn.pragma_update(None, "user_version", 4).unwrap();
+            conn.execute(
+                "UPDATE settings SET notes_font = 'IBM Plex Mono', notes_font_size = 20 WHERE id = 1",
+                [],
+            )
+            .unwrap();
+        }
+
+        let store = Store::open(&path).unwrap();
+        assert_eq!(user_version(&store), 5);
+        let settings = store.load().unwrap().settings;
+        assert_eq!(settings.app_font, AppFontSettings::default());
+        assert_eq!(settings.app_font.sans, DEFAULT_APP_FONT_SANS);
+        assert_eq!(settings.app_font.mono, DEFAULT_APP_FONT_MONO);
+        assert_eq!(settings.app_font.size, DEFAULT_APP_FONT_SIZE);
+        // Existing Editor font settings survive the migration untouched.
+        assert_eq!(settings.notes.font_family, "IBM Plex Mono");
+        assert_eq!(settings.notes.font_size, 20);
+    }
+
+    #[test]
+    fn app_font_round_trips_and_clamps_size() {
+        let mut store = Store::open_in_memory().unwrap();
+        store
+            .set_app_font(&AppFontSettings {
+                sans: "Liberation Serif".into(),
+                mono: "DejaVu Sans Mono".into(),
+                size: 99,
+            })
+            .unwrap();
+        let app_font = store.load().unwrap().settings.app_font;
+        assert_eq!(app_font.sans, "Liberation Serif");
+        assert_eq!(app_font.mono, "DejaVu Sans Mono");
+        assert_eq!(app_font.size, MAX_APP_FONT_SIZE);
     }
 
     #[test]
@@ -595,11 +702,11 @@ mod tests {
         let path = dir.path().join("todoist.sqlite3");
         {
             let conn = Connection::open(&path).unwrap();
-            conn.pragma_update(None, "user_version", 5).unwrap();
+            conn.pragma_update(None, "user_version", 6).unwrap();
         }
 
         match Store::open(&path) {
-            Err(StoreError::UnsupportedSchema { found }) => assert_eq!(found, 5),
+            Err(StoreError::UnsupportedSchema { found }) => assert_eq!(found, 6),
             Err(err) => panic!("expected UnsupportedSchema, got {err:?}"),
             Ok(_) => panic!("expected UnsupportedSchema, but the store opened"),
         }

@@ -15,7 +15,10 @@ use jiff::civil::Date;
 use rune::{TextEdit, Tx};
 use uuid::Uuid;
 
-use crate::domain::{Appearance, ColorTheme, Habit, NoteSettings, Settings, Todo};
+use crate::domain::{
+    Appearance, AppFontSettings, ColorTheme, Habit, NoteSettings, Settings, Todo,
+    MAX_APP_FONT_SIZE, MIN_APP_FONT_SIZE,
+};
 use crate::notes::{self, NoteDocument, NoteMeta};
 use crate::palette::{self, PaletteAction, PaletteItem, PaletteMode, PaletteState};
 use crate::store::{Store, StoreError};
@@ -152,10 +155,15 @@ pub struct AppState {
     pub notes_folder_input: TextEdit,
     pub notes_pattern_input: TextEdit,
     pub notes_font_size_input: TextEdit,
-    /// Installed families offered by the Editor settings, bundled names included.
-    pub note_font_families: Vec<String>,
-    /// The searchable font picker's open/filter state.
+    /// Installed families offered by every font picker, bundled names included.
+    pub font_families: Vec<String>,
+    /// The Editor font picker's open/filter state.
     pub note_font_combo: rune_kit::ComboboxState,
+    /// The App font sans and mono pickers' open/filter state.
+    pub app_font_sans_combo: rune_kit::ComboboxState,
+    pub app_font_mono_combo: rune_kit::ComboboxState,
+    /// The Settings UI-size text field.
+    pub app_font_size_input: TextEdit,
     /// The Settings dialog page.
     pub settings_section: SettingsSection,
     /// Focus mode hides the shell and shows only the note editor and its back arrow.
@@ -203,6 +211,9 @@ pub enum Msg {
     DeleteTodo(String),
     SetAppearance(Appearance),
     SetColorTheme(ColorTheme),
+    SetAppFontSans(String),
+    SetAppFontMono(String),
+    SetAppFontSize(u32),
     SetNotesFolder(String),
     SetNotesDatePattern(String),
     SetNotesCenterInFocus(bool),
@@ -265,14 +276,21 @@ pub fn init(store: Store, today: Date, clock: Clock) -> AppState {
     let notes_folder_input = TextEdit::new(settings.notes.folder.clone());
     let notes_pattern_input = TextEdit::new(settings.notes.date_pattern.clone());
     let notes_font_size_input = TextEdit::new(settings.notes.font_size.to_string());
-    let mut note_font_families = crate::fonts::families().to_vec();
-    if !note_font_families
-        .iter()
-        .any(|family| family.eq_ignore_ascii_case(&settings.notes.font_family))
-    {
-        note_font_families.push(settings.notes.font_family.clone());
+    let app_font_size_input = TextEdit::new(settings.app_font.size.to_string());
+    let mut font_families = crate::fonts::families().to_vec();
+    for family in [
+        &settings.notes.font_family,
+        &settings.app_font.sans,
+        &settings.app_font.mono,
+    ] {
+        if !font_families
+            .iter()
+            .any(|listed| listed.eq_ignore_ascii_case(family))
+        {
+            font_families.push(family.clone());
+        }
     }
-    note_font_families.sort_by_key(|family| family.to_lowercase());
+    font_families.sort_by_key(|family| family.to_lowercase());
     let mut state = AppState {
         route: Route::default(),
         habits,
@@ -286,8 +304,11 @@ pub fn init(store: Store, today: Date, clock: Clock) -> AppState {
         notes_folder_input,
         notes_pattern_input,
         notes_font_size_input,
-        note_font_families,
+        app_font_size_input,
+        font_families,
         note_font_combo: rune_kit::ComboboxState::default(),
+        app_font_sans_combo: rune_kit::ComboboxState::default(),
+        app_font_mono_combo: rune_kit::ComboboxState::default(),
         settings_section: SettingsSection::General,
         focus_mode: false,
         focus_chrome_visible: true,
@@ -674,6 +695,36 @@ pub fn update(state: &mut AppState, msg: Msg) {
             }
         }
 
+        Msg::SetAppFontSans(sans) => {
+            let mut next = state.settings.app_font.clone();
+            if next.sans == sans {
+                return;
+            }
+            next.sans = sans;
+            write_app_font(state, next);
+        }
+
+        Msg::SetAppFontMono(mono) => {
+            let mut next = state.settings.app_font.clone();
+            if next.mono == mono {
+                return;
+            }
+            next.mono = mono;
+            write_app_font(state, next);
+        }
+
+        Msg::SetAppFontSize(size) => {
+            let size = size.clamp(MIN_APP_FONT_SIZE, MAX_APP_FONT_SIZE);
+            let mut next = state.settings.app_font.clone();
+            if next.size == size {
+                return;
+            }
+            next.size = size;
+            if write_app_font(state, next) {
+                state.app_font_size_input.text = state.settings.app_font.size.to_string();
+            }
+        }
+
         Msg::SetNotesFolder(folder) => {
             let folder = notes::normalize_folder(&folder);
             if folder == state.settings.notes.folder {
@@ -760,7 +811,7 @@ pub fn update(state: &mut AppState, msg: Msg) {
 
         Msg::SelectSettingsSection(section) => {
             state.settings_section = section;
-            state.note_font_combo.close();
+            close_font_combos(state);
         }
         Msg::OpenSettings => {
             state.palette.close();
@@ -769,7 +820,7 @@ pub fn update(state: &mut AppState, msg: Msg) {
         }
         Msg::CloseSettings => {
             state.settings_open = false;
-            state.note_font_combo.close();
+            close_font_combos(state);
         }
         Msg::CloseHotkeys => state.hotkeys_open = false,
         Msg::TodayChanged(today) => state.today = today,
@@ -850,6 +901,22 @@ pub fn update(state: &mut AppState, msg: Msg) {
         Msg::SubmitBulk { follow } => submit_bulk(state, follow),
 
         Msg::Update(msg) => apply_update(state, msg),
+    }
+}
+
+fn close_font_combos(state: &mut AppState) {
+    state.note_font_combo.close();
+    state.app_font_sans_combo.close();
+    state.app_font_mono_combo.close();
+}
+
+fn write_app_font(state: &mut AppState, next: AppFontSettings) -> bool {
+    let result = state.store.set_app_font(&next);
+    if record_write(state, result) {
+        state.settings.app_font = next;
+        true
+    } else {
+        false
     }
 }
 
@@ -1513,6 +1580,37 @@ mod tests {
             state.store.load().unwrap().settings.color_theme,
             ColorTheme::TokyoNight
         );
+    }
+
+    #[test]
+    fn choosing_app_font_persists_all_three_choices_and_clamps_size() {
+        let mut state = base();
+
+        update(&mut state, Msg::SetAppFontSans("Liberation Serif".into()));
+        update(&mut state, Msg::SetAppFontMono("DejaVu Sans Mono".into()));
+        update(&mut state, Msg::SetAppFontSize(99));
+
+        assert_eq!(state.settings.app_font.sans, "Liberation Serif");
+        assert_eq!(state.settings.app_font.mono, "DejaVu Sans Mono");
+        assert_eq!(state.settings.app_font.size, MAX_APP_FONT_SIZE);
+        assert_eq!(state.app_font_size_input.text, MAX_APP_FONT_SIZE.to_string());
+        let persisted = state.store.load().unwrap().settings.app_font;
+        assert_eq!(persisted.sans, "Liberation Serif");
+        assert_eq!(persisted.mono, "DejaVu Sans Mono");
+        assert_eq!(persisted.size, MAX_APP_FONT_SIZE);
+    }
+
+    #[test]
+    fn app_font_choices_do_not_touch_the_editor_font() {
+        let mut state = base();
+        update(&mut state, Msg::SetNotesFontFamily("IBM Plex Mono".into()));
+        update(&mut state, Msg::SetNotesFontSize(22));
+
+        update(&mut state, Msg::SetAppFontSans("Liberation Serif".into()));
+        update(&mut state, Msg::SetAppFontSize(18));
+
+        assert_eq!(state.settings.notes.font_family, "IBM Plex Mono");
+        assert_eq!(state.settings.notes.font_size, 22);
     }
 
     #[test]
