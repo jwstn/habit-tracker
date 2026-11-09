@@ -7,6 +7,7 @@
 pub mod done;
 pub mod habits;
 pub mod hotkeys;
+pub mod notes;
 pub mod palette;
 pub mod settings;
 pub mod shell;
@@ -28,10 +29,22 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
     let k = theme::kit(appearance, system_dark, color_theme);
     let t = theme::tokens(appearance, system_dark, color_theme);
 
+    if s.focus_mode && s.note_editor.is_some() {
+        let mut layer = Vec::new();
+        settings::dialog(s, &k, &mut layer);
+        palette::dialog(s, &k, &mut layer);
+        hotkeys::dialog(s, &k, &mut layer);
+        return rune_kit::root(notes::focus_view(s, &k, cx.titlebar_inset()), layer)
+            .key("app-root")
+            .fill(t.bg)
+            .on_window_focus(on_window_focus);
+    }
+
     let content = match s.route {
         Route::Habits => habits::view(s, &k),
         Route::Todos => todos::view(s, &k),
         Route::Done => done::view(s, &k),
+        Route::Notes => notes::view(s, &k),
     };
 
     let mut banners = Vec::new();
@@ -112,6 +125,7 @@ pub fn view(s: &AppState, cx: &mut Cx<AppState>) -> El {
 
 fn on_window_focus(s: &mut AppState, focused: bool, tx: &mut rune::Tx) {
     if !focused {
+        s.flush_note();
         return;
     }
 
@@ -200,7 +214,7 @@ pub(crate) fn empty_state(k: &Kit, key: &str, mark: &str, message: &str) -> El {
 }
 
 /// A visible, dismiss-free banner for a failed read or write.
-fn error_banner(k: &Kit, key: &str, message: &str) -> El {
+pub(crate) fn error_banner(k: &Kit, key: &str, message: &str) -> El {
     row()
         .key(key)
         .w_full()

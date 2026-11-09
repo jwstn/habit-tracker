@@ -37,7 +37,9 @@ The concrete token set used to render the app for an Appearance. Tokyo Night is 
 _Avoid_: skin, palette
 
 **Settings**:
-The window for user preferences and app-level actions: Appearance, Color theme, keyboard shortcuts and a manual update check.
+The window for user preferences and app-level actions, split into General
+(Appearance, Color theme), Editor (Notes folder, date pattern, focus column,
+font family and size) and Help (keyboard shortcuts, update check).
 _Avoid_: prefs, config
 
 **Command palette**:
@@ -55,6 +57,32 @@ _Avoid_: batch entry, quick add
 **Follow**:
 Closing the palette and navigating to the created or selected item.
 _Avoid_: jump, open
+
+**Note**:
+A Markdown diary entry stored as its own `.md` file in the Notes folder. The
+first line is the date; an optional headline names the file.
+_Avoid_: journal entry, document
+
+**Notes folder**:
+The user-chosen directory that holds Note files. An absolute path, a `~/` path,
+or a path relative to home is accepted; the stored value is absolute. Notes
+change on disk as they are written, not inside SQLite.
+_Avoid_: vault, workspace
+
+**Editor font**:
+The installed font family used by the Notes editor, plus its point size. A new
+family takes effect on the next launch because Rune registers fonts at startup.
+_Avoid_: font type, editor typeface
+
+**Date pattern**:
+The literal-token pattern that renders a new Note's first line, such as
+`YYYY-MM-DD` or `MMMM D, YYYY`.
+_Avoid_: date format string, strftime
+
+**Focus mode**:
+The full-window Note editor that hides the shell, centres the writing column
+when enabled and fades its single back arrow after the pointer rests.
+_Avoid_: zen mode, distraction-free
 
 **Tracker data**:
 The Habits and Todos owned by the local user. Persisted locally; no account or sync.

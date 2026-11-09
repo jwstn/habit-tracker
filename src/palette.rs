@@ -1,5 +1,7 @@
 //! Command palette state, commands, search results and fuzzy scoring.
 
+use std::path::PathBuf;
+
 use rune::TextEdit;
 
 use crate::app::{AppState, Route};
@@ -15,6 +17,8 @@ pub enum PaletteMode {
     SearchHabits,
     SearchTodos,
     SearchDone,
+    SearchNotes,
+    DeleteNote,
     BulkHabits,
     BulkTodos,
 }
@@ -23,7 +27,11 @@ impl PaletteMode {
     pub fn is_search(self) -> bool {
         matches!(
             self,
-            Self::SearchHabits | Self::SearchTodos | Self::SearchDone
+            Self::SearchHabits
+                | Self::SearchTodos
+                | Self::SearchDone
+                | Self::SearchNotes
+                | Self::DeleteNote
         )
     }
 
@@ -37,6 +45,8 @@ impl PaletteMode {
             Self::SearchHabits => "Search habits",
             Self::SearchTodos => "Search todos",
             Self::SearchDone => "Search completed todos",
+            Self::SearchNotes => "Search notes",
+            Self::DeleteNote => "Delete note",
             Self::BulkHabits => "New habits",
             Self::BulkTodos => "New todos",
         }
@@ -48,6 +58,8 @@ impl PaletteMode {
             Self::SearchHabits => "Filter habits by title",
             Self::SearchTodos => "Filter open todos by title",
             Self::SearchDone => "Filter completed todos by title",
+            Self::SearchNotes => "Filter notes by headline and text",
+            Self::DeleteNote => "Pick a note to delete",
             Self::BulkHabits => "One habit per item",
             Self::BulkTodos => "One todo per item",
         }
@@ -65,6 +77,10 @@ pub enum PaletteAction {
     CheckUpdates,
     OpenHotkeys,
     Search(PaletteMode),
+    NewNote,
+    JumpNote(PathBuf),
+    DeleteNote(PathBuf),
+    EnterFocusMode,
     JumpHabit(String),
     JumpTodo(String),
     JumpDone(String),
@@ -205,6 +221,8 @@ pub fn items(state: &AppState) -> Vec<PaletteItem> {
         PaletteMode::SearchHabits => habit_items(state),
         PaletteMode::SearchTodos => todo_items(state, false),
         PaletteMode::SearchDone => todo_items(state, true),
+        PaletteMode::SearchNotes => note_items(state, false),
+        PaletteMode::DeleteNote => note_items(state, true),
         PaletteMode::BulkHabits | PaletteMode::BulkTodos => Vec::new(),
     }
 }
@@ -212,7 +230,9 @@ pub fn items(state: &AppState) -> Vec<PaletteItem> {
 fn command_items(state: &AppState) -> Vec<PaletteItem> {
     let query = state.palette.query.text.trim().to_lowercase();
     let new_habit_shortcut = (state.route == Route::Habits).then_some(hotkeys::NEW);
-    let new_todo_shortcut = (state.route != Route::Habits).then_some(hotkeys::NEW);
+    let new_todo_shortcut =
+        (state.route == Route::Todos || state.route == Route::Done).then_some(hotkeys::NEW);
+    let new_note_shortcut = (state.route == Route::Notes).then_some(hotkeys::NEW);
 
     let mut items = vec![
         command(
@@ -237,6 +257,13 @@ fn command_items(state: &AppState) -> Vec<PaletteItem> {
             PaletteAction::Navigate(Route::Done),
         ),
         command(
+            "nav-notes",
+            "Navigation",
+            "Notes",
+            Some(hotkeys::NOTES),
+            PaletteAction::Navigate(Route::Notes),
+        ),
+        command(
             "create-habit",
             "Create",
             "New habit",
@@ -249,6 +276,13 @@ fn command_items(state: &AppState) -> Vec<PaletteItem> {
             "New todo",
             new_todo_shortcut,
             PaletteAction::OpenBulk(PaletteMode::BulkTodos),
+        ),
+        command(
+            "create-note",
+            "Create",
+            "New note",
+            new_note_shortcut,
+            PaletteAction::NewNote,
         ),
         command(
             "search-habits",
@@ -270,6 +304,20 @@ fn command_items(state: &AppState) -> Vec<PaletteItem> {
             "Search completed todos",
             None,
             PaletteAction::Search(PaletteMode::SearchDone),
+        ),
+        command(
+            "search-notes",
+            "Search",
+            "Search notes",
+            None,
+            PaletteAction::Search(PaletteMode::SearchNotes),
+        ),
+        command(
+            "delete-note",
+            "Search",
+            "Delete note",
+            None,
+            PaletteAction::Search(PaletteMode::DeleteNote),
         ),
         command(
             "open-settings",
@@ -305,6 +353,15 @@ fn command_items(state: &AppState) -> Vec<PaletteItem> {
         None,
         PaletteAction::CheckUpdates,
     ));
+    if state.note_editor.is_some() {
+        items.push(command(
+            "focus-mode",
+            "Notes",
+            "Focus mode",
+            None,
+            PaletteAction::EnterFocusMode,
+        ));
+    }
     items.push(command(
         "keyboard-shortcuts",
         "Help",
@@ -432,6 +489,57 @@ fn todo_items(state: &AppState, done: bool) -> Vec<PaletteItem> {
     matches.into_iter().map(|(item, _, _)| item).collect()
 }
 
+fn note_items(state: &AppState, delete: bool) -> Vec<PaletteItem> {
+    let query = state.palette.query.text.trim().to_lowercase();
+    let mut matches: Vec<(PaletteItem, i32, i64)> = state
+        .notes
+        .iter()
+        .filter_map(|note| {
+            let score = if query.is_empty() {
+                0
+            } else {
+                match (score(&query, &note.title), score(&query, &note.body)) {
+                    (Some(title), Some(body)) => title.max(body),
+                    (Some(title), None) => title,
+                    (None, Some(body)) => body,
+                    (None, None) => return None,
+                }
+            };
+            let detail = if note.date_line.trim().is_empty() {
+                note.path
+                    .file_name()
+                    .map(|name| name.to_string_lossy().into_owned())
+                    .unwrap_or_default()
+            } else {
+                note.date_line.clone()
+            };
+            let action = if delete {
+                PaletteAction::DeleteNote(note.path.clone())
+            } else {
+                PaletteAction::JumpNote(note.path.clone())
+            };
+            Some((
+                PaletteItem {
+                    key: format!("note-{}", note.key()),
+                    group: "Notes",
+                    label: note.title.clone(),
+                    detail: Some(detail),
+                    shortcut: None,
+                    action,
+                },
+                score,
+                note.modified_ms,
+            ))
+        })
+        .collect();
+    matches.sort_by(|a, b| {
+        b.1.cmp(&a.1)
+            .then_with(|| b.2.cmp(&a.2))
+            .then_with(|| a.0.key.cmp(&b.0.key))
+    });
+    matches.into_iter().map(|(item, _, _)| item).collect()
+}
+
 /// Case-insensitive subsequence matching; contiguous matches and word starts rank first.
 pub fn score(query: &str, value: &str) -> Option<i32> {
     let needle: Vec<_> = query.chars().collect();
@@ -458,6 +566,7 @@ mod tests {
     use super::*;
     use crate::app::{Clock, init};
     use crate::domain::{Habit, Todo};
+    use crate::notes::NoteMeta;
     use crate::store::Store;
     use jiff::civil::Date;
 
@@ -549,5 +658,54 @@ mod tests {
         assert_eq!(items(&state).len(), 1);
         state.palette.query.text = "zzz".into();
         assert!(items(&state).is_empty());
+    }
+
+    #[test]
+    fn notes_can_be_searched_viewed_and_deleted_from_the_palette() {
+        let mut state = state();
+        state.notes = vec![NoteMeta {
+            path: std::path::PathBuf::from("/notes/morning-pages.md"),
+            title: "Morning pages".into(),
+            headline: "Morning pages".into(),
+            date_line: "2026-11-07".into(),
+            body: "A quiet start in Markdown.".into(),
+            modified_ms: 10,
+        }];
+
+        state.palette.enter_search(PaletteMode::SearchNotes);
+        state.palette.query.text = "morning".into();
+        let found = items(&state);
+        assert_eq!(found.len(), 1);
+        assert_eq!(found[0].label, "Morning pages");
+        assert!(matches!(found[0].action, PaletteAction::JumpNote(ref path)
+            if path == std::path::Path::new("/notes/morning-pages.md")));
+
+        state.palette.query.text = "markdown".into();
+        assert_eq!(items(&state).len(), 1, "the body is searchable too");
+
+        state.palette.enter_search(PaletteMode::DeleteNote);
+        state.palette.query.text.clear();
+        let found = items(&state);
+        assert!(matches!(found[0].action, PaletteAction::DeleteNote(_)));
+    }
+
+    #[test]
+    fn note_commands_appear_and_focus_mode_is_offered_while_editing() {
+        let mut state = state();
+        let commands = items(&state);
+        assert!(commands.iter().any(|item| item.label == "Notes"));
+        assert!(commands.iter().any(|item| item.label == "New note"));
+        assert!(commands.iter().any(|item| item.label == "Search notes"));
+        assert!(commands.iter().any(|item| item.label == "Delete note"));
+        assert!(!commands.iter().any(|item| item.label == "Focus mode"));
+
+        state.note_editor = Some(crate::app::NoteEditor {
+            path: std::path::PathBuf::from("/notes/morning-pages.md"),
+            date_line: "2026-11-07".into(),
+            headline: rune::TextEdit::new("Morning pages"),
+            body: rune::TextEdit::new("Body"),
+            dirty: false,
+        });
+        assert!(items(&state).iter().any(|item| item.label == "Focus mode"));
     }
 }

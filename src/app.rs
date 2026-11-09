@@ -8,24 +8,32 @@
 //! [`AppState::error`]. A failure to open the database is kept separately in
 //! [`AppState::storage_error`] so a later successful in-memory write cannot hide it.
 
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use jiff::civil::Date;
 use rune::{TextEdit, Tx};
 use uuid::Uuid;
 
-use crate::domain::{Appearance, ColorTheme, Habit, Settings, Todo};
+use crate::domain::{Appearance, ColorTheme, Habit, NoteSettings, Settings, Todo};
+use crate::notes::{self, NoteDocument, NoteMeta};
 use crate::palette::{self, PaletteAction, PaletteItem, PaletteMode, PaletteState};
 use crate::store::{Store, StoreError};
 use crate::update::{self, UpdateEvent, UpdateService, UpdateState};
 
-/// Which of the three top-level views is showing.
+/// How long the focus-mode back arrow stays visible after the last pointer movement.
+pub const FOCUS_CHROME_IDLE: Duration = Duration::from_millis(2_500);
+/// How long after the last edit an open note is written to disk.
+pub const NOTE_SAVE_DELAY: Duration = Duration::from_millis(500);
+
+/// Which of the four top-level views is showing.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Hash)]
 pub enum Route {
     #[default]
     Habits,
     Todos,
     Done,
+    Notes,
 }
 
 impl Route {
@@ -35,6 +43,7 @@ impl Route {
             Self::Habits => "Habits",
             Self::Todos => "Todos",
             Self::Done => "Done",
+            Self::Notes => "Notes",
         }
     }
 
@@ -44,6 +53,36 @@ impl Route {
             Self::Habits => "habits",
             Self::Todos => "todos",
             Self::Done => "done",
+            Self::Notes => "notes",
+        }
+    }
+}
+
+/// Which page the Settings dialog is showing.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum SettingsSection {
+    #[default]
+    General,
+    Editor,
+    Help,
+}
+
+impl SettingsSection {
+    pub const ALL: [Self; 3] = [Self::General, Self::Editor, Self::Help];
+
+    pub const fn label(self) -> &'static str {
+        match self {
+            Self::General => "General",
+            Self::Editor => "Editor",
+            Self::Help => "Help",
+        }
+    }
+
+    pub const fn key(self) -> &'static str {
+        match self {
+            Self::General => "general",
+            Self::Editor => "editor",
+            Self::Help => "help",
         }
     }
 }
@@ -67,6 +106,32 @@ impl Clock {
     }
 }
 
+/// The note currently open in the editor.
+#[derive(Debug)]
+pub struct NoteEditor {
+    pub path: PathBuf,
+    /// The rendered date line from the new-note date pattern.
+    pub date_line: String,
+    pub headline: TextEdit,
+    pub body: TextEdit,
+    /// Set when the headline or body changed since the last successful write.
+    pub dirty: bool,
+}
+
+impl NoteEditor {
+    fn from_document(path: PathBuf, document: NoteDocument) -> Self {
+        let mut body = TextEdit::new(document.body);
+        body.focused = true;
+        Self {
+            path,
+            date_line: document.date_line,
+            headline: TextEdit::new(document.headline),
+            body,
+            dirty: false,
+        }
+    }
+}
+
 /// Everything the view needs, plus the store and clock it must not see.
 #[derive(Debug)]
 pub struct AppState {
@@ -77,6 +142,30 @@ pub struct AppState {
     /// The live text editors behind the two composers; the reducer reads and clears these.
     pub habit_input: TextEdit,
     pub todo_input: TextEdit,
+    /// Note files in the configured folder, newest first.
+    pub notes: Vec<NoteMeta>,
+    /// The note currently being edited, if any.
+    pub note_editor: Option<NoteEditor>,
+    /// Why the notes folder could not be read, if it could not.
+    pub notes_error: Option<String>,
+    /// The Settings text fields for the notes folder, date pattern and font size.
+    pub notes_folder_input: TextEdit,
+    pub notes_pattern_input: TextEdit,
+    pub notes_font_size_input: TextEdit,
+    /// Installed families offered by the Editor settings, bundled names included.
+    pub note_font_families: Vec<String>,
+    /// The searchable font picker's open/filter state.
+    pub note_font_combo: rune_kit::ComboboxState,
+    /// The Settings dialog page.
+    pub settings_section: SettingsSection,
+    /// Focus mode hides the shell and shows only the note editor and its back arrow.
+    pub focus_mode: bool,
+    /// Whether the back arrow is currently painted; it fades after inactivity.
+    pub focus_chrome_visible: bool,
+    /// Epoch milliseconds at which the back arrow fades out.
+    pub focus_chrome_deadline_ms: Option<i64>,
+    /// Epoch milliseconds at which the open note should be written.
+    pub note_save_due_ms: Option<i64>,
     pub today: Date,
     pub settings_open: bool,
     /// A transient read/write error, cleared by the next successful write.
@@ -114,6 +203,21 @@ pub enum Msg {
     DeleteTodo(String),
     SetAppearance(Appearance),
     SetColorTheme(ColorTheme),
+    SetNotesFolder(String),
+    SetNotesDatePattern(String),
+    SetNotesCenterInFocus(bool),
+    SetNotesFontFamily(String),
+    SetNotesFontSize(u32),
+    SelectSettingsSection(SettingsSection),
+    NewNote,
+    OpenNote(PathBuf),
+    CloseNote,
+    NoteHeadlineChanged,
+    NoteBodyChanged,
+    DeleteNote(PathBuf),
+    EnterFocusMode,
+    ExitFocusMode,
+    RevealFocusChrome,
     OpenSettings,
     CloseSettings,
     TodayChanged(Date),
@@ -158,13 +262,37 @@ pub fn init(store: Store, today: Date, clock: Clock) -> AppState {
         ),
     };
 
-    AppState {
+    let notes_folder_input = TextEdit::new(settings.notes.folder.clone());
+    let notes_pattern_input = TextEdit::new(settings.notes.date_pattern.clone());
+    let notes_font_size_input = TextEdit::new(settings.notes.font_size.to_string());
+    let mut note_font_families = crate::fonts::families().to_vec();
+    if !note_font_families
+        .iter()
+        .any(|family| family.eq_ignore_ascii_case(&settings.notes.font_family))
+    {
+        note_font_families.push(settings.notes.font_family.clone());
+    }
+    note_font_families.sort_by_key(|family| family.to_lowercase());
+    let mut state = AppState {
         route: Route::default(),
         habits,
         todos,
         settings,
         habit_input: TextEdit::new(""),
         todo_input: TextEdit::new(""),
+        notes: Vec::new(),
+        note_editor: None,
+        notes_error: None,
+        notes_folder_input,
+        notes_pattern_input,
+        notes_font_size_input,
+        note_font_families,
+        note_font_combo: rune_kit::ComboboxState::default(),
+        settings_section: SettingsSection::General,
+        focus_mode: false,
+        focus_chrome_visible: true,
+        focus_chrome_deadline_ms: None,
+        note_save_due_ms: None,
         today,
         settings_open: false,
         error,
@@ -179,7 +307,9 @@ pub fn init(store: Store, today: Date, clock: Clock) -> AppState {
         update_service: None,
         store,
         clock,
-    }
+    };
+    refresh_notes(&mut state);
+    state
 }
 
 impl AppState {
@@ -395,6 +525,46 @@ impl AppState {
         }
         changed
     }
+
+    /// Flushes a pending note save and fades the focus-mode back arrow when it is due.
+    ///
+    /// The poll keeps a wake armed while either timer is pending, so autosave happens
+    /// shortly after typing stops and the back arrow returns on the next pointer movement.
+    pub fn poll_note_timers(&mut self, tx: &mut Tx) -> bool {
+        let now = self.now_ms();
+        let mut changed = false;
+
+        if let Some(due) = self.note_save_due_ms {
+            if now >= due {
+                self.note_save_due_ms = None;
+                changed |= save_open_note(self);
+            } else {
+                tx.wake_after(Duration::from_millis((due - now).max(1) as u64));
+            }
+        }
+
+        if self.focus_mode {
+            match self.focus_chrome_deadline_ms {
+                Some(deadline) if now >= deadline => {
+                    self.focus_chrome_visible = false;
+                    self.focus_chrome_deadline_ms = None;
+                    changed = true;
+                }
+                Some(deadline) => {
+                    tx.wake_after(Duration::from_millis((deadline - now).max(1) as u64));
+                }
+                None => {}
+            }
+        }
+
+        changed
+    }
+
+    /// Writes the open note immediately, returning `true` when it changed.
+    pub fn flush_note(&mut self) -> bool {
+        self.note_save_due_ms = None;
+        save_open_note(self)
+    }
 }
 
 /// Applies one message to the state.
@@ -404,7 +574,13 @@ impl AppState {
 pub fn update(state: &mut AppState, msg: Msg) {
     match msg {
         Msg::Navigate(route) => {
+            if !close_open_note(state) {
+                return;
+            }
             state.route = route;
+            if route == Route::Notes {
+                refresh_notes(state);
+            }
             state.palette.close();
         }
 
@@ -498,12 +674,103 @@ pub fn update(state: &mut AppState, msg: Msg) {
             }
         }
 
+        Msg::SetNotesFolder(folder) => {
+            let folder = notes::normalize_folder(&folder);
+            if folder == state.settings.notes.folder {
+                return;
+            }
+            if !close_open_note(state) {
+                return;
+            }
+            let mut next = state.settings.notes.clone();
+            next.folder = folder;
+            if write_note_settings(state, next) {
+                state.notes_folder_input.text = state.settings.notes.folder.clone();
+                state.notes_folder_input.focused = false;
+                refresh_notes(state);
+            }
+        }
+
+        Msg::SetNotesDatePattern(pattern) => {
+            let pattern = pattern.trim().to_owned();
+            if pattern.is_empty() || pattern == state.settings.notes.date_pattern {
+                return;
+            }
+            let mut next = state.settings.notes.clone();
+            next.date_pattern = pattern;
+            write_note_settings(state, next);
+        }
+
+        Msg::SetNotesCenterInFocus(center) => {
+            let mut next = state.settings.notes.clone();
+            next.center_in_focus = center;
+            write_note_settings(state, next);
+        }
+
+        Msg::SetNotesFontFamily(font_family) => {
+            let mut next = state.settings.notes.clone();
+            next.font_family = font_family;
+            write_note_settings(state, next);
+        }
+
+        Msg::SetNotesFontSize(size) => {
+            let mut next = state.settings.notes.clone();
+            next.font_size = size.clamp(10, 32);
+            write_note_settings(state, next);
+        }
+
+        Msg::NewNote => new_note(state),
+        Msg::OpenNote(path) => open_note(state, &path),
+        Msg::CloseNote => {
+            if close_open_note(state) {
+                refresh_notes(state);
+            }
+        }
+        Msg::NoteHeadlineChanged | Msg::NoteBodyChanged => {
+            if let Some(editor) = &mut state.note_editor {
+                editor.dirty = true;
+                state.note_save_due_ms = Some(state.now_ms() + NOTE_SAVE_DELAY.as_millis() as i64);
+            }
+        }
+        Msg::DeleteNote(path) => delete_note(state, &path),
+        Msg::EnterFocusMode => {
+            if state.note_editor.is_some() {
+                state.focus_mode = true;
+                state.focus_chrome_visible = true;
+                state.focus_chrome_deadline_ms =
+                    Some(state.now_ms() + FOCUS_CHROME_IDLE.as_millis() as i64);
+                state.palette.close();
+                state.settings_open = false;
+                state.hotkeys_open = false;
+            }
+        }
+        Msg::ExitFocusMode => {
+            save_open_note(state);
+            state.focus_mode = false;
+            state.focus_chrome_visible = true;
+            state.focus_chrome_deadline_ms = None;
+        }
+        Msg::RevealFocusChrome => {
+            if state.focus_mode {
+                state.focus_chrome_visible = true;
+                state.focus_chrome_deadline_ms =
+                    Some(state.now_ms() + FOCUS_CHROME_IDLE.as_millis() as i64);
+            }
+        }
+
+        Msg::SelectSettingsSection(section) => {
+            state.settings_section = section;
+            state.note_font_combo.close();
+        }
         Msg::OpenSettings => {
             state.palette.close();
             state.hotkeys_open = false;
             state.settings_open = true;
         }
-        Msg::CloseSettings => state.settings_open = false,
+        Msg::CloseSettings => {
+            state.settings_open = false;
+            state.note_font_combo.close();
+        }
         Msg::CloseHotkeys => state.hotkeys_open = false,
         Msg::TodayChanged(today) => state.today = today,
         Msg::ArmMidnight(next) => state.next_midnight_ms = next,
@@ -515,16 +782,23 @@ pub fn update(state: &mut AppState, msg: Msg) {
             } else {
                 state.settings_open = false;
                 state.hotkeys_open = false;
+                refresh_notes(state);
                 state.palette.open_commands();
                 reveal_palette_selection(state);
             }
         }
         Msg::BulkAddForRoute => {
+            state.palette.close();
             state.settings_open = false;
             state.hotkeys_open = false;
+            if state.route == Route::Notes {
+                new_note(state);
+                return;
+            }
             let mode = match state.route {
                 Route::Habits => PaletteMode::BulkHabits,
                 Route::Todos | Route::Done => PaletteMode::BulkTodos,
+                Route::Notes => unreachable!("handled above"),
             };
             state.palette.open_bulk(mode);
         }
@@ -579,6 +853,165 @@ pub fn update(state: &mut AppState, msg: Msg) {
     }
 }
 
+fn write_note_settings(state: &mut AppState, next: NoteSettings) -> bool {
+    let result = state.store.set_note_settings(&next);
+    if record_write(state, result) {
+        state.settings.notes = next;
+        true
+    } else {
+        false
+    }
+}
+
+/// Reads the notes folder into `AppState::notes`, reporting an unreadable folder.
+fn refresh_notes(state: &mut AppState) {
+    let folder = state.settings.notes.folder.trim();
+    if folder.is_empty() {
+        state.notes.clear();
+        state.notes_error = None;
+        return;
+    }
+
+    match notes::scan(Path::new(folder)) {
+        Ok(list) => {
+            state.notes = list;
+            state.notes_error = None;
+        }
+        Err(err) => {
+            state.notes.clear();
+            state.notes_error = Some(err.to_string());
+        }
+    }
+}
+
+/// Saves and closes the open note. Returns `false` when a dirty note could not be saved,
+/// leaving the editor open so the edit is not lost.
+fn close_open_note(state: &mut AppState) -> bool {
+    if !ensure_open_note_saved(state) {
+        return false;
+    }
+    state.note_editor = None;
+    state.focus_mode = false;
+    state.note_save_due_ms = None;
+    true
+}
+
+fn open_note_is_dirty(state: &AppState) -> bool {
+    state
+        .note_editor
+        .as_ref()
+        .is_some_and(|editor| editor.dirty)
+}
+
+/// Writes the open note if it has unsaved edits. Returns `true` when a write happened.
+fn save_open_note(state: &mut AppState) -> bool {
+    let Some(editor) = &state.note_editor else {
+        return false;
+    };
+    if !editor.dirty {
+        return false;
+    }
+
+    let path = editor.path.clone();
+    let date_line = editor.date_line.clone();
+    let headline = editor.headline.text.trim().to_owned();
+    let body = editor.body.text.clone();
+    match notes::save_note(&path, &date_line, &headline, &body) {
+        Ok(path) => {
+            if let Some(editor) = &mut state.note_editor {
+                editor.path = path;
+                editor.dirty = false;
+            }
+            refresh_notes(state);
+            true
+        }
+        Err(err) => {
+            state.error = Some(format!("Could not save note: {err}"));
+            false
+        }
+    }
+}
+
+/// Saves the open note when it is dirty. Returns `false` when the save failed.
+fn ensure_open_note_saved(state: &mut AppState) -> bool {
+    if open_note_is_dirty(state) {
+        save_open_note(state)
+    } else {
+        true
+    }
+}
+
+fn new_note(state: &mut AppState) {
+    let folder = state.settings.notes.folder.trim().to_owned();
+    if folder.is_empty() {
+        state.settings_open = true;
+        state.error = Some("Choose a notes folder in Settings before creating a note.".into());
+        return;
+    }
+    if !ensure_open_note_saved(state) {
+        return;
+    }
+
+    let date_line = notes::format_date(state.today, &state.settings.notes.date_pattern);
+    match notes::create_note(Path::new(&folder), &date_line, "") {
+        Ok(path) => {
+            let mut editor = NoteEditor::from_document(
+                path,
+                NoteDocument {
+                    date_line,
+                    headline: String::new(),
+                    body: String::new(),
+                },
+            );
+            editor.body.focused = false;
+            editor.headline.focused = true;
+            state.note_editor = Some(editor);
+            state.route = Route::Notes;
+            state.focus_mode = false;
+            state.note_save_due_ms = None;
+            refresh_notes(state);
+        }
+        Err(err) => state.error = Some(format!("Could not create note: {err}")),
+    }
+}
+
+fn open_note(state: &mut AppState, path: &Path) {
+    if !ensure_open_note_saved(state) {
+        return;
+    }
+    match notes::read_note(path) {
+        Ok(document) => {
+            state.note_editor = Some(NoteEditor::from_document(path.to_path_buf(), document));
+            state.route = Route::Notes;
+            state.focus_mode = false;
+            state.note_save_due_ms = None;
+        }
+        Err(err) => state.error = Some(format!("Could not open note: {err}")),
+    }
+}
+
+fn delete_note(state: &mut AppState, path: &Path) {
+    let is_current = state
+        .note_editor
+        .as_ref()
+        .is_some_and(|editor| editor.path == path);
+    if !is_current {
+        save_open_note(state);
+    }
+
+    match notes::delete_note(path) {
+        Ok(()) => {
+            if is_current {
+                state.note_editor = None;
+                state.focus_mode = false;
+                state.note_save_due_ms = None;
+            }
+            refresh_notes(state);
+        }
+        Err(err) => state.error = Some(format!("Could not delete note: {err}")),
+    }
+}
+
 fn reveal_palette_selection(state: &mut AppState) {
     let items = palette::items(state);
     state.pending_reveal = items
@@ -616,7 +1049,26 @@ fn run_palette_action(state: &mut AppState, action: PaletteAction) {
         }
         PaletteAction::Search(mode) => {
             state.palette.enter_search(mode);
+            if mode == PaletteMode::SearchNotes || mode == PaletteMode::DeleteNote {
+                refresh_notes(state);
+            }
             reveal_palette_selection(state);
+        }
+        PaletteAction::NewNote => {
+            state.palette.close();
+            update(state, Msg::NewNote);
+        }
+        PaletteAction::JumpNote(path) => {
+            state.palette.close();
+            update(state, Msg::OpenNote(path));
+        }
+        PaletteAction::DeleteNote(path) => {
+            update(state, Msg::DeleteNote(path));
+            reveal_palette_selection(state);
+        }
+        PaletteAction::EnterFocusMode => {
+            state.palette.close();
+            update(state, Msg::EnterFocusMode);
         }
         PaletteAction::JumpHabit(id) => {
             state.palette.close();
@@ -1419,6 +1871,118 @@ mod tests {
 
         update(&mut state, Msg::CloseHotkeys);
         assert!(!state.hotkeys_open);
+    }
+
+    #[test]
+    fn a_new_note_is_written_and_autosave_renames_it_from_the_headline() {
+        let dir = tempfile::tempdir().unwrap();
+        let folder = dir.path().join("journal");
+        let mut state = base();
+        state.settings.notes.folder = folder.display().to_string();
+
+        update(&mut state, Msg::NewNote);
+        let editor = state.note_editor.as_ref().expect("a new note editor");
+        assert_eq!(editor.path.file_name().unwrap(), "untitled.md");
+        assert_eq!(editor.date_line, "2026-07-26");
+        assert!(editor.headline.focused);
+        assert!(editor.path.exists());
+        assert!(
+            std::fs::read_to_string(&editor.path)
+                .unwrap()
+                .starts_with("2026-07-26\n")
+        );
+        assert_eq!(state.route, Route::Notes);
+
+        state.note_editor.as_mut().unwrap().headline.text = "Morning pages".into();
+        state.note_editor.as_mut().unwrap().body.text = "Hello **world**".into();
+        update(&mut state, Msg::NoteHeadlineChanged);
+        state.clock = Clock::Fixed(5_000);
+        let mut tx = Tx::default();
+        state.poll_note_timers(&mut tx);
+
+        let path = state.note_editor.as_ref().unwrap().path.clone();
+        assert_eq!(path.file_name().unwrap(), "morning-pages.md");
+        let content = std::fs::read_to_string(&path).unwrap();
+        assert!(content.contains("# Morning pages"));
+        assert!(content.contains("Hello **world**"));
+        assert_eq!(state.notes.len(), 1);
+        assert_eq!(state.notes[0].title, "Morning pages");
+    }
+
+    #[test]
+    fn deleting_the_open_note_removes_the_file_and_editor() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut state = base();
+        state.settings.notes.folder = dir.path().display().to_string();
+
+        update(&mut state, Msg::NewNote);
+        let path = state.note_editor.as_ref().unwrap().path.clone();
+        assert!(path.exists());
+
+        update(&mut state, Msg::DeleteNote(path.clone()));
+
+        assert!(!path.exists());
+        assert!(state.note_editor.is_none());
+        assert!(state.notes.is_empty());
+    }
+
+    #[test]
+    fn focus_mode_fades_its_back_arrow_and_brings_it_back_on_activity() {
+        let mut state = base();
+        state.note_editor = Some(NoteEditor {
+            path: PathBuf::from("/notes/morning-pages.md"),
+            date_line: "2026-07-26".into(),
+            headline: TextEdit::new("Morning pages"),
+            body: TextEdit::new("Body"),
+            dirty: false,
+        });
+
+        update(&mut state, Msg::EnterFocusMode);
+        assert!(state.focus_mode);
+        assert!(state.focus_chrome_visible);
+        assert_eq!(
+            state.focus_chrome_deadline_ms,
+            Some(1_000 + FOCUS_CHROME_IDLE.as_millis() as i64)
+        );
+
+        state.clock = Clock::Fixed(10_000);
+        let mut tx = Tx::default();
+        assert!(state.poll_note_timers(&mut tx));
+        assert!(!state.focus_chrome_visible);
+        assert_eq!(state.focus_chrome_deadline_ms, None);
+
+        update(&mut state, Msg::RevealFocusChrome);
+        assert!(state.focus_chrome_visible);
+        assert_eq!(
+            state.focus_chrome_deadline_ms,
+            Some(10_000 + FOCUS_CHROME_IDLE.as_millis() as i64)
+        );
+
+        update(&mut state, Msg::ExitFocusMode);
+        assert!(!state.focus_mode);
+    }
+
+    #[test]
+    fn setting_a_notes_folder_persists_and_scans_it() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(dir.path().join("first.md"), "2026-07-26\n# First\n\nBody\n").unwrap();
+        let mut state = base();
+
+        update(
+            &mut state,
+            Msg::SetNotesFolder(dir.path().display().to_string()),
+        );
+
+        assert_eq!(
+            state.settings.notes.folder,
+            dir.path().display().to_string()
+        );
+        assert_eq!(state.notes.len(), 1);
+        assert_eq!(state.notes[0].title, "First");
+        assert_eq!(
+            state.store.load().unwrap().settings.notes.folder,
+            dir.path().display().to_string()
+        );
     }
 
     #[test]

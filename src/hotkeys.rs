@@ -7,6 +7,7 @@ mod labels {
     pub const HABITS: &str = "⌘1";
     pub const TODOS: &str = "⌘2";
     pub const DONE: &str = "⌘3";
+    pub const NOTES: &str = "⌘4";
     pub const NEW: &str = "⌘N";
     pub const SETTINGS: &str = "⌘,";
     pub const FOLLOW: &str = "⌘⇧Enter";
@@ -18,12 +19,13 @@ mod labels {
     pub const HABITS: &str = "Ctrl+1";
     pub const TODOS: &str = "Ctrl+2";
     pub const DONE: &str = "Ctrl+3";
+    pub const NOTES: &str = "Ctrl+4";
     pub const NEW: &str = "Ctrl+N";
     pub const SETTINGS: &str = "Ctrl+,";
     pub const FOLLOW: &str = "Ctrl+Shift+Enter";
 }
 
-pub use labels::{DONE, FOLLOW, HABITS, NEW, PALETTE, SETTINGS, TODOS};
+pub use labels::{DONE, FOLLOW, HABITS, NEW, NOTES, PALETTE, SETTINGS, TODOS};
 
 use rune::{Key, KeyEvent};
 
@@ -75,7 +77,8 @@ const GENERAL: &[(&str, &str)] = &[
     ("Habits", HABITS),
     ("Todos", TODOS),
     ("Done", DONE),
-    ("New habit or todo", NEW),
+    ("Notes", NOTES),
+    ("New habit, todo or note", NEW),
     ("Settings", SETTINGS),
     ("Close palette or dialog", CLOSE),
 ];

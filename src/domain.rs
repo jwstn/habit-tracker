@@ -139,11 +139,48 @@ impl fmt::Display for ColorTheme {
     }
 }
 
+/// The default tokens written at the start of a new note.
+pub const DEFAULT_DATE_PATTERN: &str = "YYYY-MM-DD";
+
+/// The default editor font size, in points.
+pub const DEFAULT_NOTE_FONT_SIZE: u32 = 16;
+
+/// The bundled sans family the app uses until another installed family is chosen.
+pub const DEFAULT_NOTE_FONT_FAMILY: &str = crate::fonts::SANS;
+
+/// The notes folder and Markdown editor preferences.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NoteSettings {
+    /// Absolute path to the folder that holds the note files, or empty when unset.
+    pub folder: String,
+    /// The tokens that render the date line at the start of a new note.
+    pub date_pattern: String,
+    /// Limit the writing column to 66% and centre it in focus mode.
+    pub center_in_focus: bool,
+    /// The installed font family the editor uses after the next launch.
+    pub font_family: String,
+    /// Editor point size.
+    pub font_size: u32,
+}
+
+impl Default for NoteSettings {
+    fn default() -> Self {
+        Self {
+            folder: String::new(),
+            date_pattern: DEFAULT_DATE_PATTERN.to_owned(),
+            center_in_focus: false,
+            font_family: DEFAULT_NOTE_FONT_FAMILY.to_owned(),
+            font_size: DEFAULT_NOTE_FONT_SIZE,
+        }
+    }
+}
+
 /// User preferences persisted with the app's data.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Settings {
     pub appearance: Appearance,
     pub color_theme: ColorTheme,
+    pub notes: NoteSettings,
 }
 
 /// A recurring activity tracked across local calendar dates.
@@ -333,6 +370,14 @@ mod tests {
     fn settings_default_to_system_appearance_and_default_theme() {
         assert_eq!(Settings::default().appearance, Appearance::System);
         assert_eq!(Settings::default().color_theme, ColorTheme::Default);
+        assert_eq!(Settings::default().notes, NoteSettings::default());
+        assert_eq!(Settings::default().notes.folder, "");
+        assert_eq!(Settings::default().notes.date_pattern, DEFAULT_DATE_PATTERN);
+        assert_eq!(
+            Settings::default().notes.font_family,
+            DEFAULT_NOTE_FONT_FAMILY
+        );
+        assert_eq!(Settings::default().notes.font_size, DEFAULT_NOTE_FONT_SIZE);
         assert_eq!(Snapshot::default().settings.appearance, Appearance::System);
         assert_eq!(
             Snapshot::default().settings.color_theme,

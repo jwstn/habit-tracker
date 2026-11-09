@@ -245,7 +245,7 @@ fn human_bytes(bytes: u64) -> String {
 }
 
 /// The Settings section: current version, status, and the manual check.
-pub fn settings_section(s: &AppState, k: &Kit) -> El {
+pub fn update_section(s: &AppState, k: &Kit) -> El {
     let check_disabled = !s.update.can_request_check();
     let status_color = match &s.update {
         UpdateState::Failed { .. } => k.c.danger.fg,

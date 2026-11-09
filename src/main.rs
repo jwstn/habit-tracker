@@ -6,16 +6,29 @@
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+use std::path::PathBuf;
+
 use jiff::Span;
 use jiff::civil::Date;
-use rune::{AppSpec, KeyEvent, Tx};
+use rune::{AppSpec, KeyEvent, TextEdit, Tx};
 
-use rune_native_app::app::{self, AppState, Clock, Msg, Route, update};
+use rune_native_app::app::{
+    self, AppState, Clock, Msg, NoteEditor, Route, SettingsSection, update,
+};
 use rune_native_app::domain::{Appearance, ColorTheme, Habit, Todo};
+use rune_native_app::notes::NoteMeta;
 use rune_native_app::palette::PaletteMode;
 use rune_native_app::store::Store;
 use rune_native_app::update::{Artifact, InstallKind, Release, UpdateState};
 use rune_native_app::{date, hotkeys, ui};
+
+/// Reads the persisted Note editor family before the window's fonts are registered.
+fn startup_note_font() -> String {
+    Store::open_default()
+        .and_then(|store| store.load_settings())
+        .map(|settings| settings.notes.font_family)
+        .unwrap_or_else(|_| rune_native_app::fonts::SANS.to_owned())
+}
 
 /// Opens the real database, falling back to memory with a visible banner if it cannot.
 fn init() -> AppState {
@@ -41,6 +54,8 @@ fn poll(s: &mut AppState, _clock: f64, tx: &mut Tx) -> bool {
         changed = true;
     }
 
+    changed |= s.poll_note_timers(tx);
+
     if s.next_midnight_ms.is_some_and(|next| now >= next) {
         changed |= s.refresh_today();
         update(s, Msg::ArmMidnight(None));
@@ -60,8 +75,17 @@ fn setup(s: &mut AppState, waker: rune::Waker) {
     s.start_updater(waker);
 }
 
+/// Writes any pending note edit before the window goes away.
+fn on_close(s: &mut AppState, _tx: &mut Tx) {
+    s.flush_note();
+}
+
 /// Global hotkeys. The palette, Settings and keyboard shortcuts dialogs handle Escape themselves.
 fn on_key(s: &mut AppState, event: &KeyEvent, _tx: &mut Tx) -> bool {
+    if s.focus_mode && event.key == rune::Key::Escape {
+        update(s, Msg::ExitFocusMode);
+        return true;
+    }
     if s.palette.open && s.palette.mode.is_bulk() {
         match hotkeys::bulk_enter(event) {
             hotkeys::BulkEnter::Follow => {
@@ -89,6 +113,10 @@ fn on_key(s: &mut AppState, event: &KeyEvent, _tx: &mut Tx) -> bool {
     }
     if event.is_command('3') {
         update(s, Msg::Navigate(Route::Done));
+        return true;
+    }
+    if event.is_command('4') {
+        update(s, Msg::Navigate(Route::Notes));
         return true;
     }
     if event.is_command('n') {
@@ -140,6 +168,15 @@ fn populate(s: &mut AppState) {
     s.settings_open = false;
     s.settings.appearance = Appearance::System;
     s.settings.color_theme = ColorTheme::Default;
+    s.settings.notes = Default::default();
+    s.notes_folder_input.text.clear();
+    s.notes_pattern_input.text = s.settings.notes.date_pattern.clone();
+    s.notes_font_size_input.text = s.settings.notes.font_size.to_string();
+    s.notes.clear();
+    s.note_editor = None;
+    s.notes_error = None;
+    s.focus_mode = false;
+    s.settings_section = SettingsSection::General;
     s.habits = vec![
         Habit::with_completions(
             "habit-read",
@@ -207,6 +244,30 @@ fn scene_settings(s: &mut AppState) {
     s.settings_open = true;
 }
 
+fn scene_settings_editor(s: &mut AppState) {
+    populate(s);
+    s.settings_open = true;
+    s.settings_section = SettingsSection::Editor;
+    s.notes = sample_notes();
+    s.settings.notes.folder = "/home/you/Notes".into();
+    s.notes_folder_input.text = s.settings.notes.folder.clone();
+    s.notes_pattern_input.text = s.settings.notes.date_pattern.clone();
+    s.notes_font_size_input.text = s.settings.notes.font_size.to_string();
+}
+
+fn scene_settings_help(s: &mut AppState) {
+    populate(s);
+    s.settings_open = true;
+    s.settings_section = SettingsSection::Help;
+}
+
+fn scene_settings_font_picker(s: &mut AppState) {
+    scene_settings_editor(s);
+    s.note_font_combo.open = true;
+    s.note_font_combo.search.focused = true;
+    s.note_font_combo.active = Some("IBM Plex Mono".into());
+}
+
 fn scene_empty_todos(s: &mut AppState) {
     populate(s);
     s.route = Route::Todos;
@@ -271,6 +332,72 @@ fn scene_hotkeys(s: &mut AppState) {
     s.hotkeys_open = true;
 }
 
+fn sample_notes() -> Vec<NoteMeta> {
+    vec![
+        NoteMeta {
+            path: PathBuf::from("/home/you/Notes/morning-pages.md"),
+            title: "Morning pages".into(),
+            headline: "Morning pages".into(),
+            date_line: "2026-11-06".into(),
+            body: "A quiet start.\n\nThe focus mode is a nice place to write.".into(),
+            modified_ms: 2_000,
+        },
+        NoteMeta {
+            path: PathBuf::from("/home/you/Notes/reading-log.md"),
+            title: "Reading log".into(),
+            headline: "Reading log".into(),
+            date_line: "2026-11-05".into(),
+            body: "Finished chapter four.".into(),
+            modified_ms: 1_000,
+        },
+        NoteMeta {
+            path: PathBuf::from("/home/you/Notes/untitled.md"),
+            title: "untitled".into(),
+            headline: String::new(),
+            date_line: "2026-11-04".into(),
+            body: "Loose thoughts.".into(),
+            modified_ms: 500,
+        },
+    ]
+}
+
+fn sample_note_editor() -> NoteEditor {
+    let mut body = TextEdit::new(
+        "A quiet start.\n\nThe focus mode is a nice place to write.\n\n- [x] Markdown source\n- [ ] Center the column",
+    );
+    body.focused = true;
+    NoteEditor {
+        path: PathBuf::from("/home/you/Notes/morning-pages.md"),
+        date_line: "2026-11-06".into(),
+        headline: TextEdit::new("Morning pages"),
+        body,
+        dirty: false,
+    }
+}
+
+fn scene_notes(s: &mut AppState) {
+    populate(s);
+    s.route = Route::Notes;
+    s.settings.notes.folder = "/home/you/Notes".into();
+    s.notes = sample_notes();
+}
+
+fn scene_note_editor(s: &mut AppState) {
+    scene_notes(s);
+    s.note_editor = Some(sample_note_editor());
+}
+
+fn scene_note_focus(s: &mut AppState) {
+    scene_note_editor(s);
+    s.focus_mode = true;
+    s.focus_chrome_visible = true;
+}
+
+fn scene_note_focus_center(s: &mut AppState) {
+    scene_note_focus(s);
+    s.settings.notes.center_in_focus = true;
+}
+
 fn sample_release() -> Release {
     Release {
         version: "0.2.0".parse().expect("a valid snapshot version"),
@@ -308,6 +435,7 @@ fn scene_update_downloading(s: &mut AppState) {
 fn scene_update_settings(s: &mut AppState) {
     populate(s);
     s.settings_open = true;
+    s.settings_section = SettingsSection::Help;
     s.update = UpdateState::Checking { manual: true };
 }
 
@@ -319,6 +447,9 @@ const SCENES: &[Scene] = &[
     ("todos", scene_todos),
     ("done", scene_done),
     ("settings", scene_settings),
+    ("settings-editor", scene_settings_editor),
+    ("settings-font-picker", scene_settings_font_picker),
+    ("settings-help", scene_settings_help),
     ("empty-todos", scene_empty_todos),
     ("empty-done", scene_empty_done),
     ("light", scene_light),
@@ -326,6 +457,10 @@ const SCENES: &[Scene] = &[
     ("tokyo-night", scene_tokyo_night),
     ("tokyo-night-light", scene_tokyo_night_light),
     ("tokyo-night-settings", scene_tokyo_night_settings),
+    ("notes", scene_notes),
+    ("note-editor", scene_note_editor),
+    ("note-focus", scene_note_focus),
+    ("note-focus-center", scene_note_focus_center),
     ("palette", scene_palette),
     ("palette-bulk", scene_palette_bulk),
     ("palette-search", scene_palette_search),
@@ -337,15 +472,20 @@ const SCENES: &[Scene] = &[
 
 fn main() {
     rune::set_app_id(rune_native_app::store::APP_ID);
-    rune::run(AppSpec {
+    let app_fonts = rune_native_app::fonts::app_fonts(&startup_note_font());
+    rune::App::new(AppSpec {
         title: "todoist",
         size: (960.0, 680.0),
         scenes: SCENES,
+        fonts: app_fonts,
+        families: (rune_native_app::fonts::SANS, rune_native_app::fonts::MONO),
         setup: Some(setup),
         poll: Some(poll),
         on_key: Some(on_key),
         ..AppSpec::new("todoist", (960.0, 680.0), init, ui::view)
-    });
+    })
+    .on_close(on_close)
+    .run();
 }
 
 #[cfg(test)]
@@ -799,6 +939,7 @@ mod tests {
     fn settings_shows_the_checking_state_and_current_version() {
         let mut state = base();
         state.settings_open = true;
+        state.settings_section = SettingsSection::Help;
         state.update = UpdateState::Checking { manual: true };
 
         let rt = runtime(state);
@@ -1186,9 +1327,224 @@ mod tests {
     }
 
     #[test]
+    fn notes_navigate_into_the_editor_and_focus_mode_hides_the_shell() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::write(
+            dir.path().join("first.md"),
+            "2026-11-06\n# First note\n\nA body line.\n",
+        )
+        .unwrap();
+        let mut state = base();
+        state.settings.notes.folder = dir.path().display().to_string();
+        let mut rt = runtime(state);
+
+        click(&mut rt, "nav-notes");
+        settle(&mut rt);
+        assert_eq!(rt.state.route, Route::Notes);
+        let tree = rt.accessibility_json();
+        assert!(find_role_name(&tree, "button", "Open First note").is_some());
+
+        click(&mut rt, "note-first");
+        settle(&mut rt);
+        let editor = rt.state.note_editor.as_ref().expect("the note editor");
+        assert_eq!(editor.headline.text, "First note");
+        assert!(editor.body.text.contains("A body line."));
+        let tree = rt.accessibility_json();
+        assert!(find_key(&tree, "note-headline").is_some());
+        assert!(find_key(&tree, "note-body").is_some());
+
+        click(&mut rt, "note-focus");
+        settle(&mut rt);
+        assert!(rt.state.focus_mode);
+        let tree = rt.accessibility_json();
+        assert!(find_key(&tree, "note-focus-back").is_some());
+        assert!(
+            find_key(&tree, "nav-habits").is_none(),
+            "focus mode hides the shell"
+        );
+
+        click(&mut rt, "note-focus-back");
+        settle(&mut rt);
+        assert!(!rt.state.focus_mode);
+        assert!(find_key(&rt.accessibility_json(), "nav-habits").is_some());
+    }
+
+    fn left_of(rt: &Runtime<AppState>, key: &str) -> f32 {
+        rt.elements()
+            .into_iter()
+            .find(|element| element.key.as_deref() == Some(key))
+            .unwrap_or_else(|| panic!("no element {key:?}"))
+            .rect[0]
+    }
+
+    fn assert_left_aligned(rt: &Runtime<AppState>, keys: &[&str]) {
+        let first = left_of(rt, keys[0]);
+        for key in &keys[1..] {
+            let left = left_of(rt, key);
+            assert!(
+                (left - first).abs() < 0.5,
+                "{key} starts at {left}, expected {first} (aligned with {})",
+                keys[0]
+            );
+        }
+    }
+
+    #[test]
+    fn alignment_settings_sidebar_and_editor_labels_share_columns() {
+        let mut rt = runtime(base());
+        click(&mut rt, "nav-settings");
+        settle(&mut rt);
+
+        assert_left_aligned(
+            &rt,
+            &[
+                "settings-nav-general",
+                "settings-nav-editor",
+                "settings-nav-help",
+            ],
+        );
+        assert_left_aligned(&rt, &["appearance-picker", "color-theme-picker"]);
+
+        click(&mut rt, "settings-nav-editor");
+        settle(&mut rt);
+        assert_left_aligned(
+            &rt,
+            &[
+                "notes-folder-label",
+                "notes-center-label",
+                "notes-pattern-label",
+                "notes-font-label",
+                "notes-font-size-label",
+            ],
+        );
+        assert_left_aligned(
+            &rt,
+            &[
+                "notes-folder-row",
+                "notes-center-toggle",
+                "notes-pattern-input",
+                "note-font-trigger",
+                "notes-font-size-input",
+            ],
+        );
+    }
+
+    fn state_with_open_note() -> AppState {
+        let mut state = base();
+        state.route = Route::Notes;
+        state.note_editor = Some(NoteEditor {
+            path: PathBuf::from("/notes/morning-pages.md"),
+            date_line: "2026-07-26".into(),
+            headline: TextEdit::new("Morning pages"),
+            body: TextEdit::new("A body line."),
+            dirty: false,
+        });
+        state
+    }
+
+    #[test]
+    fn alignment_note_editor_date_headline_and_body_share_the_writing_column() {
+        let rt = runtime(state_with_open_note());
+        assert_left_aligned(&rt, &["note-date", "note-headline", "note-body"]);
+    }
+
+    #[test]
+    fn alignment_focus_mode_keeps_the_writing_column_padded() {
+        let mut state = state_with_open_note();
+        state.focus_mode = true;
+        let rt = runtime(state);
+        assert_left_aligned(&rt, &["note-date", "note-headline", "note-body"]);
+        assert!(
+            left_of(&rt, "note-date") >= 20.0,
+            "focus content should not touch the window edge"
+        );
+    }
+
+    #[test]
+    fn settings_sidebar_switches_between_general_editor_and_help() {
+        let mut rt = runtime(base());
+        click(&mut rt, "nav-settings");
+        settle(&mut rt);
+
+        let tree = rt.accessibility_json();
+        assert!(find_key(&tree, "settings-nav-general").is_some());
+        assert!(find_key(&tree, "settings-nav-editor").is_some());
+        assert!(find_key(&tree, "settings-nav-help").is_some());
+        assert!(find_key(&tree, "appearance-picker").is_some());
+        assert!(find_key(&tree, "notes-folder-input").is_none());
+
+        click(&mut rt, "settings-nav-editor");
+        settle(&mut rt);
+        let tree = rt.accessibility_json();
+        assert!(find_key(&tree, "settings-editor").is_some());
+        assert!(find_key(&tree, "notes-folder-input").is_some());
+        assert!(find_key(&tree, "notes-folder-pick").is_some());
+        assert!(find_key(&tree, "notes-pattern-input").is_some());
+        assert!(find_role_name(&tree, "switch", "Center text in focus mode").is_some());
+        assert!(find_key(&tree, "note-font-trigger").is_some());
+        assert!(find_key(&tree, "notes-font-size-input").is_some());
+
+        click(&mut rt, "settings-nav-help");
+        settle(&mut rt);
+        let tree = rt.accessibility_json();
+        assert!(find_key(&tree, "settings-help").is_some());
+        assert!(find_key(&tree, "hotkeys-table").is_some());
+        assert!(find_key(&tree, "check-for-updates").is_some());
+    }
+
+    #[test]
+    fn focus_mode_still_shows_write_errors() {
+        let mut state = state_with_open_note();
+        state.focus_mode = true;
+        state.error = Some("the disk is full".into());
+        let rt = runtime(state);
+
+        let tree = rt.accessibility_json();
+        assert!(find_key(&tree, "focus-errors").is_some());
+        assert!(find_key(&tree, "error-banner").is_some());
+        assert!(find_text(&tree, "the disk is full").is_some());
+    }
+
+    #[test]
+    fn settings_font_picker_lists_and_selects_families() {
+        let mut rt = runtime(base());
+        click(&mut rt, "nav-settings");
+        settle(&mut rt);
+        click(&mut rt, "settings-nav-editor");
+        settle(&mut rt);
+
+        click(&mut rt, "note-font-trigger");
+        settle(&mut rt);
+        assert!(rt.state.note_font_combo.open, "the font picker opens");
+        let tree = rt.accessibility_json();
+        assert!(find_role_name(&tree, "list-box-option", "Inter").is_some());
+        assert!(find_role_name(&tree, "list-box-option", "IBM Plex Mono").is_some());
+
+        type_focused(&mut rt, "IBM Plex Mono");
+        rt.key(KeyEvent {
+            key: Key::Enter,
+            mods: Mods::default(),
+        });
+        settle(&mut rt);
+        assert_eq!(rt.state.settings.notes.font_family, "IBM Plex Mono");
+
+        // The popup is anchored to its trigger, so a pointer choice lands on a filtered row.
+        click(&mut rt, "note-font-trigger");
+        settle(&mut rt);
+        assert!(rt.state.note_font_combo.open);
+        type_focused(&mut rt, "Inter");
+        settle(&mut rt);
+        click(&mut rt, "note-font-option-Inter");
+        settle(&mut rt);
+        assert_eq!(rt.state.settings.notes.font_family, "Inter");
+    }
+
+    #[test]
     fn settings_and_palette_show_the_shortcuts_overview() {
         let mut rt = runtime(base());
         click(&mut rt, "nav-settings");
+        settle(&mut rt);
+        click(&mut rt, "settings-nav-help");
         settle(&mut rt);
         let tree = rt.accessibility_json();
         assert!(find_key(&tree, "hotkeys-table").is_some());

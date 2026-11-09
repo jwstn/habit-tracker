@@ -3,7 +3,7 @@
 use rune::{El, Key, KeyEvent, LiveRegion, ScrollSpec, Tx, col, el, row, text};
 use rune_kit::{Button, ButtonVariant, ControlSize, Dialog, Kit, TextInput};
 
-use crate::app::{AppState, Msg, update};
+use crate::app::{AppState, FOCUS_CHROME_IDLE, Msg, update};
 use crate::hotkeys;
 use crate::palette::{self, PaletteItem, PaletteMode};
 
@@ -72,7 +72,12 @@ fn list_body(s: &AppState, k: &Kit) -> El {
                 _ => false,
             },
         )
-        .on_submit(|s: &mut AppState, _: &mut Tx| update(s, Msg::PaletteRun))
+        .on_submit(|s: &mut AppState, tx: &mut Tx| {
+            update(s, Msg::PaletteRun);
+            if s.focus_mode {
+                tx.wake_after(FOCUS_CHROME_IDLE);
+            }
+        })
         .active_descendant(selected_key)
         .build(k)
         .key("palette-input");
@@ -131,7 +136,9 @@ fn list_body(s: &AppState, k: &Kit) -> El {
         list
     };
 
-    let hint = if s.palette.mode.is_search() {
+    let hint = if s.palette.mode == PaletteMode::DeleteNote {
+        "↑↓ navigate · ↵ delete · esc close"
+    } else if s.palette.mode.is_search() {
         "↑↓ navigate · ↵ jump · esc close"
     } else {
         "↑↓ navigate · ↵ run · esc close"
@@ -205,7 +212,12 @@ fn item_row(
         .description(description)
         .position_in_set(position, group_len)
         .on_hover(move |s: &mut AppState| update(s, Msg::PaletteHover(index)))
-        .on_press(move |s: &mut AppState| update(s, Msg::PaletteChoose(index)));
+        .on_press_tx(move |s: &mut AppState, tx: &mut Tx| {
+            update(s, Msg::PaletteChoose(index));
+            if s.focus_mode {
+                tx.wake_after(FOCUS_CHROME_IDLE);
+            }
+        });
 
     if is_selected {
         element = element.fill(k.c.layer_02);

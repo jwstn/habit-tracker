@@ -93,6 +93,12 @@ pub fn sidebar(s: &AppState, k: &Kit) -> El {
             completed_todos(&s.todos).len(),
             s.route == Route::Done,
         ))
+        .child(nav_row(
+            k,
+            Route::Notes,
+            s.notes.len(),
+            s.route == Route::Notes,
+        ))
         .footer(footer)
         .build(k)
 }

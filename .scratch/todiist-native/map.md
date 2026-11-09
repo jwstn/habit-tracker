@@ -4,7 +4,7 @@ Label: wayfinder:map
 
 ## Destination
 
-A working native desktop app in `~/Code/rune-native-app`, built with Rune, that reproduces the todiist Foldkit app's product behavior — Habits, Todos and Done with SQLite persistence — plus a System/Light/Dark setting and an extensible theme seam. Also ship it for every platform Rune supports, with an auto-update flow that downloads the newest build and offers a restart. Web-platform concerns are out of scope unless the platform-scope decision brings them in.
+A working native desktop app in `~/Code/rune-native-app`, built with Rune, that reproduces the todiist Foldkit app's product behavior — Habits, Todos and Done with SQLite persistence — plus a System/Light/Dark setting, an extensible theme seam, and a Markdown notes diary with a focus mode. Also ship it for every platform Rune supports, with an auto-update flow that downloads the newest build and offers a restart. Web-platform concerns are out of scope unless the platform-scope decision brings them in.
 
 ## Notes
 
@@ -39,6 +39,7 @@ A working native desktop app in `~/Code/rune-native-app`, built with Rune, that 
 - [Cross-platform builds and packaging](issues/09-platform-builds.md): desktop targets are macOS/Windows/Linux (web is an experimental port, iOS has no shell, Android unsupported); native CI runners; macOS `.app`/`.dmg`, Windows NSIS, Linux `.deb` + `.AppImage`; cargo-packager; signing/notarization per platform.
 - [Release platforms and update channels](issues/11-release-scope.md): desktop only; Linux AppImage + `.deb` + `.rpm`, Flatpak later; no signing certificates yet, so macOS/Windows auto-update stays gated; GitHub Releases feed; non-modal update banner and manual check.
 - [Tokyo Night theme](issues/12-tokyo-night.md): separate Color theme picker (Default/Tokyo Night); Tokyo Night `Kit`/`Theme` with light and dark variants; schema v2 adds `color_theme` and migrates v1 databases.
+- [Notes and focus mode](issues/13-notes.md): Markdown note files in a chosen folder (absolute or home-relative), date-token pattern, headline filenames, autosave, borderless editor, 66% centred focus mode with an auto-fading back arrow, installed-font picker, Settings sidebar (General/Editor/Help, schema v4), palette add/search/view/delete, and a required UI alignment check.
 
 ## Not yet specified
 

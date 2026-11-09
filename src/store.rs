@@ -13,14 +13,14 @@ use jiff::civil::Date;
 use rune::dirs::AppDirs;
 use rusqlite::{Connection, TransactionBehavior, params};
 
-use crate::domain::{Appearance, ColorTheme, Habit, Settings, Snapshot, Todo};
+use crate::domain::{Appearance, ColorTheme, Habit, NoteSettings, Settings, Snapshot, Todo};
 
 /// Reverse-DNS app id; also the folder name under the platform data directory.
 pub const APP_ID: &str = "com.todoist.native";
 /// Database file name inside the data directory.
 pub const DB_FILE: &str = "todoist.sqlite3";
 
-const SCHEMA_VERSION: i64 = 2;
+const SCHEMA_VERSION: i64 = 4;
 
 const SCHEMA_V1: &str = "
 CREATE TABLE habits (
@@ -64,6 +64,49 @@ INSERT INTO settings_v2 (id, appearance, color_theme)
   SELECT id, appearance, 'default' FROM settings;
 DROP TABLE settings;
 ALTER TABLE settings_v2 RENAME TO settings;
+";
+
+const SCHEMA_V3: &str = "
+ALTER TABLE settings ADD COLUMN notes_folder TEXT NOT NULL DEFAULT '';
+ALTER TABLE settings ADD COLUMN notes_date_pattern TEXT NOT NULL DEFAULT 'YYYY-MM-DD';
+ALTER TABLE settings ADD COLUMN notes_center_focus INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE settings ADD COLUMN notes_font TEXT NOT NULL DEFAULT 'sans'
+  CHECK (notes_font IN ('sans', 'mono', 'system-mono'));
+ALTER TABLE settings ADD COLUMN notes_font_size INTEGER NOT NULL DEFAULT 16
+  CHECK (notes_font_size BETWEEN 10 AND 32);
+";
+
+const SCHEMA_V4: &str = "
+CREATE TABLE settings_v4 (
+  id INTEGER PRIMARY KEY CHECK (id = 1),
+  appearance TEXT NOT NULL DEFAULT 'system'
+    CHECK (appearance IN ('system', 'light', 'dark')),
+  color_theme TEXT NOT NULL DEFAULT 'default'
+    CHECK (color_theme IN ('default', 'tokyo-night')),
+  notes_folder TEXT NOT NULL DEFAULT '',
+  notes_date_pattern TEXT NOT NULL DEFAULT 'YYYY-MM-DD',
+  notes_center_focus INTEGER NOT NULL DEFAULT 0,
+  notes_font TEXT NOT NULL DEFAULT 'Inter',
+  notes_font_size INTEGER NOT NULL DEFAULT 16
+    CHECK (notes_font_size BETWEEN 10 AND 32)
+);
+
+INSERT INTO settings_v4 (
+  id, appearance, color_theme, notes_folder, notes_date_pattern,
+  notes_center_focus, notes_font, notes_font_size
+)
+SELECT
+  id, appearance, color_theme, notes_folder, notes_date_pattern,
+  notes_center_focus,
+  CASE notes_font
+    WHEN 'mono' THEN 'IBM Plex Mono'
+    WHEN 'system-mono' THEN 'IBM Plex Mono'
+    ELSE 'Inter'
+  END,
+  notes_font_size
+FROM settings;
+DROP TABLE settings;
+ALTER TABLE settings_v4 RENAME TO settings;
 ";
 
 /// Everything that can go wrong while opening or using the store.
@@ -148,6 +191,8 @@ impl Store {
             match version {
                 0 => tx.execute_batch(SCHEMA_V1)?,
                 1 => tx.execute_batch(SCHEMA_V2)?,
+                2 => tx.execute_batch(SCHEMA_V3)?,
+                3 => tx.execute_batch(SCHEMA_V4)?,
                 _ => unreachable!("no migration step for version {version}"),
             }
             tx.pragma_update(None, "user_version", version + 1)?;
@@ -221,11 +266,32 @@ impl Store {
         rows.collect::<Result<Vec<_>, _>>().map_err(Into::into)
     }
 
-    fn load_settings(&self) -> Result<Settings, StoreError> {
-        let (appearance_value, color_theme_value): (String, String) = self.conn.query_row(
-            "SELECT appearance, color_theme FROM settings WHERE id = 1",
+    /// Loads only the Settings row, for startup work that runs before the app state exists.
+    pub fn load_settings(&self) -> Result<Settings, StoreError> {
+        let (
+            appearance_value,
+            color_theme_value,
+            notes_folder,
+            notes_date_pattern,
+            notes_center_focus,
+            notes_font,
+            notes_font_size,
+        ): (String, String, String, String, bool, String, i64) = self.conn.query_row(
+            "SELECT appearance, color_theme, notes_folder, notes_date_pattern,
+                    notes_center_focus, notes_font, notes_font_size
+               FROM settings WHERE id = 1",
             [],
-            |row| Ok((row.get(0)?, row.get(1)?)),
+            |row| {
+                Ok((
+                    row.get(0)?,
+                    row.get(1)?,
+                    row.get(2)?,
+                    row.get(3)?,
+                    row.get(4)?,
+                    row.get(5)?,
+                    row.get(6)?,
+                ))
+            },
         )?;
         let appearance =
             Appearance::from_str(&appearance_value).ok_or(StoreError::InvalidAppearance {
@@ -238,6 +304,13 @@ impl Store {
         Ok(Settings {
             appearance,
             color_theme,
+            notes: NoteSettings {
+                folder: notes_folder,
+                date_pattern: notes_date_pattern,
+                center_in_focus: notes_center_focus,
+                font_family: notes_font,
+                font_size: notes_font_size.clamp(10, 32) as u32,
+            },
         })
     }
 
@@ -357,6 +430,27 @@ impl Store {
         )?;
         Ok(())
     }
+
+    /// Replaces the persisted notes folder and Markdown editor preferences.
+    pub fn set_note_settings(&mut self, notes: &NoteSettings) -> Result<(), StoreError> {
+        self.conn.execute(
+            "UPDATE settings
+                SET notes_folder = ?1,
+                    notes_date_pattern = ?2,
+                    notes_center_focus = ?3,
+                    notes_font = ?4,
+                    notes_font_size = ?5
+              WHERE id = 1",
+            params![
+                notes.folder,
+                notes.date_pattern,
+                notes.center_in_focus,
+                notes.font_family,
+                notes.font_size.clamp(10, 32)
+            ],
+        )?;
+        Ok(())
+    }
 }
 
 fn parse_date(value: &str) -> Result<Date, StoreError> {
@@ -399,7 +493,7 @@ mod tests {
     fn fresh_database_migrates_to_the_current_version() {
         let mut store = Store::open_in_memory().unwrap();
 
-        assert_eq!(user_version(&store), 2);
+        assert_eq!(user_version(&store), 4);
         let tables: i64 = store
             .conn
             .query_row(
@@ -413,13 +507,14 @@ mod tests {
         assert_eq!(tables, 4);
 
         store.migrate().unwrap();
-        assert_eq!(user_version(&store), 2);
+        assert_eq!(user_version(&store), 4);
 
         let snapshot = store.load().unwrap();
         assert!(snapshot.habits.is_empty());
         assert!(snapshot.todos.is_empty());
         assert_eq!(snapshot.settings.appearance, Appearance::System);
         assert_eq!(snapshot.settings.color_theme, ColorTheme::Default);
+        assert_eq!(snapshot.settings.notes, NoteSettings::default());
     }
 
     #[test]
@@ -435,8 +530,63 @@ mod tests {
         }
 
         let store = Store::open(&path).unwrap();
-        assert_eq!(user_version(&store), 2);
-        assert_eq!(store.load().unwrap().settings.appearance, Appearance::Dark);
+        assert_eq!(user_version(&store), 4);
+        let settings = store.load().unwrap().settings;
+        assert_eq!(settings.appearance, Appearance::Dark);
+        assert_eq!(settings.notes, NoteSettings::default());
+    }
+
+    #[test]
+    fn version_two_migrates_and_keeps_the_colour_theme() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("todoist.sqlite3");
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute_batch(SCHEMA_V1).unwrap();
+            conn.execute_batch(SCHEMA_V2).unwrap();
+            conn.pragma_update(None, "user_version", 2).unwrap();
+            conn.execute(
+                "UPDATE settings SET color_theme = 'tokyo-night' WHERE id = 1",
+                [],
+            )
+            .unwrap();
+        }
+
+        let store = Store::open(&path).unwrap();
+        assert_eq!(user_version(&store), 4);
+        let settings = store.load().unwrap().settings;
+        assert_eq!(settings.color_theme, ColorTheme::TokyoNight);
+        assert_eq!(settings.notes, NoteSettings::default());
+    }
+
+    #[test]
+    fn version_three_migrates_its_font_choice_to_a_family_name() {
+        for (stored, expected) in [
+            ("sans", "Inter"),
+            ("mono", "IBM Plex Mono"),
+            ("system-mono", "IBM Plex Mono"),
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            let path = dir.path().join("todoist.sqlite3");
+            {
+                let conn = Connection::open(&path).unwrap();
+                conn.execute_batch(SCHEMA_V1).unwrap();
+                conn.execute_batch(SCHEMA_V2).unwrap();
+                conn.execute_batch(SCHEMA_V3).unwrap();
+                conn.pragma_update(None, "user_version", 3).unwrap();
+                conn.execute(
+                    "UPDATE settings SET notes_font = ?1, notes_folder = '/notes' WHERE id = 1",
+                    [stored],
+                )
+                .unwrap();
+            }
+
+            let store = Store::open(&path).unwrap();
+            assert_eq!(user_version(&store), 4);
+            let settings = store.load().unwrap().settings;
+            assert_eq!(settings.notes.folder, "/notes");
+            assert_eq!(settings.notes.font_family, expected, "for {stored}");
+        }
     }
 
     #[test]
@@ -445,11 +595,11 @@ mod tests {
         let path = dir.path().join("todoist.sqlite3");
         {
             let conn = Connection::open(&path).unwrap();
-            conn.pragma_update(None, "user_version", 3).unwrap();
+            conn.pragma_update(None, "user_version", 5).unwrap();
         }
 
         match Store::open(&path) {
-            Err(StoreError::UnsupportedSchema { found }) => assert_eq!(found, 3),
+            Err(StoreError::UnsupportedSchema { found }) => assert_eq!(found, 5),
             Err(err) => panic!("expected UnsupportedSchema, got {err:?}"),
             Ok(_) => panic!("expected UnsupportedSchema, but the store opened"),
         }
@@ -555,6 +705,22 @@ mod tests {
             store.load().unwrap().settings.color_theme,
             ColorTheme::Default
         );
+    }
+
+    #[test]
+    fn note_settings_round_trip() {
+        let mut store = Store::open_in_memory().unwrap();
+        let notes = NoteSettings {
+            folder: "/home/me/journal".into(),
+            date_pattern: "MMMM D, YYYY".into(),
+            center_in_focus: true,
+            font_family: "IBM Plex Sans".into(),
+            font_size: 20,
+        };
+
+        store.set_note_settings(&notes).unwrap();
+
+        assert_eq!(store.load().unwrap().settings.notes, notes);
     }
 
     #[test]
