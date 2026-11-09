@@ -43,11 +43,13 @@ fn catalog() -> &'static Catalog {
         let mut families = BTreeMap::<String, String>::new();
         let mut files = BTreeMap::<String, BTreeSet<PathBuf>>::new();
 
-        // Headless runs and library tests use only the bundled faces, so snapshots stay
-        // deterministic and their suite never scans the host's font folders.
-        if !rune::is_headless() && !cfg!(test) {
+        // Library unit tests stay bundled-only so their suite never scans the host's font
+        // folders. Headless runs still load the font FILES so the Notes editor can render the
+        // persisted family; only the picker's LIST stays bundled (deterministic snapshots).
+        if !cfg!(test) {
             let mut db = fontdb::Database::new();
             db.load_system_fonts();
+            let list_families = !rune::is_headless();
             for face in db.faces() {
                 let path = match &face.source {
                     fontdb::Source::File(path) | fontdb::Source::SharedFile(path, _) => {
@@ -60,9 +62,11 @@ fn catalog() -> &'static Catalog {
                     if family.is_empty() {
                         continue;
                     }
-                    families
-                        .entry(family.to_lowercase())
-                        .or_insert_with(|| family.to_owned());
+                    if list_families {
+                        families
+                            .entry(family.to_lowercase())
+                            .or_insert_with(|| family.to_owned());
+                    }
                     if let Some(path) = &path {
                         files
                             .entry(family.to_lowercase())
